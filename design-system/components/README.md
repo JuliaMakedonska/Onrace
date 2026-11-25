@@ -33,7 +33,8 @@ The bundle keeps today's cascade exactly.
 ## The rules (checked by `scripts/build_components.py`; a failure stops the build)
 
 - **Color only through a semantic role** from `tokens.css` (`--surface`, `--text-secondary`, `--accent-fill` …). No component reads a color primitive (`--graphite-*`, `--amber-*`, `--coral-*`, `--black`, `--alpha-*`).
-- **Geometry from primitives directly:** radius, spacing, size, type size, duration, z-index (`--radius-2`, `--space-4`, `--size-item`, `--dur-fast`, `--z-sheet`). Non-color tokens have no semantic level, as decided in step 2.
+- **Geometry from primitives directly:** radius, spacing, size, type size, z-index (`--radius-2`, `--space-4`, `--size-item`, `--z-sheet`). Non-color tokens have no semantic level, as decided in step 2, except motion.
+- **Motion only through a motion role** (Lesson 11 step 1, 2026-11-21; `DESIGN.md` → Motion): a duration `--dur-fast`, `--dur-base`, `--dur-slow`, a curve `--ease-standard`, `--ease-enter`, `--ease-exit`, a distance `--move-sm`, `--move-md`, a loop `--loop-spinner-turn`, `--loop-skeleton-pulse`. Never a motion primitive (`--duration-*`, `--curve-*`), a number of milliseconds or a curve written in place; `infinite` only on a `--loop-*` duration.
 - **Everything through `var()`.** No hex, px value or font name in a declaration. Keywords (`none`, `transparent`, `currentColor`, `inherit`) and layout math (`-50%`, `100vw`, `1fr`) are fine.
 - **No text outside an order block** except the file's header comment, and no two blocks share a number.
 

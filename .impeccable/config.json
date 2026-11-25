@@ -3,7 +3,9 @@
     "ignoreRules": [],
     "ignoreFiles": [
       "wireframes/_wireframe/**",
-      "public/wireframes/_wireframe/**"
+      "public/wireframes/_wireframe/**",
+      "ui/review-*.html",
+      "public/ui/review-*.html"
     ],
     "ignoreValues": [
       {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-20T21:43:08+00:00",
+  "generatedAt": "2026-11-25T19:41:08+00:00",
   "title": "Design System: Onrace",
   "extensions": {
     "colorMeta": {
@@ -721,34 +721,54 @@
     ],
     "motion": [
       {
-        "name": "ease-out",
-        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "Every transition."
-      },
-      {
-        "name": "ease-in-out",
-        "value": "cubic-bezier(0.45, 0, 0.55, 1)",
-        "purpose": "The skeleton pulse."
-      },
-      {
         "name": "dur-fast",
-        "value": "160ms",
-        "purpose": "Button background and press; 0ms under prefers-reduced-motion."
+        "value": "120ms",
+        "purpose": "A response to an action: hover, pressed. 0ms under prefers-reduced-motion."
       },
       {
-        "name": "dur-sheet",
-        "value": "250ms",
-        "purpose": "Filters sheet slide and scrim fade; 0ms under prefers-reduced-motion."
+        "name": "dur-base",
+        "value": "200ms",
+        "purpose": "A change inside a component: a sheet or a card appearing. 0ms under prefers-reduced-motion."
       },
       {
-        "name": "dur-pulse",
+        "name": "dur-slow",
+        "value": "320ms",
+        "purpose": "An element arriving on screen. 0ms under prefers-reduced-motion."
+      },
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.2, 0.15, 0.2, 1)",
+        "purpose": "A change in place, rest to rest: iOS smooth, no bounce."
+      },
+      {
+        "name": "ease-enter",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Something arriving: decelerates to the end, no overshoot."
+      },
+      {
+        "name": "ease-exit",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Something leaving: accelerates away."
+      },
+      {
+        "name": "move-sm",
+        "value": "4px",
+        "purpose": "The small move; 0 under prefers-reduced-motion."
+      },
+      {
+        "name": "move-md",
+        "value": "8px",
+        "purpose": "The larger move; 0 under prefers-reduced-motion."
+      },
+      {
+        "name": "loop-spinner-turn",
+        "value": "800ms",
+        "purpose": "One turn of the busy spinner (G26), linear; keeps turning under reduced motion (HIG: a still indicator reads as stalled)."
+      },
+      {
+        "name": "loop-skeleton-pulse",
         "value": "1600ms",
         "purpose": "One breath of the skeleton pulse (C6); still under prefers-reduced-motion."
-      },
-      {
-        "name": "dur-spin",
-        "value": "800ms",
-        "purpose": "One turn of the busy spinner (G26); keeps turning under reduced motion (HIG: a still indicator reads as stalled)."
       }
     ],
     "breakpoints": [
@@ -900,7 +920,7 @@
       "**Do** step a secondary action up or down so the screen keeps exactly one filled button.",
       "**Do** take every value from `design-system/tokens/tokens.css`, and give components semantic roles, never color primitives. Pages and the components hold no raw values.",
       "**Do** draw icons as Solar Bold masks in the color of their text: 15px in meta, 18px in buttons and fields, 26px in the tab bar. The small UI glyphs (back, chevrons, disclosure, the search magnifier) are Solar Linear (designer exception, step 6).",
-      "**Do** keep 44px targets, the 2px amber `--focus` ring directly on the element's edge, with a thin line between ring and fill on an amber button (only on `:focus-visible`), and 0ms motion under `prefers-reduced-motion` (skeletons still; only the busy spinner keeps turning).",
+      "**Do** keep 44px targets, the 2px amber `--focus` ring directly on the element's edge, with a thin line between ring and fill on an amber button (only on `:focus-visible`), and motion only for one of its three jobs, on the motion roles, with no move and 0ms durations under `prefers-reduced-motion` (skeletons still; only the busy spinner keeps turning; see Motion).",
       "**Do** check text on glass against the worst case behind it, not against the glass's own tint."
     ],
     "donts": [

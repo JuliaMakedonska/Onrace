@@ -59,6 +59,45 @@ for f in files:
         # step 5: a component never fixes the appearance; color-scheme comes from :root (dark, or light under [data-theme])
         if prop.strip() == 'color-scheme' and val.strip() != 'inherit': fails.append(f'{name}: a fixed color-scheme in "{decl.strip()[:80]}" (inherit it)')
         if re.search(r'(?<![\w-])(black|white|rgba?\(|hsla?\()', val) and prop.strip() not in ('mask', '-webkit-mask'): fails.append(f'{name}: a named or functional color in "{decl.strip()[:80]}" (use a role)')
+# ---------------------------------------------------------------- motion (Lesson 11 step 1, 2026-11-21; DESIGN.md → Motion)
+# Two levels, like color: --duration-* and --curve-* are primitives; a component reads the motion roles only (--dur-*,
+# --ease-*, --move-*, --loop-*), never a primitive or a number of its own. No spring, no overshoot, no bounce: every curve
+# primitive is a cubic-bezier with both y values between 0 and 1, and no linear() spring. Only status loops: an animation
+# runs `infinite` only on a --loop-* duration. Only transform and opacity animate: a transition on anything else is
+# reported here, not yet blocking (the four hover fills and the large title bar's ground ease their color, Lesson 11 step 2).
+MOTION_PRIM = {n for n in re.findall(r'^\s*--((?:duration|curve)-[a-z0-9-]+):', prims, flags=re.M)}
+MOTION_ROLES = re.search(r'2b\. SEMANTIC: motion roles.*?:root\s*\{(.*?)\n\}', TOK, flags=re.S)
+assert MOTION_PRIM and MOTION_ROLES, 'design-system/tokens/tokens.css: no motion primitives or no "2b. SEMANTIC: motion roles" block'
+MOTION_ROLE_NAMES = set(re.findall(r'^\s*--([a-z0-9-]+):', MOTION_ROLES.group(1), flags=re.M))
+for n, v in re.findall(r'^\s*--(curve-[a-z0-9-]+):\s*([^;]+);', prims, flags=re.M):
+    m = re.fullmatch(r'cubic-bezier\(\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\s*\)', v.strip())
+    if not m: fails.append(f'tokens.css: --{n} is "{v.strip()}" (a curve is a cubic-bezier: no linear() spring, no keyword)')
+    elif not all(0 <= float(y) <= 1 for y in (m.group(2), m.group(4))): fails.append(f'tokens.css: --{n} overshoots (a y value outside 0–1: a bounce)')
+for n, v in re.findall(r'^\s*--([a-z0-9-]+):\s*([^;]+);', MOTION_ROLES.group(1), flags=re.M):
+    if not re.fullmatch(r'var\(--((?:duration|curve)-[a-z0-9-]+|space-\d+)\)', v.strip()): fails.append(f'tokens.css: the motion role --{n} is "{v.strip()}" (a var() of a motion primitive or a spacing step)')
+motion_seen, off_props = 0, []
+for f in files:
+    name = os.path.basename(f)
+    code = re.sub(r'/\*.*?\*/', '', open(f).read(), flags=re.S)
+    for n in sorted(set(re.findall(r'var\(--([a-z0-9-]+)', code)) & MOTION_PRIM):
+        fails.append(f'{name}: reads the motion primitive --{n} (use a motion role: --dur-*, --ease-*, --loop-*)')
+    for sel, body in re.findall(r'([^{};]+)\{([^{}]*)\}', code):
+        for prop, val in re.findall(r'(?:^|;)\s*((?:transition|animation)[a-z-]*)\s*:\s*([^;]+)', body):
+            motion_seen += 1
+            v = re.sub(r'var\(--[a-z0-9-]+\)', '', val)
+            if re.search(r'(?<![\w-])\d*\.?\d+m?s\b', v): fails.append(f'{name}: a duration written as a number in "{prop}: {val.strip()[:70]}" (use --dur-* or --loop-*)')
+            if re.search(r'cubic-bezier|linear\(|steps?\(|(?<![\w-])ease(-in|-out|-in-out)?(?![\w-])', v): fails.append(f'{name}: a curve written in place in "{prop}: {val.strip()[:70]}" (use --ease-*)')
+            if 'infinite' in val and 'var(--loop-' not in val: fails.append(f'{name}: a loop that isn\'t status in "{prop}: {val.strip()[:70]}" (only --loop-* repeats)')
+            if prop.startswith('transition') and prop != 'transition-duration':
+                for part in val.split(','):
+                    w = part.split()
+                    if w and w[0] not in ('transform', 'opacity', 'none', 'translate', 'scale') and not w[0].startswith('var('):
+                        off_props.append(f'{name} {sel.strip()[:40]}: {w[0]}')
+print(f'build_components: motion · {len(MOTION_PRIM)} primitives, {len(MOTION_ROLE_NAMES)} roles; {motion_seen} transitions and animations read roles only, '
+      f'no curve past 0–1, loops on --loop-* only')
+if off_props:
+    print(f'build_components: motion, reported (not blocking until Lesson 11 step 2): {len(off_props)} transitions on a property other than transform and opacity:\n  ' + '\n  '.join(off_props))
+
 # ---------------------------------------------------------------- the breakpoint (Lesson 10 step 3, 2026-11-15; one since step 7)
 # A media query can't read var(--bp-desktop): each width query repeats the number, and it must be the token's, so the two
 # can't drift apart. Only min-width: the phone layout is the base and the desktop is added on top of it. One breakpoint

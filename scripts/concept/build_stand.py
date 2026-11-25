@@ -755,11 +755,8 @@ METRICS = [('chip-height', 'Format chip height', 'Metadata stays small beside th
            ('leading-item', 'Item titles, the date column', 'Line height 1.2', 'Hierarchy rule 4: level 2 stays compact'),
            ('weight-regular', 'Body and meta', 'Regular 400', 'Hierarchy rule 4: meta steps back by weight too'),
            ('tap-pad', 'Invisible tap area around filter chips', 'Extends the 32px chip to 44px', 'Critique fix: touch targets'),
-           ('ease-out', 'Easing for hover and press', 'Fast start, soft stop', 'Attribute e: intense, not jittery'),
            ('stand-max', 'Stand page width (stand only)', 'Never used in the product', 'Stand layout'),
            ('phone-width', 'Phone frame on the stand (stand only)', '390px screen + border', 'Stand layout'),
-           ('dur-fast', 'Hover and press transitions', 'Quick, ease-out; 0ms under prefers-reduced-motion', 'Attribute e: intense, not jittery · WCAG 2.3.3: motion can be turned off'),
-           ('dur-sheet', 'Filters sheet slides up, backdrop fades in', 'Long enough to read as a sheet arriving from below; 0ms under prefers-reduced-motion', 'Wireframe conventions: modal sheets · WCAG 2.3.3'),
            ('font-display', 'Display face: screen title, finish time, date day', 'Schibsted Grotesk 800, Hanken as fallback', 'Taste: Nike Run Club, bold but refined'),
            ('font-text', 'Text face: everything else', 'Hanken Grotesk 400 and 600 (the only weights loaded)', 'Taste: no single heavy condensed face for everything'),
            ('font-mono', 'Code samples on this stand only', 'System monospace, nothing to load', 'Stand layout: never in the product'),
@@ -820,9 +817,7 @@ METRICS = [('chip-height', 'Format chip height', 'Metadata stays small beside th
            ('alpha-60', 'The scrim’s and the float shadow’s strength', 'Black at 60%', 'Depth comes from levels and one scrim'),
            ('glass-rim', 'The glass rim (in place of a hairline); was --glass-edge', f'Text primary’s primitive at 8% · {P}', 'C1, G7: a scroll edge, not a solid bar border · decorative, no contrast requirement'),
            ('icon-state', 'Icon on top of an empty or error state', '48px, centered above the title', 'Designer, 2026-10-19: the iOS ContentUnavailableView pattern · HIG gives no number'),
-           ('dur-spin', 'Busy spinner: one turn', '800ms, linear; keeps turning under reduced motion (HIG: a still indicator reads as stalled)', 'G26'),
            ('spinner-size', 'Busy spinner size', 'Meta icon size, inside the button before its label', 'G26: an activity indicator inside the button'),
-           ('ease-in-out', 'Easing for the skeleton pulse', 'Even in, even out', 'C6: a subtle pulse'),
            ('scrim', 'Behind the Filters sheet', 'Black at 60%: the page dims, its colors stay', 'Depth comes from levels and one scrim, not from color · Hierarchy rule 1'),
            ('fade-end', 'Active filter chips row: its end fades out', 'Mask, last 24px', 'Says the row scrolls without a scrollbar · Critique fix: hidden overflow'),
            ('stand-col-min', 'Stand columns (stand only)', 'Narrowest panel before the grid wraps', 'Stand layout'),
@@ -847,8 +842,7 @@ SKEL = [('skel-line', 'Meta bars (date, location, proof)', 'Same height as 12–
         ('skel-time-h', 'Finish time bar height', 'The finish time’s own size, so the row doesn’t shift when it loads'),
         ('skel-date-w', 'Result row date bar width', 'Width of “6 Dec 2025”'),
         ('skel-proof-w', 'Proof line bar width', 'A typical “Self-reported · via …”'),
-        ('skel-pulse-dim', 'Skeleton pulse: the low point', 'Opacity 0.55 at mid-breath; still under reduced motion (C6)'),
-        ('dur-pulse', 'Skeleton pulse: one breath', '1.6s, so it reads as waiting, not as an alarm (C6, G25)')]
+        ('skel-pulse-dim', 'Skeleton pulse: the low point', 'Opacity 0.55 at mid-breath; still under reduced motion (C6)')]
 SKEL_TRS = ''.join(f'<tr><td><code>--{t}</code> {tok(t)}</td><td>{u}</td><td>{d}</td><td>voice.md → Loading: the skeleton has the content’s shape · impeccable: no layout shift</td></tr>' for t, u, d in SKEL)
 MAP_PINS = [('berlin-marathon', 'Berlin'), ('hyrox-london', 'London'), ('utmb', 'Chamonix'), ('hyrox-dallas', 'Dallas'),
             ('deka-strong-chicago', 'Chicago'), ('spartan-beast-killington', 'Killington'), ('boston-marathon', 'Boston')]
@@ -873,6 +867,29 @@ MAP_TRS = ''.join(f'<tr><td><code>--{t}</code> {v}</td><td>{u}</td><td>{w}</td><
     ('map-land-mask', 'SVG mask', 'Land shape', 'Natural Earth 1:110m, public domain · designer: static map'),
     ('map-lines-mask', 'SVG mask', 'Coastline and border shape', 'Same source; colors come from the tokens above')]) + ''.join(
     f'<tr><td><code>--pin-{slug}-xf</code> {tok(f"pin-{slug}-xf")}<br><code>--pin-{slug}-yf</code> {tok(f"pin-{slug}-yf")}<br><code>--pin-{slug}-dy</code> {tok(f"pin-{slug}-dy")}</td><td>{city}: x and y from the real latitude and longitude; dy moves the label off its neighbours</td><td>Designer: pins at real coordinates, with leader lines</td></tr>' for slug, city in MAP_PINS)
+# ---------------------------------------------------------------- motion rows (Lesson 11 step 1, 2026-11-21; DESIGN.md → Motion)
+# Two levels, like color: the primitives (raw durations and curves), then the roles a component reads.
+MOTION = [
+    ('duration-120', 'Primitive: the short step', '120ms', 'DESIGN.md → Motion: a response is felt, not watched · 160ms until Lesson 11'),
+    ('duration-200', 'Primitive: the middle step', '200ms', 'DESIGN.md → Motion · replaced the sheet slide’s 250ms'),
+    ('duration-320', 'Primitive: the long step', '320ms', 'DESIGN.md → Motion: the most an arrival may take'),
+    ('duration-800', 'Primitive: one turn of a loop', '800ms', 'G26: the busy spinner'),
+    ('duration-1600', 'Primitive: one breath of a loop', '1.6s, so it reads as waiting, not as an alarm', 'C6, G25: the skeleton pulse'),
+    ('curve-smooth', 'Primitive: iOS’s default smooth spring from rest', 'Bounce 0, fitted as a cubic within 1.4%', 'Native iOS: the default springs are non-bouncy · no overshoot'),
+    ('curve-decelerate', 'Primitive: arrives moving, settles', 'A critically damped spring that starts with speed', 'Attribute e: intense, not jittery · no overshoot'),
+    ('curve-accelerate', 'Primitive: leaves from rest, speeds away', 'Close to iOS’s ease-in', 'DESIGN.md → Motion: what leaves doesn’t linger'),
+    ('dur-fast', 'Role: a response to an action (hover, pressed, the collapsing title)', '= <code>--duration-120</code>; 0ms under reduced motion', 'Job 3: a response · WCAG 2.3.3: motion can be turned off'),
+    ('dur-base', 'Role: a change inside a component (a sheet or a card appearing, its scrim)', '= <code>--duration-200</code>; 0ms under reduced motion', 'Job 1: a relationship between states · Wireframe conventions: modal sheets'),
+    ('dur-slow', 'Role: an element arriving on screen', '= <code>--duration-320</code>; 0ms under reduced motion; no component reads it yet', 'Job 1 · DESIGN.md → Motion'),
+    ('ease-standard', 'Role: a change in place, rest to rest', '= <code>--curve-smooth</code>', 'Native iOS: smooth, non-bouncy'),
+    ('ease-enter', 'Role: something arriving', '= <code>--curve-decelerate</code>, decelerates to the end', 'DESIGN.md → Motion: no spring, no overshoot'),
+    ('ease-exit', 'Role: something leaving', '= <code>--curve-accelerate</code>; no component reads it yet', 'DESIGN.md → Motion'),
+    ('move-sm', 'Role: the small move (a success settling, an error barely shifting)', '= <code>--space-1</code>, 4px; 0 under reduced motion', 'voice.md: claim only what Onrace can know, so a result arrives quietly'),
+    ('move-md', 'Role: the larger move (a card or a message arriving)', '= <code>--space-2</code>, 8px; 0 under reduced motion', 'Voice principle 3: the look carries the energy, never a bounce'),
+    ('loop-spinner-turn', 'Loop: the busy spinner, one turn, linear', '= <code>--duration-800</code>; keeps turning under reduced motion (HIG: a still indicator reads as stalled)', 'Job 2: the status of a process · G26'),
+    ('loop-skeleton-pulse', 'Loop: the skeleton pulse, an even repeat', '= <code>--duration-1600</code>; still under reduced motion', 'Job 2 · C6: a subtle pulse'),
+]
+MOTION_TRS = ''.join(f'<tr><td><code>--{t}</code> {tok(t)}</td><td>{u}</td><td>{d}</td><td>{w}</td></tr>' for t, u, d, w in MOTION)
 METRIC_TRS = ''.join(f'<tr><td><code>--{t}</code> {tok(t)}</td><td>{u}</td><td>{d}</td><td>{w}</td></tr>' for t, u, d, w in METRICS)
 SHAPE = f'''<div class="spec-wrap" tabindex="0" role="region" aria-label="Radii, borders and shadows"><table class="spec"><thead><tr><th>Token</th><th>Value</th><th>Used for</th><th>Why</th></tr></thead><tbody>
 <tr><td><code>--radius-1</code></td><td>{tok("radius-1")}</td><td>Inner shapes: the photo inside a card, chips, segments.</td><td>Taste: slightly rounded, small radius · inner shapes one step tighter than outer (4 inside 6)</td></tr>
@@ -894,6 +911,7 @@ SHAPE = f'''<div class="spec-wrap" tabindex="0" role="region" aria-label="Radii,
 <div class="spec-wrap" tabindex="0" role="region" aria-label="Spacing scale"><table class="spec"><thead><tr><th>Spacing scale</th><th>Size</th><th>Used for</th></tr></thead><tbody>{SPACE}</tbody></table></div>
 <p class="stand-why"><b>Why:</b> one 4px-based scale for every gap · Hierarchy rule 4: more space between groups than inside them</p>
 <div class="spec-wrap" tabindex="0" role="region" aria-label="Component metrics"><table class="spec"><thead><tr><th>Component metric</th><th>Used for</th><th>Sizing</th><th>Why</th></tr></thead><tbody>{METRIC_TRS}</tbody></table></div>
+<div class="spec-wrap" tabindex="0" role="region" aria-label="Motion"><table class="spec"><thead><tr><th>Motion</th><th>Used for</th><th>Value</th><th>Why</th></tr></thead><tbody>{MOTION_TRS}</tbody></table></div>
 <div class="spec-wrap" tabindex="0" role="region" aria-label="Skeleton sizes"><table class="spec"><thead><tr><th>Skeleton (loading)</th><th>Used for</th><th>Sizing</th><th>Why</th></tr></thead><tbody>{SKEL_TRS}</tbody></table></div>
 <div class="spec-wrap" tabindex="0" role="region" aria-label="Map tokens"><table class="spec"><thead><tr><th>Map · <code>design-system/tokens/tokens.css</code> (roles, sizes) and <code>design-system/map-data.css</code> (generated data, Race browse only)</th><th>Used for</th><th>Why</th></tr></thead><tbody>{MAP_TRS}</tbody></table></div>'''
 

@@ -19,7 +19,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 TOKENS = open(os.path.join(ROOT, 'design-system/tokens/tokens.css')).read()
 DOCS = open(os.path.join(ROOT, 'concept/stand.css')).read()   # --radius-3, a docs-layer token DESIGN.md lists
 _DEF = {}
-for _src in (re.search(r':root\s*\{(.*?)\n\}', TOKENS, flags=re.S).group(1), re.search(r':root\s*\{(.*?)\n\}', DOCS, flags=re.S).group(1)):
+for _src in (re.search(r':root\s*\{(.*?)\n\}', TOKENS, flags=re.S).group(1), re.search(r'2b\. SEMANTIC: motion roles.*?:root\s*\{(.*?)\n\}', TOKENS, flags=re.S).group(1), re.search(r':root\s*\{(.*?)\n\}', DOCS, flags=re.S).group(1)):   # the main :root, the motion roles (Lesson 11), the docs layer
     for _n, _v in re.findall(r'(?:^|;)\s*--([a-z0-9-]+):\s*([^;]+);', re.sub(r'/\*.*?\*/', '', _src, flags=re.S), flags=re.M):   # comments out first: they quote old values
         _DEF.setdefault(_n, _v.strip())
 def raw(n): return _DEF[n]
@@ -152,13 +152,17 @@ typographyMeta = {t: {'displayName': t.replace('-', ' ').title(), 'purpose': hie
 # ---------------------------------------------------------------- shadows, motion, breakpoints
 def kit(name): return resolve(name)
 shadows = [{'name': 'float-shadow', 'value': re.sub(r'color-mix\(in srgb, #000000 60%, transparent\)', 'rgba(0, 0, 0, 0.6)', kit('float-shadow')), 'purpose': 'What floats over content: the Filters sheet and the floating tab bar (The Float Rule). Cards are flat.'}]
-motion = [
-    {'name': 'ease-out', 'value': kit('ease-out'), 'purpose': 'Every transition.'},
-    {'name': 'ease-in-out', 'value': kit('ease-in-out'), 'purpose': 'The skeleton pulse.'},
-    {'name': 'dur-fast', 'value': kit('dur-fast'), 'purpose': 'Button background and press; 0ms under prefers-reduced-motion.'},
-    {'name': 'dur-sheet', 'value': kit('dur-sheet'), 'purpose': 'Filters sheet slide and scrim fade; 0ms under prefers-reduced-motion.'},
-    {'name': 'dur-pulse', 'value': kit('dur-pulse'), 'purpose': 'One breath of the skeleton pulse (C6); still under prefers-reduced-motion.'},
-    {'name': 'dur-spin', 'value': kit('dur-spin'), 'purpose': 'One turn of the busy spinner (G26); keeps turning under reduced motion (HIG: a still indicator reads as stalled).'},
+motion = [   # the roles a component reads (Lesson 11 step 1, 2026-11-21; DESIGN.md → Motion), resolved to their primitives
+    {'name': 'dur-fast', 'value': kit('dur-fast'), 'purpose': 'A response to an action: hover, pressed. 0ms under prefers-reduced-motion.'},
+    {'name': 'dur-base', 'value': kit('dur-base'), 'purpose': 'A change inside a component: a sheet or a card appearing. 0ms under prefers-reduced-motion.'},
+    {'name': 'dur-slow', 'value': kit('dur-slow'), 'purpose': 'An element arriving on screen. 0ms under prefers-reduced-motion.'},
+    {'name': 'ease-standard', 'value': kit('ease-standard'), 'purpose': 'A change in place, rest to rest: iOS smooth, no bounce.'},
+    {'name': 'ease-enter', 'value': kit('ease-enter'), 'purpose': 'Something arriving: decelerates to the end, no overshoot.'},
+    {'name': 'ease-exit', 'value': kit('ease-exit'), 'purpose': 'Something leaving: accelerates away.'},
+    {'name': 'move-sm', 'value': kit('move-sm'), 'purpose': 'The small move; 0 under prefers-reduced-motion.'},
+    {'name': 'move-md', 'value': kit('move-md'), 'purpose': 'The larger move; 0 under prefers-reduced-motion.'},
+    {'name': 'loop-spinner-turn', 'value': kit('loop-spinner-turn'), 'purpose': 'One turn of the busy spinner (G26), linear; keeps turning under reduced motion (HIG: a still indicator reads as stalled).'},
+    {'name': 'loop-skeleton-pulse', 'value': kit('loop-skeleton-pulse'), 'purpose': 'One breath of the skeleton pulse (C6); still under prefers-reduced-motion.'},
 ]
 breakpoints = [{'name': 'screen', 'value': '390px', 'purpose': 'iPhone logical width; single layout, no breakpoints.'}]
 

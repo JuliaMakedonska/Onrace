@@ -441,7 +441,7 @@ How `design-system/docs/` is organised, read by `scripts/docs_shell.py` and `scr
 | `typography` | Typography | Typography | type | `#finish-time` Results list: the result row |
 | `spacing-and-layout` | Spacing and layout | Layout | spacing scale; the screen, its bars and sheets; stacking; skeleton; the static map; map data; race card and photos › date-col | `#race-card` Race browse, with photo |
 | `shape` | Shape | Shapes; Elevation & Depth | shape | `#controls` Two filters |
-| `motion` | Motion | Do: › 0ms motion; HIG vs Podium: decided › C6 | motion | `#skeleton` Race browse; `#primary` Busy in a bar |
+| `motion` | Motion | Motion | motion; motion roles | `#skeleton` Race browse; `#primary` Busy in a bar |
 | `icons` | Icons | Overview › Solar Bold icons; Do: › draw icons | icons | `#tab-bar` Discover current |
 | `photos` | Photos | Overview › Black-and-white photos; Do: › show every photo | race card and photos › photo-ratio, photo-filter | `#race-card` Race browse, with photo |
 

@@ -23,7 +23,7 @@ Onrace's design system in one folder, with one file the product links (Lesson 9,
 | Path | What it is | Edited by hand? |
 |---|---|---|
 | `index.css` | The entry point: tokens + components, one file | No, generated |
-| `tokens/tokens.css` | Every value, on two levels: primitives (colors named by hue and L*), then the semantic color roles. Also the Dynamic Type, reduced-motion and Reduce Transparency overrides, and the light block | Yes. The contrast comment at the end is generated |
+| `tokens/tokens.css` | Every value, on two levels: primitives (colors named by hue and L*), then the semantic color roles, and the motion roles in their own `:root` (Lesson 11). Also the Dynamic Type, reduced-motion and Reduce Transparency overrides, and the light block | Yes. The contrast comment at the end is generated |
 | `tokens/theme.js` | Turns `?theme=light` into `<html data-theme="light">` and keeps it for the tab | Yes |
 | `tokens/tokens-audit.md` | Lesson 8's audit and record, step by step | Yes |
 | `tokens/README.md` | The two levels and the theme test | Yes |

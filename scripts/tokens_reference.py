@@ -34,7 +34,8 @@ def groups(src):
     return out
 
 PRIM_GROUPS, SEM_GROUPS = groups(PRIM_SRC), groups(SEM_SRC)
-DARK = {n: v for _, ds in PRIM_GROUPS + SEM_GROUPS for n, v, _ in ds}
+MOTION_ROLE_GROUPS = groups(re.search(r'2b\. SEMANTIC: motion roles.*?:root\s*\{(.*?)\n\}', TOK, flags=re.S).group(1))   # Lesson 11 step 1: the motion roles' own :root
+DARK = {n: v for _, ds in PRIM_GROUPS + SEM_GROUPS + MOTION_ROLE_GROUPS for n, v, _ in ds}
 LIGHT = {n: v for n, v, _ in (DECL.match(l).groups() for l in code(LIGHT_SRC).split('\n') if DECL.match(l)) for v in [v.strip()]}
 REDUCED = dict(re.findall(r'--([a-z0-9-]+):\s*([^;]+);', MOTION_SRC))
 ROLES = [n for _, ds in SEM_GROUPS for n, _, _ in ds]
@@ -143,10 +144,13 @@ def sample(name, value):
     if name.startswith('leading-'):
         lh = subst(value)
         return f'<span class="ts lead" style="font-family:{esc(DARK["font-text"])};font-size:13px;line-height:{lh}">Self-reported ·<br>via athlinks.com</span>'
-    if name.startswith('dur-'):
+    if name.startswith(('dur-', 'duration-', 'loop-')):
         reduced = f' <span class="ref-note">reduced motion: {REDUCED[name].strip()}</span>' if name in REDUCED else ''
-        return f'<span class="track"><span class="runner" style="animation-duration:{value}"></span></span>{reduced}'
-    if name.startswith('ease-'): return bezier_svg(value)
+        return f'<span class="track"><span class="runner" style="animation-duration:{subst(value)}"></span></span>{reduced}'
+    if name.startswith(('ease-', 'curve-')): return bezier_svg(subst(value))
+    if name.startswith('move-'):
+        reduced = f' <span class="ref-note">reduced motion: {REDUCED[name].strip()}</span>' if name in REDUCED else ''
+        return f'<span class="bar" style="width:{px(value):g}px"></span>{reduced}'
     if name.startswith('icon-') and value.startswith('url('):
         return f'<span class="glyph" style="-webkit-mask-image:{esc(value)};mask-image:{esc(value)}"></span>'
     if name.startswith('alpha-'):
@@ -181,6 +185,10 @@ def other_html():
                else 'still under reduced motion' if title == 'motion' else 'each with its value and a sample')
         short = re.sub(r'\s*\(.*\)$', '', title)   # the header without its parenthesis
         out.append(fold(f'{short[0].upper() + short[1:]}: {len(ds)}', table(['Primitive', 'Value', 'Looks like'], rows), sub))
+    for title, ds in MOTION_ROLE_GROUPS:   # Lesson 11 step 1: the motion roles, one value in both themes
+        rows = [(f'<code>--{n}</code>', value_cell(n, v), sample(n, v)) for n, v, _ in ds]
+        short = {'motion': 'Motion roles', 'loops': 'Loops, status only'}.get(title.split(':')[0], title.split(':')[0])
+        out.append(fold(f'{short}: {len(ds)}', table(['Role', 'Value', 'Looks like'], rows), 'what components read; the samples still under reduced motion'))
     return ''.join(out)
 
 N_OTHER = sum(len(ds) for t, ds in PRIM_GROUPS if not t.startswith('color'))

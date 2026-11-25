@@ -94,7 +94,7 @@
 @media (hover: hover) { .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action:is(:hover, .is-hover) { color: var(--text-hover); } }
 .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action:is(:active, .is-pressed) { color: var(--text-pressed); }
 /* the collapsing title (G4, G34, G53): the bar's small title appears once the page's h1 has scrolled away */
-.top-bar[data-collapse] .bar-title { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.top-bar[data-collapse] .bar-title { opacity: 0; transition: opacity var(--dur-fast) var(--ease-standard); }
 .top-bar[data-collapse].is-collapsed .bar-title { opacity: 1; }
 
 /* order 0570 */

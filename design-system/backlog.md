@@ -2,6 +2,24 @@
 
 What is known to be open in the design system, by the lesson that takes it. Each item names where it was found and how to see it. When an item is done, it leaves this file and its decision goes into `concept/concept.md`, dated.
 
+## Lesson 12 (cleanup; listed 2026-11-22)
+
+The design hook's findings on two pages that aren't product screens, left open by the designer (2026-11-22) to clean up here, not fixed in Lesson 11. Counts from a full scan of the published copies (the hook shows a shorter list).
+
+- **`public/ia.html`** (the IA page), 102 findings: undersized UI text ×30, side-tab accent borders ×14, gray text on a colored ground ×14, colors outside the design system ×13, font sizes outside the scale ×8, skipped heading levels ×7, a kicker above a heading ×5, low contrast ×4, cramped padding ×2, radii outside the scale ×2, a font outside the system, an em-dash run and an aphoristic cadence ×1 each.
+- **`public/wireframes/index.html`** (the viewer), 19 findings: font sizes outside the scale ×5, cramped padding ×3, colors outside the design system ×3, radii outside the scale ×3, fonts outside the system ×2, a kicker above a heading, low contrast and undersized UI text ×1 each.
+
+The review pages (`ui/review-*.html` and their `public/` copies) are records, not product: the designer approved leaving them out of the hook (2026-11-22, `.impeccable/config.json` → ignoreFiles).
+
+## Lesson 11 (motion; found 2026-11-21, step 1)
+
+Found while writing `DESIGN.md` → Motion; no component changed in step 1.
+
+- **Seven transitions on a color, not transform or opacity:** the hover and pressed fills of the primary, secondary and Sign out buttons and the active filter chips, and the large title bar's ground and edge as it collapses. `scripts/build_components.py` lists them on every build. Each becomes instant or an opacity layer, then the report blocks.
+- **The sheet leaves on its arrival curve:** `.sheet` and its scrim go back on `--ease-enter` and `--dur-base`; leaving wants `--ease-exit`, faster.
+- **Under reduced motion every fade is instant too:** the durations go to 0ms, so a dissolve (iOS's Reduce Motion replaces a slide with one) isn't offered. Once the components keep moves and fades apart, the fades may keep `--dur-fast`.
+- **`--dur-slow`, `--ease-exit`, `--move-sm` and `--move-md` are read by nothing yet.**
+
 ## Lesson 10 (responsive)
 
 Nothing open. The five items found on 2026-11-08 and 2026-11-15 (Results list cards at the edge, New password's clipped labels, top-bar titles over their buttons, the selected state for the race card and the result row, map pin labels past the frame) were fixed in Lesson 10 step 4 (2026-11-17, `concept/concept.md` → Step 4: adaptive components), and 320 with 200% text is now a pass of `scripts/check_overflow.mjs` and `scripts/check_focus.mjs`, so they stay fixed.

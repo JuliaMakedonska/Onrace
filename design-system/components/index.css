@@ -59,7 +59,7 @@
   line-height: var(--leading-tight);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 /* primary: filled accent (Log result, Register on <domain>). States change the fill only, never the place or size
    (Lesson 9 step 3: the 1px press is gone): hover one step up, pressed two */
@@ -103,7 +103,7 @@
   border-radius: var(--radius-circle);
   border: var(--spinner-stroke) solid currentColor;
   border-right-color: transparent;
-  animation: onrace-spin var(--dur-spin) linear infinite;
+  animation: onrace-spin var(--loop-spinner-turn) linear infinite;
 }
 @keyframes onrace-spin { to { transform: rotate(1turn); } }
 :is(button, .submit-btn)[aria-busy="true"] { gap: var(--space-2); cursor: progress; }
@@ -147,7 +147,7 @@
   line-height: var(--leading-tight);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { .chip:is(:hover, .is-hover) { background: var(--raised-hover); } }
 .chip:is(:active, .is-pressed) { background: var(--raised-pressed); }
@@ -391,7 +391,7 @@ picture:has(> .photo) { display: contents; }   /* the responsive photo's wrapper
 /* ---- design-system/components/skeleton.css · order 0190 ---- */
 /* ---------- skeleton (loading): no spinner, no invented progress ---------- */
 /* C6/G25: skeletons breathe, subtly; still under reduced motion */
-.bar, .initials.skel, .map-placeholder[aria-busy="true"] { animation: onrace-pulse var(--dur-pulse) var(--ease-in-out) infinite; }   /* the loading Map view breathes too (designer, 2026-10-23) */
+.bar, .initials.skel, .map-placeholder[aria-busy="true"] { animation: onrace-pulse var(--loop-skeleton-pulse) var(--ease-standard) infinite; }   /* the loading Map view breathes too (designer, 2026-10-23) */
 @keyframes onrace-pulse { 50% { opacity: var(--skel-pulse-dim); } }
 @media (prefers-reduced-motion: reduce) { .bar, .initials.skel, .map-placeholder[aria-busy="true"] { animation: none; } }
 
@@ -826,7 +826,7 @@ body > .bottom-nav a::before {
 /* ---- design-system/components/modal-sheet.css · order 0440 ---- */
 /* Filters sheet: a native sheet (concept.md → Native sheet anatomy): glass on the raised level (C1, C4),
    the system sheet radius (G16), resting at the large detent (G13). It floats, so it keeps the shadow. */
-.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-sheet) var(--ease-out); }
+.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-base) var(--ease-enter); }
 .sheet-backdrop.open { opacity: 1; }
 .sheet-backdrop[hidden], .sheet[hidden] { display: none; }
 .sheet {
@@ -846,7 +846,7 @@ body > .bottom-nav a::before {
   display: flex;
   flex-direction: column;
   transform: translateY(100%);
-  transition: transform var(--dur-sheet) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-enter);
 }
 .sheet.open { transform: translateY(0); }
 /* Log result (round 2, G40): the sheet is the whole screen, resting at the large detent (G13) over Results, which has
@@ -1059,12 +1059,12 @@ fieldset:disabled .row--nav { pointer-events: none; }
 @media (hover: hover) { .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action:is(:hover, .is-hover) { color: var(--text-hover); } }
 .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action:is(:active, .is-pressed) { color: var(--text-pressed); }
 /* the collapsing title (G4, G34, G53): the bar's small title appears once the page's h1 has scrolled away */
-.top-bar[data-collapse] .bar-title { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.top-bar[data-collapse] .bar-title { opacity: 0; transition: opacity var(--dur-fast) var(--ease-standard); }
 .top-bar[data-collapse].is-collapsed .bar-title { opacity: 1; }
 
 /* ---- design-system/components/large-title-header.css · order 0560 ---- */
 /* on a tab screen the bar floats over the large title: transparent and empty at rest, glass once collapsed (C1) */
-.top-bar--large { z-index: var(--z-bar); margin-bottom: calc((var(--target) + var(--safe-top)) * -1); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.top-bar--large { z-index: var(--z-bar); margin-bottom: calc((var(--target) + var(--safe-top)) * -1); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
 .top-bar--large > :not(.bar-title) { pointer-events: auto; }
 .top-bar--large.is-collapsed { background: var(--glass-ground); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border-bottom-color: var(--glass-rim); }
 
@@ -1247,7 +1247,7 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { :is(.register-btn, .open-btn, .submit-btn):is(:hover, .is-hover) { background: var(--accent-hover); } }
 :is(.register-btn, .open-btn, .submit-btn):is(:active, .is-pressed) { background: var(--accent-pressed); }
@@ -1277,7 +1277,7 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   font-weight: var(--weight-strong);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 .secondary-btn { display: flex; width: 100%; font-size: var(--size-body); }
 .unlink-btn { display: inline-flex; }
@@ -1556,7 +1556,7 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   font-weight: var(--weight-regular);   /* as the other grouped rows and iOS Settings: the coral marks it (2026-11-07) */
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { .signout:is(:hover, .is-hover) { background: var(--row-hover); } }   /* a row's states: one level up from the group it rests on, two pressed */
 .signout:is(:active, .is-pressed) { background: var(--row-pressed); }

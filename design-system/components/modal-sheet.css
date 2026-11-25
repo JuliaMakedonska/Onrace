@@ -5,7 +5,7 @@
 /* order 0440 */
 /* Filters sheet: a native sheet (concept.md → Native sheet anatomy): glass on the raised level (C1, C4),
    the system sheet radius (G16), resting at the large detent (G13). It floats, so it keeps the shadow. */
-.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-sheet) var(--ease-out); }
+.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-base) var(--ease-enter); }
 .sheet-backdrop.open { opacity: 1; }
 .sheet-backdrop[hidden], .sheet[hidden] { display: none; }
 .sheet {
@@ -25,7 +25,7 @@
   display: flex;
   flex-direction: column;
   transform: translateY(100%);
-  transition: transform var(--dur-sheet) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-enter);
 }
 .sheet.open { transform: translateY(0); }
 /* Log result (round 2, G40): the sheet is the whole screen, resting at the large detent (G13) over Results, which has

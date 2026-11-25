@@ -26,7 +26,7 @@
   line-height: var(--leading-tight);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 .btn .icon { width: var(--icon-m); height: var(--icon-m); flex: none; }
 .btn--primary { background: var(--accent-fill); color: var(--on-accent-fill); }
@@ -62,7 +62,7 @@
   border-radius: var(--radius-circle);
   border: var(--focus-ring) solid currentColor;
   border-right-color: transparent;
-  animation: onrace-spin var(--dur-spin) linear infinite;
+  animation: onrace-spin var(--loop-spinner-turn) linear infinite;
 }
 
 /* ---------- status messages: icon + text, color second ---------- */

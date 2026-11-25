@@ -900,7 +900,7 @@ Every working screen (35 pages, every state) checked against the kit and DESIGN.
 - Two-level tokens (primitives, then semantic names). → Lesson 08 (Design tokens).
 - Component specs and the documented system (`components/`, `design-system/`). → Lesson 09 (Design system).
 - Real devices: every check ran in Chrome; Safari and iPhone (the date pill's `showPicker()`, glass, scroll-edge bars, the clipboard) are untested. → Lesson 10 (Responsive).
-- The motion values (the sheet's slide, the title's fade, the skeleton pulse) are set but never reviewed as motion. → Lesson 11 (Animation & micro-interactions).
+- The motion values (the sheet's slide, the title's fade, the skeleton pulse) are set but never reviewed as motion. → Lesson 11 (Animation & micro-interactions). Taken up 2026-11-21: Lesson 11 step 1, the motion tokens and rules (below, Lesson 11; `DESIGN.md` → Motion).
 - The static map: the interactive Map (Leaflet) is deferred to implementation. → Lesson 12 (Handoff).
 - Common token namespaces (`--color-*`, `--space-*`, `--radius-*`, `--typescale-*`) for handoff and Figma variables: to consider, not decided (2026-11-01; below, For Lesson 12). → Lesson 12 (Handoff).
 
@@ -1692,3 +1692,18 @@ The defect table, as found and as fixed:
 | 15 | Race browse, Saved races | all | "Mont- / Blanc" | `text-wrap: pretty` on card titles |
 | 16 | Tokens | — | `--col-count-tablet`, `--col-count-desktop`, `--sidebar-w` read by nothing | Retired |
 | Audit | DESIGN.md, the screens | — | `--radius-float` outside the rounded scale; one-word last lines; the Filters popover `aria-modal` on a desktop | In the sidecar's rounded scale; `text-wrap: pretty`; `aria-modal` by width |
+
+## Lesson 11: animation and micro-interactions
+
+### Step 1: motion tokens and rules (designer brief, 2026-11-21)
+
+**Animation is allowed, only under rules** (`DESIGN.md` → Motion). Until now the product had four motions set in Lesson 7 (the fills' ease, the sheet's slide, the title's fade, the skeleton pulse) and the spinner, never reviewed as motion. From today motion needs one of three jobs: a relationship between states, the status of a process, a response to an action. No job, no animation. Only transform and opacity animate; the focus ring appears instantly; no spring, no overshoot, no bounce (iOS's default springs are non-bouncy, so the rule follows the platform); `prefers-reduced-motion` is required: moves and durations go to zero, status stays visible (the spinner turns, the skeletons stay, still). A tone table maps `voice.md`'s element types onto duration, curve and distance: an error short, no spring, almost no movement; a success the base duration and a small move; loading an even repeat.
+
+**The motion tokens on two levels, as color.** Primitives: `--duration-120`, `--duration-200`, `--duration-320` (the three steps, the brief's guides), `--duration-800` and `--duration-1600` (the two loops), `--curve-smooth`, `--curve-decelerate`, `--curve-accelerate`. Roles, in their own `:root` after the color roles (one value in both themes, so the color-role scripts don't read them as colors): `--dur-fast`, `--dur-base`, `--dur-slow`; `--ease-standard`, `--ease-enter`, `--ease-exit`; `--move-sm` and `--move-md` (4 and 8px, a var() of `--space-1` and `--space-2`); the loops `--loop-spinner-turn` and `--loop-skeleton-pulse`. Components read roles only; this reverses step 2 of Lesson 8 ("non-color tokens have no semantic level") for motion alone.
+
+**The mapping.** `--dur-fast` 160ms became the role `--dur-fast` at 120ms. `--dur-sheet` (250ms) was retired into `--dur-base` (200ms). `--ease-out` (0.2, 0.8, 0.2, 1) became `--curve-decelerate`, same value, read by `--ease-enter` (the sheet's slide); on the fills and the title's fade it was replaced by `--ease-standard`. `--ease-in-out` (0.45, 0, 0.55, 1) was replaced by `--curve-smooth`, read by `--ease-standard` (the pulse). `--dur-spin` and `--dur-pulse` were renamed `--loop-spinner-turn` and `--loop-skeleton-pulse`, same values. The component files changed only their `var()` names; no component gained or lost a motion.
+
+**Why these curves.** `--curve-smooth` is SwiftUI's default smooth spring (bounce 0, critically damped) from rest, fitted as a cubic, cubic-bezier(0.2, 0.15, 0.2, 1): within 1.4% of the spring at every point of its run to 99% (`x(t) = 1 − (1 + ωt)e^(−ωt)`). `--curve-decelerate` kept the old ease-out, the same spring arriving with speed in shape. `--curve-accelerate` (0.4, 0, 1, 1) is close to iOS's ease-in. Every curve's y values stay in 0–1, so none passes its mark.
+
+**The checks** (`scripts/build_components.py`): no component reads a motion primitive or writes a duration or a curve of its own; every curve primitive a cubic-bezier with both y values in 0–1 (no `linear()` spring); every motion role a var() of a motion primitive or a spacing step; `infinite` only on a `--loop-*` duration. Reported, not blocking: a transition on a property other than transform and opacity (seven today: the four hover fills, the chips, the large title bar's ground and its edge), the next step's work. Every token signed on the stand (a Motion table), the Motion foundations page shows the primitives and the roles.
+

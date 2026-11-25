@@ -67,6 +67,8 @@ How Onrace speaks. These principles govern every line in `microcopy.md`, and eve
 - Competitor language → "Where they all sound the same" #1, #2 and #4: all four already say "all in one place" (Athlinks: "All of Your Results in One Place"; Strava: "Everything you need, all in one place"), crush and legend lines ("crush your next event", "Become legendary"), and big numbers ("+499,900 Active competitors", "over 100 million active people"). RoxConnect's numbers even disagree with each other (80, 30+, 195+ countries), which shows how hype numbers erode trust.
 - *Inference, flagged:* no research shows athletes distrust hype. The rule rests on the two jobs above (a decision, and a proof), where a claim that sounds inflated costs credibility, and on the fact that sounding like everyone else can't set Onrace apart.
 
+**Motion follows the same rule** (2026-11-21): no bounce, no celebration, nothing moving for energy alone. The tone table that maps these element types onto duration, curve and distance is `DESIGN.md` → Motion.
+
 ### 4. Every format, by its own name
 
 **Rule:** speak to one athlete across formats, and name each race and format exactly: HYROX, DEKA, Marathon, the race's own name. Never shrink it to one sport, and never blur it into generic fitness words like "activity", "workout" or "event".

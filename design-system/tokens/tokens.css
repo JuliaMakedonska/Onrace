@@ -9,7 +9,8 @@
       - Every other value keeps the kit's name, which names a scale step or the part it measures
         (--space-4, --size-item, --tabbar-h), never a color role.
       - Merges and splits are marked "merge:" and "split:".
-   2. SEMANTIC: color roles only, each a var() of a primitive, each with the audit usages it grew from.
+   2. SEMANTIC: color roles, each a var() of a primitive, each with the audit usages it grew from; and since Lesson 11
+      step 1 (2026-11-21) the motion roles (2b, their own :root after the color roles: durations, curves, distances, loops).
       A role is split only where its uses would need different values in a light appearance (iOS light is
       the test). The state roles (hover, pressed, focus, disabled) came in Lesson 9 step 3 (2026-11-05): every one
       has a value in the dark :root and in the light block; one with a value in a single theme stops the build.
@@ -259,13 +260,15 @@
   --z-scrim: 5;
   --z-sheet: 6;
 
-  /* ---------- motion ---------- */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* the easing of a fast state change and of the sheet slide */
-  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);   /* the easing of the skeleton pulse */
-  --dur-fast: 160ms;         /* a fast state change: a fill easing to hover or pressed; 0ms under reduced motion */
-  --dur-sheet: 250ms;        /* the sheet slide: a sheet rising over the screen, and its scrim; 0ms under reduced motion */
-  --dur-spin: 800ms;         /* the busy spinner: one turn; it keeps turning under reduced motion */
-  --dur-pulse: 1600ms;       /* the skeleton pulse: to 0.55 and back; still under reduced motion */
+  /* ---------- motion: raw durations and curves (Lesson 11 step 1, 2026-11-21); components read the motion roles (2b below), never these ---------- */
+  --duration-120: 120ms;     /* the short step: a response to an action. Was --dur-fast at 160ms */
+  --duration-200: 200ms;     /* the middle step: a change inside a component. Replaced the sheet slide's 250ms (--dur-sheet) */
+  --duration-320: 320ms;     /* the long step: an element arriving on screen */
+  --duration-800: 800ms;     /* one turn of a loop: the busy spinner (was --dur-spin) */
+  --duration-1600: 1600ms;   /* one breath of a loop: the skeleton pulse (was --dur-pulse) */
+  --curve-smooth: cubic-bezier(0.2, 0.15, 0.2, 1);      /* iOS's default smooth spring (bounce 0, critically damped) from rest, fitted as a cubic: within 1.4% of the spring at every point. Replaced --ease-in-out (0.45, 0, 0.55, 1) */
+  --curve-decelerate: cubic-bezier(0.2, 0.8, 0.2, 1);   /* arrives moving and settles: a critically damped spring that starts with speed. Was --ease-out, same value */
+  --curve-accelerate: cubic-bezier(0.4, 0, 1, 1);       /* leaves from rest and speeds away, close to iOS's ease-in (0.42, 0, 1, 1) */
 
   /* ---------- the static map (its colors are semantic roles below; its masks and pins are in ui/map-data.css) ---------- */
   --map-pin-dot: 10px;
@@ -344,15 +347,37 @@
   --opacity-disabled: var(--alpha-40);   /* a disabled control: the whole control at this opacity, no pointer events; never recolored by hand. Replaced --text-disabled */
 }
 
+/* =================================================================
+   2b. SEMANTIC: motion roles (Lesson 11 step 1, 2026-11-21; DESIGN.md → Motion). What a duration, a curve or a distance
+   is for, each a var() of a primitive. In their own :root, after the color roles, because they have one value in both
+   themes. Components read these, never --duration-*, --curve-* or a number (scripts/build_components.py).
+   No spring, no overshoot, no bounce: every curve stays between 0 and 1. Only transform and opacity animate.
+   ================================================================= */
+:root {
+  /* ---------- motion: durations, curves and distances ---------- */
+  --dur-fast: var(--duration-120);         /* a response to an action: a fill easing to hover or pressed, a title fading as the bar collapses. 0ms under reduced motion (160ms until Lesson 11) */
+  --dur-base: var(--duration-200);         /* a change inside a component: a sheet or a card appearing, its scrim. Replaced --dur-sheet (250ms); 0ms under reduced motion */
+  --dur-slow: var(--duration-320);         /* an element arriving on screen. No component reads it yet; 0ms under reduced motion */
+  --ease-standard: var(--curve-smooth);    /* a change in place, from rest to rest: hover, pressed, a fade. Replaced --ease-in-out, and --ease-out on hover, pressed and the title's fade */
+  --ease-enter: var(--curve-decelerate);   /* something arriving: decelerates to the end, never past it. Replaced --ease-out on the sheet slide */
+  --ease-exit: var(--curve-accelerate);    /* something leaving: accelerates away. No component reads it yet */
+  --move-sm: var(--space-1);               /* the small move: 4px, a success settling into place, an error barely shifting. 0 under reduced motion */
+  --move-md: var(--space-2);               /* the larger move: 8px, a card or a message arriving. 0 under reduced motion */
+  /* ---------- loops: status only; nothing else may repeat ---------- */
+  --loop-spinner-turn: var(--duration-800);     /* the busy spinner: one turn, linear. Keeps turning under reduced motion (HIG: a still indicator reads as stalled). Was --dur-spin */
+  --loop-skeleton-pulse: var(--duration-1600);  /* the skeleton pulse: to --skel-pulse-dim and back, an even repeat. Still under reduced motion (C6). Was --dur-pulse */
+}
+
 /* G28: on iOS the root text size follows Dynamic Type (Body is 17 at the default size) */
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   html { font: -apple-system-body; }
   :root { --type-root: 17; }
 }
 
-/* Reduced motion: the sheet and the button fades become instant; the spinner keeps turning */
+/* Reduced motion (DESIGN.md → Motion): every move and duration goes to zero, so nothing slides or scales; status stays
+   visible: the spinner keeps turning (--loop-spinner-turn is kept), the skeletons stay, still (skeleton.css) */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur-sheet: 0ms; }
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --move-sm: 0px; --move-md: 0px; }
 }
 
 /* Reduce Transparency: every glass turns into the solid level it's tinted from (C1) */
