@@ -47,3 +47,14 @@ dialog.action-sheet::backdrop { background: var(--scrim); }
     inset: auto calc((100vw - min(var(--form-sheet-w), 100vw - var(--form-sheet-inset) - var(--form-sheet-inset))) / 2 + var(--space-2)) calc((100vh - min(var(--form-sheet-h), 100vh - var(--form-sheet-inset) - var(--form-sheet-inset))) / 2 + var(--space-2));
   }
 }
+/* Motion (Lesson 11 step 3): the action sheet rises its own height from the bottom edge as the scrim fades in (--dur-slow,
+   --ease-enter) and goes back down faster (--dur-base, --ease-exit; motion.js marks it data-leaving, then closes it). Over
+   a desktop's form sheet it arrives in place, a fade and --move-md, as the form sheet does */
+dialog.action-sheet[open] { animation: onrace-rise var(--dur-slow) var(--ease-enter); }
+dialog.action-sheet[open]::backdrop { animation: onrace-fade-in var(--dur-slow) var(--ease-enter); }
+dialog.action-sheet[open][data-leaving] { animation: onrace-sink var(--dur-base) var(--ease-exit) forwards; }
+dialog.action-sheet[open][data-leaving]::backdrop { animation: onrace-fade-out var(--dur-base) var(--ease-exit) forwards; }
+@media (min-width: 71.75rem) {
+  body:has(> .sheet > .phone-screen) > dialog.action-sheet[open] { animation-name: onrace-arrive; }
+  body:has(> .sheet > .phone-screen) > dialog.action-sheet[open][data-leaving] { animation-name: onrace-leave; }
+}

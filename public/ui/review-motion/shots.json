@@ -1,0 +1,708 @@
+[
+ {
+  "key": "filters-open",
+  "inv": "#1",
+  "title": "Race browse: open Filters, the sheet rises and the scrim fades in",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .sheet-backdrop",
+   "transition transform on .sheet"
+  ],
+  "frames": [
+   "filters-open-0.webp",
+   "filters-open-20.webp",
+   "filters-open-45.webp",
+   "filters-open-70.webp",
+   "filters-open-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "filters-close",
+  "inv": "#2",
+  "title": "Race browse: Cancel, the sheet goes down faster",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition transform on .sheet",
+   "transition opacity on .sheet-backdrop"
+  ],
+  "frames": [
+   "filters-close-0.webp",
+   "filters-close-20.webp",
+   "filters-close-45.webp",
+   "filters-close-70.webp",
+   "filters-close-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "list-map",
+  "inv": "#5",
+  "title": "Race browse: List → Map, a quiet crossfade",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-fade-in",
+   "::view-transition-old(root)onrace-fade-out"
+  ],
+  "frames": [
+   "list-map-0.webp",
+   "list-map-20.webp",
+   "list-map-45.webp",
+   "list-map-70.webp",
+   "list-map-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "sort",
+  "inv": "#6",
+  "title": "Race browse: Sort, the list reverses in a crossfade",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-fade-in",
+   "::view-transition-old(root)onrace-fade-out"
+  ],
+  "frames": [
+   "sort-0.webp",
+   "sort-20.webp",
+   "sort-45.webp",
+   "sort-70.webp",
+   "sort-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "title-collapse",
+  "inv": "#26",
+  "title": "Results list: scroll, the large title collapses and the bar’s glass fades in",
+  "w": 390,
+  "url": "results-list.html",
+  "dur": 120,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .top-bar",
+   "transition opacity on .bar-title"
+  ],
+  "frames": [
+   "title-collapse-0.webp",
+   "title-collapse-20.webp",
+   "title-collapse-45.webp",
+   "title-collapse-70.webp",
+   "title-collapse-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "push",
+  "inv": "#37",
+  "title": "Race browse → Race detail: the push, the loading page landing with it",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": false,
+  "nav": "push",
+  "vt": "push",
+  "ran": [
+   "onrace-pulse",
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-push-in",
+   "::view-transition-old(root)onrace-push-under"
+  ],
+  "frames": [
+   "push-0.webp",
+   "push-20.webp",
+   "push-45.webp",
+   "push-70.webp",
+   "push-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "loading-fade",
+  "inv": "§ 2",
+  "title": "Race detail: loading → content, a crossfade in place",
+  "w": 390,
+  "url": "race-detail-loading.html?race=berlin-marathon&run=1",
+  "dur": 200,
+  "reduce": false,
+  "nav": "fade",
+  "vt": "fade",
+  "ran": [
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-fade-in",
+   "::view-transition-old(root)onrace-fade-out"
+  ],
+  "frames": [
+   "loading-fade-0.webp",
+   "loading-fade-20.webp",
+   "loading-fade-45.webp",
+   "loading-fade-70.webp",
+   "loading-fade-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "pop",
+  "inv": "#38",
+  "title": "Race detail → Race browse: ‹ Discover, the reverse",
+  "w": 390,
+  "url": "race-detail.html?race=berlin-marathon",
+  "dur": 320,
+  "reduce": false,
+  "nav": "pop",
+  "vt": "pop",
+  "ran": [
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-pop-under",
+   "::view-transition-old(root)onrace-pop-out"
+  ],
+  "frames": [
+   "pop-0.webp",
+   "pop-20.webp",
+   "pop-45.webp",
+   "pop-70.webp",
+   "pop-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "results-loading",
+  "inv": "§ 2",
+  "title": "Results list: loading → content, and “Saved” settling in",
+  "w": 390,
+  "url": "results-list-loading.html?run=1&saved=Berlin%20Marathon",
+  "dur": 200,
+  "reduce": false,
+  "nav": "fade",
+  "vt": "fade",
+  "ran": [
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-fade-in",
+   "::view-transition-old(root)onrace-fade-out",
+   "onrace-settle"
+  ],
+  "frames": [
+   "results-loading-0.webp",
+   "results-loading-20.webp",
+   "results-loading-45.webp",
+   "results-loading-70.webp",
+   "results-loading-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "add-sheet",
+  "inv": "#13",
+  "title": "Result detail: Add official result link, the sheet rises",
+  "w": 390,
+  "url": "result-detail.html?result=spartan-beast-killington-2025",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .sheet-backdrop",
+   "transition transform on .sheet"
+  ],
+  "frames": [
+   "add-sheet-0.webp",
+   "add-sheet-20.webp",
+   "add-sheet-45.webp",
+   "add-sheet-70.webp",
+   "add-sheet-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "field-error",
+  "inv": "#14",
+  "title": "Add official result link: Save with something that isn’t a link, the error fades in",
+  "w": 390,
+  "url": "result-detail.html?result=spartan-beast-killington-2025&add=spartan-beast-killington-2025",
+  "dur": 120,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .sheet-backdrop",
+   "transition transform on .sheet",
+   "transition opacity on .bar-action",
+   "onrace-fade-in"
+  ],
+  "frames": [
+   "field-error-0.webp",
+   "field-error-20.webp",
+   "field-error-45.webp",
+   "field-error-70.webp",
+   "field-error-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "copy-link",
+  "inv": "#16",
+  "title": "Result detail: Copy link → “Link copied”",
+  "w": 390,
+  "url": "result-detail.html?result=berlin-marathon-2025",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-fade-in"
+  ],
+  "frames": [
+   "copy-link-0.webp",
+   "copy-link-20.webp",
+   "copy-link-45.webp",
+   "copy-link-70.webp",
+   "copy-link-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "discard",
+  "inv": "#17",
+  "title": "Log result: Cancel with something entered, the action sheet rises",
+  "w": 390,
+  "url": "log-result.html?race_name=Berlin%20Marathon",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-rise",
+   "::backdroponrace-fade-in"
+  ],
+  "frames": [
+   "discard-0.webp",
+   "discard-20.webp",
+   "discard-45.webp",
+   "discard-70.webp",
+   "discard-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "discard-keep",
+  "inv": "#18",
+  "title": "Log result: Keep editing, the action sheet goes down",
+  "w": 390,
+  "url": "log-result.html?race_name=Berlin%20Marathon",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-rise",
+   "::backdroponrace-fade-in",
+   "onrace-sink",
+   "::backdroponrace-fade-out"
+  ],
+  "frames": [
+   "discard-keep-0.webp",
+   "discard-keep-20.webp",
+   "discard-keep-45.webp",
+   "discard-keep-70.webp",
+   "discard-keep-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "profile-saved",
+  "inv": "#20",
+  "title": "Profile: a field saved, “Saved” settles in",
+  "w": 390,
+  "url": "profile.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "::beforeonrace-spin",
+   "onrace-settle",
+   "onrace-fade-out"
+  ],
+  "frames": [
+   "profile-saved-0.webp",
+   "profile-saved-20.webp",
+   "profile-saved-45.webp",
+   "profile-saved-70.webp",
+   "profile-saved-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "signout-alert",
+  "inv": "#21",
+  "title": "Profile: Sign out, the confirm alert fades in place",
+  "w": 390,
+  "url": "profile.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-fade-in",
+   "::backdroponrace-fade-in"
+  ],
+  "frames": [
+   "signout-alert-0.webp",
+   "signout-alert-20.webp",
+   "signout-alert-45.webp",
+   "signout-alert-70.webp",
+   "signout-alert-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "signout-cancel",
+  "inv": "#22",
+  "title": "Profile: Cancel, the alert fades out faster",
+  "w": 390,
+  "url": "profile.html",
+  "dur": 120,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-fade-in",
+   "::backdroponrace-fade-in",
+   "onrace-fade-out",
+   "::backdroponrace-fade-out"
+  ],
+  "frames": [
+   "signout-cancel-0.webp",
+   "signout-cancel-20.webp",
+   "signout-cancel-45.webp",
+   "signout-cancel-70.webp",
+   "signout-cancel-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reg-alert",
+  "inv": "#10",
+  "title": "Race detail: the registration link can’t open, the alert fades in (an error: short)",
+  "w": 390,
+  "url": "race-detail-error.html?race=berlin-marathon",
+  "dur": 120,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-fade-in",
+   "::backdroponrace-fade-in"
+  ],
+  "frames": [
+   "reg-alert-0.webp",
+   "reg-alert-20.webp",
+   "reg-alert-45.webp",
+   "reg-alert-70.webp",
+   "reg-alert-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "mode-switch",
+  "inv": "#23",
+  "title": "Sign in → Create account: the fields that come in fade in",
+  "w": 390,
+  "url": "sign-in-sign-up.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .bar-action",
+   "onrace-fade-in"
+  ],
+  "frames": [
+   "mode-switch-0.webp",
+   "mode-switch-20.webp",
+   "mode-switch-45.webp",
+   "mode-switch-70.webp",
+   "mode-switch-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reset-done",
+  "inv": "#24",
+  "title": "Sign in: “Password changed”, settling in",
+  "w": 390,
+  "url": "sign-in-sign-up.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .bar-action",
+   "onrace-settle"
+  ],
+  "frames": [
+   "reset-done-0.webp",
+   "reset-done-20.webp",
+   "reset-done-45.webp",
+   "reset-done-70.webp",
+   "reset-done-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "save-enable",
+  "inv": "#25",
+  "title": "Reset password: the bar’s Send enables as the email is typed",
+  "w": 390,
+  "url": "reset-password.html",
+  "dur": 120,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition opacity on .bar-action"
+  ],
+  "frames": [
+   "save-enable-0.webp",
+   "save-enable-20.webp",
+   "save-enable-45.webp",
+   "save-enable-70.webp",
+   "save-enable-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-filters",
+  "inv": "#3",
+  "title": "Race browse, desktop: Filters, the card fades in and settles under its button",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition transform on .sheet",
+   "transition opacity on .sheet",
+   "transition opacity on .sheet-backdrop"
+  ],
+  "frames": [
+   "desk-filters-0.webp",
+   "desk-filters-20.webp",
+   "desk-filters-45.webp",
+   "desk-filters-70.webp",
+   "desk-filters-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-filters-close",
+  "inv": "#4",
+  "title": "Race browse, desktop: Done, the card fades out",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition transform on .sheet",
+   "transition opacity on .sheet",
+   "transition opacity on .sheet-backdrop"
+  ],
+  "frames": [
+   "desk-filters-close-0.webp",
+   "desk-filters-close-20.webp",
+   "desk-filters-close-45.webp",
+   "desk-filters-close-70.webp",
+   "desk-filters-close-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-choose",
+  "inv": "#7",
+  "title": "Race browse, desktop: a race chosen, its card arrives in place",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-arrive"
+  ],
+  "frames": [
+   "desk-choose-0.webp",
+   "desk-choose-20.webp",
+   "desk-choose-45.webp",
+   "desk-choose-70.webp",
+   "desk-choose-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-pin",
+  "inv": "#8",
+  "title": "Race browse, desktop: the chosen card and pin turn Selected at once (no motion)",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 0,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "desk-pin-0.webp",
+   "desk-pin-50.webp",
+   "desk-pin-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-add-sheet",
+  "inv": "#13",
+  "title": "Results list, desktop: Add official result link, the form sheet fades in with --move-md",
+  "w": 1440,
+  "url": "results-list.html?result=spartan-beast-killington-2025",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "transition transform on .sheet",
+   "transition opacity on .sheet",
+   "transition opacity on .sheet-backdrop"
+  ],
+  "frames": [
+   "desk-add-sheet-0.webp",
+   "desk-add-sheet-20.webp",
+   "desk-add-sheet-45.webp",
+   "desk-add-sheet-70.webp",
+   "desk-add-sheet-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-discard",
+  "inv": "#17",
+  "title": "Log result, desktop: the action sheet arrives over the form sheet",
+  "w": 1440,
+  "url": "log-result.html?race_name=Berlin%20Marathon",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-arrive",
+   "::backdroponrace-fade-in"
+  ],
+  "frames": [
+   "desk-discard-0.webp",
+   "desk-discard-20.webp",
+   "desk-discard-45.webp",
+   "desk-discard-70.webp",
+   "desk-discard-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reduced-filters-open",
+  "inv": "#1",
+  "title": "Race browse: open Filters, the sheet rises and the scrim fades in",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": true,
+  "nav": null,
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "reduced-filters-open-0.webp",
+   "reduced-filters-open-50.webp",
+   "reduced-filters-open-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reduced-push",
+  "inv": "#37",
+  "title": "Race browse → Race detail: the push, the loading page landing with it",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": true,
+  "nav": "push",
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "reduced-push-0.webp",
+   "reduced-push-50.webp",
+   "reduced-push-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reduced-signout-alert",
+  "inv": "#21",
+  "title": "Profile: Sign out, the confirm alert fades in place",
+  "w": 390,
+  "url": "profile.html",
+  "dur": 200,
+  "reduce": true,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-fade-in",
+   "::backdroponrace-fade-in"
+  ],
+  "frames": [
+   "reduced-signout-alert-0.webp",
+   "reduced-signout-alert-50.webp",
+   "reduced-signout-alert-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reduced-desk-filters",
+  "inv": "#3",
+  "title": "Race browse, desktop: Filters, the card fades in and settles under its button",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": true,
+  "nav": null,
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "reduced-desk-filters-0.webp",
+   "reduced-desk-filters-50.webp",
+   "reduced-desk-filters-end.webp"
+  ],
+  "errors": []
+ }
+]

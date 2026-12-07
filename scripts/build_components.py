@@ -65,7 +65,7 @@ for f in files:
 # primitive is a cubic-bezier with both y values between 0 and 1, and no linear() spring. Only status loops: an animation
 # runs `infinite` only on a --loop-* duration. Only transform and opacity animate: a transition on anything else is
 # reported here, not yet blocking (the four hover fills and the large title bar's ground ease their color, Lesson 11 step 2).
-MOTION_PRIM = {n for n in re.findall(r'^\s*--((?:duration|curve)-[a-z0-9-]+):', prims, flags=re.M)}
+MOTION_PRIM = {n for n in re.findall(r'^\s*--((?:duration|curve|distance)-[a-z0-9-]+):', prims, flags=re.M)}
 MOTION_ROLES = re.search(r'2b\. SEMANTIC: motion roles.*?:root\s*\{(.*?)\n\}', TOK, flags=re.S)
 assert MOTION_PRIM and MOTION_ROLES, 'design-system/tokens/tokens.css: no motion primitives or no "2b. SEMANTIC: motion roles" block'
 MOTION_ROLE_NAMES = set(re.findall(r'^\s*--([a-z0-9-]+):', MOTION_ROLES.group(1), flags=re.M))
@@ -74,29 +74,82 @@ for n, v in re.findall(r'^\s*--(curve-[a-z0-9-]+):\s*([^;]+);', prims, flags=re.
     if not m: fails.append(f'tokens.css: --{n} is "{v.strip()}" (a curve is a cubic-bezier: no linear() spring, no keyword)')
     elif not all(0 <= float(y) <= 1 for y in (m.group(2), m.group(4))): fails.append(f'tokens.css: --{n} overshoots (a y value outside 0–1: a bounce)')
 for n, v in re.findall(r'^\s*--([a-z0-9-]+):\s*([^;]+);', MOTION_ROLES.group(1), flags=re.M):
-    if not re.fullmatch(r'var\(--((?:duration|curve)-[a-z0-9-]+|space-\d+)\)', v.strip()): fails.append(f'tokens.css: the motion role --{n} is "{v.strip()}" (a var() of a motion primitive or a spacing step)')
-motion_seen, off_props = 0, []
+    if not re.fullmatch(r'var\(--((?:duration|curve|distance)-[a-z0-9-]+|space-\d+)\)', v.strip()): fails.append(f'tokens.css: the motion role --{n} is "{v.strip()}" (a var() of a motion primitive or a spacing step)')
+# Lesson 11 step 3 (2026-12-07): the motion check stops the build. A transition or an animation that doesn't read its
+# duration and curve from the roles, a property other than transform and opacity (a transition, or a keyframe), a scale,
+# or a move whose distance isn't a --move-* role (the one thing tokens.css's reduced-motion block turns to zero, so a move
+# written any other way would still move under reduced motion) fails. So does a --dur-* or --move-* role missing from that
+# block, and a page script that animates or writes a transition, an animation or a transform itself.
+motion_seen, off_props, keyframes_seen = 0, [], 0
+MOVERS = set()
+RM = re.search(r'@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}', TOK)
+RM_SET = dict((n, v.strip()) for n, v in re.findall(r'--([a-z0-9-]+):\s*([^;]+);', RM.group(1))) if RM else {}
+if not RM: fails.append('tokens.css: no global reduced-motion block (@media (prefers-reduced-motion: reduce) { :root { … } })')
+for n in sorted(MOTION_ROLE_NAMES):
+    if (n.startswith('dur-') or n.startswith('move-')) and not re.fullmatch(r'0(ms|s|px|%)?', RM_SET.get(n, 'x')):
+        fails.append(f'tokens.css: the reduced-motion block doesn\'t turn --{n} to zero (every --dur-* and --move-* role goes to 0 there)')
+STRIP_FN = lambda sel: re.sub(r':(?:not|has|is|where)\((?:[^()]|\([^()]*\))*\)', '', sel)   # a selector without its :not()/:has()/:is(), so its subject is its own last compound
+def bad_move(name, where, val):   # a transform that moves: only translations by a --move-* role (a sign allowed), or none
+    v = re.sub(r'var\(--move-[a-z0-9-]+\)', 'M', val)
+    if re.search(r'scale|skew|matrix|perspective', v): return f'{name} {where}: a scale or distortion in "{val.strip()[:70]}" (nothing scales; DESIGN.md → Motion)'
+    if 'var(' in v or re.search(r'(?<![\w-])\d*\.?\d+(px|%|r?em|vh|vw|vmin|vmax|cq[a-z]+|ch)(?![\w%])', v):
+        return f'{name} {where}: a move not read from a --move-* role in "{val.strip()[:70]}" (the reduced-motion block can\'t stop it)'
+    return None
 for f in files:
     name = os.path.basename(f)
     code = re.sub(r'/\*.*?\*/', '', open(f).read(), flags=re.S)
     for n in sorted(set(re.findall(r'var\(--([a-z0-9-]+)', code)) & MOTION_PRIM):
-        fails.append(f'{name}: reads the motion primitive --{n} (use a motion role: --dur-*, --ease-*, --loop-*)')
-    for sel, body in re.findall(r'([^{};]+)\{([^{}]*)\}', code):
+        fails.append(f'{name}: reads the motion primitive --{n} (use a motion role: --dur-*, --ease-*, --move-*, --loop-*)')
+    # the keyframes: transform and opacity only; every move a --move-* role; a rotation only for a loop
+    for kname, kbody in re.findall(r'@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}', code):
+        keyframes_seen += 1
+        for decl in re.findall(r'([a-z-]+)\s*:\s*([^;}]+)', kbody):
+            prop, val = decl
+            if prop not in ('transform', 'opacity'): fails.append(f'{name} @keyframes {kname}: animates {prop} (only transform and opacity)')
+            elif prop == 'transform' and not re.fullmatch(r'\s*rotate\([^)]*\)\s*', val):
+                e = bad_move(name, f'@keyframes {kname}', val)
+                if e: fails.append(e)
+    rules = re.findall(r'([^{};]+)\{([^{}]*)\}', re.sub(r'@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', code))
+    subjects = set()
+    for sel, body in rules:
         for prop, val in re.findall(r'(?:^|;)\s*((?:transition|animation)[a-z-]*)\s*:\s*([^;]+)', body):
             motion_seen += 1
             v = re.sub(r'var\(--[a-z0-9-]+\)', '', val)
             if re.search(r'(?<![\w-])\d*\.?\d+m?s\b', v): fails.append(f'{name}: a duration written as a number in "{prop}: {val.strip()[:70]}" (use --dur-* or --loop-*)')
             if re.search(r'cubic-bezier|linear\(|steps?\(|(?<![\w-])ease(-in|-out|-in-out)?(?![\w-])', v): fails.append(f'{name}: a curve written in place in "{prop}: {val.strip()[:70]}" (use --ease-*)')
+            if re.search(r'(?<![\w-])linear(?![\w-])', v) and 'var(--loop-' not in val: fails.append(f'{name}: a linear curve in "{prop}: {val.strip()[:70]}" (linear only for a --loop-*: the spinner)')
             if 'infinite' in val and 'var(--loop-' not in val: fails.append(f'{name}: a loop that isn\'t status in "{prop}: {val.strip()[:70]}" (only --loop-* repeats)')
-            if prop.startswith('transition') and prop != 'transition-duration':
+            if prop in ('transition', 'animation') and val.strip() != 'none':
+                for part in val.split(','):
+                    if not re.search(r'var\(--(dur|loop)-', part): fails.append(f'{name}: "{prop}: {part.strip()[:60]}" has no duration role (--dur-* or --loop-*)')
+            if prop.startswith('transition') and prop not in ('transition-duration', 'transition-timing-function', 'transition-delay'):
                 for part in val.split(','):
                     w = part.split()
-                    if w and w[0] not in ('transform', 'opacity', 'none', 'translate', 'scale') and not w[0].startswith('var('):
-                        off_props.append(f'{name} {sel.strip()[:40]}: {w[0]}')
-print(f'build_components: motion · {len(MOTION_PRIM)} primitives, {len(MOTION_ROLE_NAMES)} roles; {motion_seen} transitions and animations read roles only, '
-      f'no curve past 0–1, loops on --loop-* only')
-if off_props:
-    print(f'build_components: motion, reported (not blocking until Lesson 11 step 2): {len(off_props)} transitions on a property other than transform and opacity:\n  ' + '\n  '.join(off_props))
+                    if w and w[0] not in ('transform', 'opacity', 'none', 'translate'):
+                        off_props.append(f'{name} {sel.strip()[:50]}: a transition on {w[0]} (only transform and opacity animate; a hover or pressed fill changes at once)')
+                    if w and w[0] in ('transform', 'translate'):
+                        for one in sel.split(','):
+                            last = re.split(r'\s*[>+~ ]\s*', STRIP_FN(one).strip())[-1]
+                            subjects.update(re.findall(r'\.([\w-]+)', last)[:1])   # the element that moves: its first class
+    MOVERS.update(subjects)
+    # every transform set on an element that transitions its transform is a move: a --move-* role, or none
+    for sel, body in rules:
+        for part in sel.split(','):
+            last = re.split(r'\s*[>+~ ]\s*', STRIP_FN(part).strip())[-1]
+            if set(re.findall(r'\.([\w-]+)', last)) & subjects:
+                for val in re.findall(r'(?:^|;)\s*transform\s*:\s*([^;]+)', body):
+                    e = bad_move(name, part.strip()[:50], val)
+                    if e: fails.append(e)
+fails.extend(off_props)
+print('build_components: motion · moving elements (a transition on transform): ' + ', '.join(sorted(MOVERS)))
+# page scripts: motion is the CSS's. A script marks a state (a class, a data attribute) and the components move; it never
+# animates or writes a transition, an animation, a transform or an opacity itself
+SCRIPTS = [f for f in glob.glob(os.path.join(ROOT, 'wireframes', '*.html')) if not f.endswith('index.html')] + glob.glob(os.path.join(DS, 'tokens', '*.js')) + glob.glob(os.path.join(DS, 'patterns', '*.js')) + glob.glob(os.path.join(DS, 'examples', '*.html'))   # the product's screens and scripts (the viewer and the docs layer scale their frames: not product motion)
+for f in SCRIPTS:
+    for m in re.findall(r'\.animate\(\s*[\[{]|\.style\.(?:transition|animation|transform|opacity)\w*\s*=|setProperty\(\s*[\'"](?:transition|animation|transform|opacity)', open(f).read()):
+        fails.append(f'{os.path.relpath(f, ROOT)}: a script that animates by itself ("{m.strip()}"): mark the state, let the component move')
+print(f'build_components: motion · {len(MOTION_PRIM)} primitives, {len(MOTION_ROLE_NAMES)} roles; {motion_seen} transitions and animations and {keyframes_seen} keyframes '
+      f'read roles only, transform and opacity only, every move a --move-* role; the reduced-motion block turns every --dur-* and --move-* role to zero; no script animates')
 
 # ---------------------------------------------------------------- the breakpoint (Lesson 10 step 3, 2026-11-15; one since step 7)
 # A media query can't read var(--bp-desktop): each width query repeats the number, and it must be the token's, so the two

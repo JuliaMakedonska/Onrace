@@ -108,8 +108,10 @@
     var u = new URLSearchParams(location.search); u.set(param, key);
     history.replaceState(null, '', location.pathname + '?' + u.toString());
   }
+  var arriving = false;
   function show() {
     justSaved();
+    content.removeAttribute('data-arrived');
     var key = split() ? chosen() : null;
     mark(key);
     empty.hidden = !!key; content.hidden = !key;
@@ -129,6 +131,8 @@
     job.then(function (parts) {
       if (current !== token) return;
       pane.removeAttribute('aria-busy'); put(parts); pane.scrollTop = 0; pane.setAttribute('data-split-state', 'shown'); say();
+      if (arriving && window.onraceReplay) window.onraceReplay(content, 'data-arrived');   // a fade and --move-md (split-view.css); a choice that came with the page doesn't move
+      arriving = false;
       pane.dispatchEvent(new CustomEvent('split:shown', { bubbles: true }));   // the screen's own scripts can bring the pane up to date (Results list: a link just added)
     }).catch(function () {
       return page(src.error).then(function (d) {
@@ -150,6 +154,7 @@
     if (key) u.set(param, key); else u.delete(param);
     u.delete('fail');
     history.pushState(null, '', location.pathname + (u.toString() ? '?' + u.toString() : ''));
+    arriving = true;   // a choice: the detail arrives in its pane (Lesson 11 step 3)
     show();
   }
   root.addEventListener('click', function (e) {
@@ -173,7 +178,7 @@
     var btn = e.target.closest('[data-copy]');
     if (!btn) return;
     var url = btn.closest('.proof').querySelector('.proof-url').textContent.trim();
-    var done = function () { btn.textContent = 'Link copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 2000); };
+    var done = function () { btn.textContent = 'Link copied'; btn.setAttribute('data-copied', ''); setTimeout(function () { btn.textContent = 'Copy link'; btn.removeAttribute('data-copied'); }, 2000); };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
   });
   window.addEventListener('popstate', function () { show(); reveal(); });

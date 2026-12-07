@@ -89,6 +89,7 @@
 @media (hover: hover) { .top-bar :is(.save-btn, .bar-action):is(:hover, .is-hover) { color: var(--accent-ink-hover); } }   /* step 5: the ink's own hover role (was --accent-hover, shared with the fill) */
 .top-bar :is(.save-btn, .bar-action):is(:active, .is-pressed) { color: var(--accent-ink-pressed); }
 .top-bar .bar-action[hidden] { display: none; }
+.top-bar :is(.save-btn, .bar-action) { transition: opacity var(--dur-fast) var(--ease-standard); }   /* enabling once the fields are filled (base.css's --opacity-disabled): a response, eased (Lesson 11 step 3) */
 .top-bar :is(.save-btn, .bar-action)[aria-busy="true"] { color: var(--text-secondary); }   /* busy: the spinner alone, the label ("Saving…", "Signing in…") visually hidden for screen readers (round 2) */
 .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action { color: var(--text-primary); }   /* a state brings its own primary (Results list -error): the bar action steps down, so the screen keeps two lights. One primary per pane (step 5 follow-ups, 2026-11-18): a state in a split view's detail pane (its Try again) is that pane's primary and doesn't step the list's bar action down */
 @media (hover: hover) { .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action:is(:hover, .is-hover) { color: var(--text-hover); } }

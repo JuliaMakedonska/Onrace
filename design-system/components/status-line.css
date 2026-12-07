@@ -31,3 +31,8 @@
 /* order 1020 */
 .row-note { margin: 0; padding: 0 var(--space-4) var(--space-2); text-align: right; font-size: var(--size-proof); color: var(--text-secondary); }
 .row-note[hidden] { display: none; }
+/* Motion (Lesson 11 step 3): a success settles into place, --move-sm, at --dur-base (voice.md → Success: the fact, no
+   celebration): Saved on Results list, Password changed on Sign in, Saved in a Profile row. A Profile note leaves faster,
+   by opacity (motion.js marks it data-leaving, then hides it) */
+.saved-status:not([hidden]), .reset-done:not([hidden]), .row-note [data-saved]:not([hidden]) { animation: onrace-settle var(--dur-base) var(--ease-enter); }
+.row-note[data-leaving] { animation: onrace-fade-out var(--dur-fast) var(--ease-exit) forwards; }

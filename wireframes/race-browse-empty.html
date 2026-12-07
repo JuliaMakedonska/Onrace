@@ -7,11 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=d925e038">
+<link rel="stylesheet" href="../design-system/index.css?v=01383a2b">
 <script src="../design-system/tokens/theme.js"></script>
+<script src="../design-system/tokens/motion.js"></script>
 <script src="../design-system/tokens/desktop.js" defer></script>
-<link rel="preload" as="style" href="../design-system/map-data.css?v=d925e038" onload="this.onload=null;this.rel='stylesheet'"><!-- the map's 110 KB of masks: not render-blocking, List is the default view (step 7, #6) -->
-<noscript><link rel="stylesheet" href="../design-system/map-data.css?v=d925e038"></noscript>
+<link rel="preload" as="style" href="../design-system/map-data.css?v=01383a2b" onload="this.onload=null;this.rel='stylesheet'"><!-- the map's 110 KB of masks: not render-blocking, List is the default view (step 7, #6) -->
+<noscript><link rel="stylesheet" href="../design-system/map-data.css?v=01383a2b"></noscript>
 </head>
 <body class="onrace">
 
@@ -387,10 +388,11 @@
     sheet.classList.remove('open');
     backdrop.classList.remove('open');
     filtersBtn.setAttribute('aria-expanded', 'false');
-    window.setTimeout(function () {
+    window.onraceAfterMotion([sheet, backdrop], function () {   // hidden once its leave ends: the CSS's --dur-base, at once under reduced motion (Lesson 11 step 3; was a fixed 220ms)
+      if (sheet.classList.contains('open')) return;   // opened again meanwhile
       sheet.hidden = true;
       backdrop.hidden = true;
-    }, 220);
+    });
     if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
   }
   sheet.addEventListener('keydown', function (e) {
@@ -484,7 +486,8 @@
   };
   var listOnly = document.querySelectorAll('[data-list-only]');
   viewButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
+    btn.addEventListener('click', function (e) { if (e.isTrusted) window.onraceSwap(function () { swapView(btn); }); else swapView(btn); });   // a person's switch: a quiet crossfade (Lesson 11 step 3); the page's own (?view=map, the split view) at once
+    function swapView(btn) {
       var view = btn.getAttribute('data-view');
       viewButtons.forEach(function (b) {
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
@@ -499,7 +502,7 @@
       if (view === 'map') u.set('view', 'map'); else u.delete('view');
       history.replaceState(null, '', window.location.pathname + (u.toString() ? '?' + u.toString() : ''));
       carryBack();
-    });
+    }
   });
   if (params.get('view') === 'map') { var mapBtn = document.querySelector('.view-btn[data-view="map"]'); if (mapBtn) mapBtn.click(); }
 
@@ -510,7 +513,7 @@
     sortBtn.setAttribute('data-order', next);
     sortBtn.querySelector('[data-order-label]').textContent = next === 'soonest' ? 'Soonest first' : 'Latest first';
     var list = document.querySelector('.race-list');
-    if (list) Array.prototype.slice.call(list.children).reverse().forEach(function (li) { list.appendChild(li); });
+    if (list) window.onraceSwap(function () { Array.prototype.slice.call(list.children).reverse().forEach(function (li) { list.appendChild(li); }); });   // a quiet crossfade (Lesson 11 step 3)
   });
 })();
 </script>

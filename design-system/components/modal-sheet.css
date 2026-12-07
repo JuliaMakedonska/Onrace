@@ -5,8 +5,8 @@
 /* order 0440 */
 /* Filters sheet: a native sheet (concept.md → Native sheet anatomy): glass on the raised level (C1, C4),
    the system sheet radius (G16), resting at the large detent (G13). It floats, so it keeps the shadow. */
-.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-base) var(--ease-enter); }
-.sheet-backdrop.open { opacity: 1; }
+.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-base) var(--ease-exit); }   /* leaving: --dur-base, --ease-exit (Lesson 11 step 3) */
+.sheet-backdrop.open { opacity: 1; transition: opacity var(--dur-slow) var(--ease-enter); }   /* arriving with its sheet: --dur-slow, --ease-enter */
 .sheet-backdrop[hidden], .sheet[hidden] { display: none; }
 .sheet {
   position: absolute;
@@ -24,10 +24,10 @@
   box-shadow: inset 0 var(--border) 0 var(--glass-rim), var(--float-shadow);
   display: flex;
   flex-direction: column;
-  transform: translateY(100%);
-  transition: transform var(--dur-base) var(--ease-enter);
+  transform: translateY(var(--move-own));   /* closed: its own height below the edge it belongs to (--move-own: 0 under reduced motion) */
+  transition: transform var(--dur-base) var(--ease-exit);   /* leaving: back down, faster, accelerating away (Lesson 11 step 3) */
 }
-.sheet.open { transform: translateY(0); }
+.sheet.open { transform: translateY(0); transition: transform var(--dur-slow) var(--ease-enter); }   /* arriving onto the screen: --dur-slow, decelerating, no overshoot */
 /* Log result (round 2, G40): the sheet is the whole screen, resting at the large detent (G13) over Results, which has
    receded under the scrim; its top bar spans it, and only its form scrolls */
 html:has(body > .sheet > .phone-screen) { height: 100%; }
@@ -110,10 +110,12 @@ body > .sheet-presenter { display: none; }   /* a phone's and a tablet's: the sh
     height: min(var(--form-sheet-h), 100% - var(--form-sheet-inset) - var(--form-sheet-inset));
     border-radius: var(--radius-sheet);
     translate: -50% -50%;
-    transform: translateY(100vh);   /* closed: below the window, as a form sheet rises from the bottom edge */
+    opacity: 0;   /* closed: faded, a step below its place (Lesson 11 step 3, designer: a fade and --move-md, not a rise from the window's bottom) */
+    transform: translateY(var(--move-md));
+    transition: transform var(--dur-base) var(--ease-exit), opacity var(--dur-base) var(--ease-exit);
   }
-  body > .sheet:not(:has(> .phone-screen)).open { transform: none; }
-  body > .sheet--fit { height: auto; max-height: min(var(--form-sheet-h), 100% - var(--form-sheet-inset) - var(--form-sheet-inset)); }
+  body > .sheet:not(:has(> .phone-screen)).open { opacity: 1; transform: none; transition: transform var(--dur-slow) var(--ease-enter), opacity var(--dur-slow) var(--ease-enter); }
+  body > .sheet.sheet--fit { height: auto; max-height: min(var(--form-sheet-h), 100% - var(--form-sheet-inset) - var(--form-sheet-inset)); }   /* .sheet.sheet--fit: as strong as the rule above, so it wins by coming later (from aee2d49 to Lesson 11 step 3 the fit sheet took the full --form-sheet-h) */
   /* case 2: the page is the sheet's ground, the sheet centred on it */
   body:has(> .sheet > .phone-screen) { display: grid; place-items: center; padding: var(--form-sheet-inset); }
   body:has(> .sheet > .phone-screen)::before { display: none; }
@@ -149,17 +151,16 @@ body > .sheet-presenter { display: none; }   /* a phone's and a tablet's: the sh
   body > .sheet--popover > .top-bar > .sheet-cancel, body > .sheet--popover .sheet-apply-label { display: none; }
   body > .sheet--popover > .top-bar > .sheet-clear { display: flex; }
   body > .sheet--popover .sheet-done-label { display: inline; }
-  body > .sheet--popover {
+  body > .sheet.sheet--popover {   /* .sheet.sheet--popover, not .sheet--popover: as strong as the form sheet's rule above, so the card wins by coming later (from aee2d49 to Lesson 11 step 3 the form sheet's :not(:has()) outweighed it, and the card opened centred as a form sheet) */
     top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap) + var(--target) + var(--space-2));
     left: calc(var(--float-gap) + var(--pane-w) + var(--float-gap));
     width: var(--pane-w);
     height: auto;
     max-height: calc(100% - var(--safe-top) - var(--topnav-h) - var(--float-gap) - var(--target) - var(--space-2) - var(--float-gap));
     translate: none;
-    transform: translateY(calc(var(--space-2) * -1));   /* closed: a step up, it settles under its button */
+    transform: translateY(calc(var(--move-sm) * -1));   /* closed: faded (the form sheet's opacity above), a small step up; it settles under its button (designer, Lesson 11 step 3: a fade and --move-sm). Opening and closing take the form sheet's transitions */
     border-radius: var(--radius-float);
   }
-  body > .sheet--popover.open { transform: none; }
   body:has(> .sheet--popover) > .sheet-backdrop { background: transparent; }   /* a popover doesn't dim the screen */
   body:has(> .sheet--popover):has(.card-link[aria-current="page"]) > .sheet--popover { left: calc(var(--float-gap) + var(--pane-w) + var(--float-gap) + var(--pane-w) + var(--float-gap)); width: min(var(--pane-w), 100% - var(--float-gap) - var(--pane-w) - var(--float-gap) - var(--pane-w) - var(--float-gap) - var(--float-gap)); }   /* at --bp-desktop itself the map's room is --map-min: the card takes it, less a gap, never past the window (Lesson 10 step 7) */   /* the race card is open: the filters sit beside it */
 }

@@ -7,8 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=d925e038">
+<link rel="stylesheet" href="../design-system/index.css?v=01383a2b">
 <script src="../design-system/tokens/theme.js"></script>
+<script src="../design-system/tokens/motion.js"></script>
 <script src="../design-system/tokens/desktop.js" defer></script>
 </head>
 <body class="onrace" data-desktop-home="results-list.html" data-desktop-param="result" data-desktop-key="berlin-marathon-2025">
@@ -334,8 +335,8 @@
     btn.addEventListener('click', function () {
       var url = btn.closest('.proof').querySelector('.proof-url').textContent.trim();
       var done = function () {
-        btn.textContent = 'Link copied';
-        setTimeout(function () { btn.textContent = 'Copy link'; }, 2000);
+        btn.textContent = 'Link copied'; btn.setAttribute('data-copied', '');
+        setTimeout(function () { btn.textContent = 'Copy link'; btn.removeAttribute('data-copied'); }, 2000);
       };
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
     });

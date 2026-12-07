@@ -42,6 +42,39 @@
   color: var(--text-primary);
 }
 
+/* ---- design-system/components/base.css · order 0011 ---- */
+/* ---------- motion (Lesson 11 step 3, 2026-12-07; DESIGN.md → Motion) ----------
+   The keyframes every component's arrival and leaving reads, and the page transitions. Only transform and opacity move;
+   every distance is a --move-* role and every duration a --dur-* role, so tokens.css's one reduced-motion block turns
+   each move and duration to zero (scripts/build_components.py checks it). No scale, no spring, no overshoot. */
+@keyframes onrace-fade-in { from { opacity: 0; } }
+@keyframes onrace-fade-out { to { opacity: 0; } }
+@keyframes onrace-settle { from { opacity: 0; transform: translateY(var(--move-sm)); } }   /* a success settling into place */
+@keyframes onrace-arrive { from { opacity: 0; transform: translateY(var(--move-md)); } }   /* a card or a sheet arriving in place */
+@keyframes onrace-leave { to { opacity: 0; transform: translateY(var(--move-md)); } }      /* the same, leaving the way it came */
+@keyframes onrace-rise { from { transform: translateY(var(--move-own)); } }                /* from the bottom edge, its own height */
+@keyframes onrace-sink { to { transform: translateY(var(--move-own)); } }
+@keyframes onrace-push-in { from { transform: translateX(var(--move-screen)); } }          /* the pushed screen, from the right edge */
+@keyframes onrace-push-under { to { transform: translateX(calc(var(--move-screen-under) * -1)); } }   /* the screen under it, a third of the way left */
+@keyframes onrace-pop-out { to { transform: translateX(var(--move-screen)); } }
+@keyframes onrace-pop-under { from { transform: translateX(calc(var(--move-screen-under) * -1)); } }
+/* Page transitions: cross-document View Transitions, a progressive enhancement (designer, Lesson 11 step 3). Every page
+   opts in; design-system/tokens/motion.js names the moment on the new page (html[data-vt]) or skips it, so only three
+   kinds of navigation move: loading → content, a quiet crossfade in place (data-vt="fade", also List ↔ Map and Sort on
+   the same page); list → detail on a phone or a tablet, an iOS push (data-vt="push"); and its back link, the reverse
+   (data-vt="pop"). Every other navigation, and every page without motion.js (the docs), has no animation: instant. A
+   browser without cross-document View Transitions changes the page at once, as before. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+html[data-vt="fade"]::view-transition-old(root) { animation: onrace-fade-out var(--dur-base) var(--ease-standard) both; }
+html[data-vt="fade"]::view-transition-new(root) { animation: onrace-fade-in var(--dur-base) var(--ease-standard) both; }
+html:is([data-vt="push"], [data-vt="pop"])::view-transition-old(root),
+html:is([data-vt="push"], [data-vt="pop"])::view-transition-new(root) { mix-blend-mode: normal; }   /* two screens side by side, not blended */
+html[data-vt="push"]::view-transition-old(root) { animation: onrace-push-under var(--dur-slow) var(--ease-standard) both; }
+html[data-vt="push"]::view-transition-new(root) { animation: onrace-push-in var(--dur-slow) var(--ease-standard) both; }
+html[data-vt="pop"]::view-transition-old(root) { z-index: var(--z-lift); animation: onrace-pop-out var(--dur-slow) var(--ease-standard) both; }   /* back: the detail slides off over the list */
+html[data-vt="pop"]::view-transition-new(root) { animation: onrace-pop-under var(--dur-slow) var(--ease-standard) both; }
+
 /* ---- design-system/components/primary-button.css · order 0020 ---- */
 /* ---------- buttons: one primary per screen ---------- */
 .filters-trigger, .state-action {
@@ -59,7 +92,6 @@
   line-height: var(--leading-tight);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 /* primary: filled accent (Log result, Register on <domain>). States change the fill only, never the place or size
    (Lesson 9 step 3: the 1px press is gone): hover one step up, pressed two */
@@ -147,7 +179,6 @@
   line-height: var(--leading-tight);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { .chip:is(:hover, .is-hover) { background: var(--raised-hover); } }
 .chip:is(:active, .is-pressed) { background: var(--raised-pressed); }
@@ -826,8 +857,8 @@ body > .bottom-nav a::before {
 /* ---- design-system/components/modal-sheet.css · order 0440 ---- */
 /* Filters sheet: a native sheet (concept.md → Native sheet anatomy): glass on the raised level (C1, C4),
    the system sheet radius (G16), resting at the large detent (G13). It floats, so it keeps the shadow. */
-.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-base) var(--ease-enter); }
-.sheet-backdrop.open { opacity: 1; }
+.sheet-backdrop { position: absolute; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; transition: opacity var(--dur-base) var(--ease-exit); }   /* leaving: --dur-base, --ease-exit (Lesson 11 step 3) */
+.sheet-backdrop.open { opacity: 1; transition: opacity var(--dur-slow) var(--ease-enter); }   /* arriving with its sheet: --dur-slow, --ease-enter */
 .sheet-backdrop[hidden], .sheet[hidden] { display: none; }
 .sheet {
   position: absolute;
@@ -845,10 +876,10 @@ body > .bottom-nav a::before {
   box-shadow: inset 0 var(--border) 0 var(--glass-rim), var(--float-shadow);
   display: flex;
   flex-direction: column;
-  transform: translateY(100%);
-  transition: transform var(--dur-base) var(--ease-enter);
+  transform: translateY(var(--move-own));   /* closed: its own height below the edge it belongs to (--move-own: 0 under reduced motion) */
+  transition: transform var(--dur-base) var(--ease-exit);   /* leaving: back down, faster, accelerating away (Lesson 11 step 3) */
 }
-.sheet.open { transform: translateY(0); }
+.sheet.open { transform: translateY(0); transition: transform var(--dur-slow) var(--ease-enter); }   /* arriving onto the screen: --dur-slow, decelerating, no overshoot */
 /* Log result (round 2, G40): the sheet is the whole screen, resting at the large detent (G13) over Results, which has
    receded under the scrim; its top bar spans it, and only its form scrolls */
 html:has(body > .sheet > .phone-screen) { height: 100%; }
@@ -1054,6 +1085,7 @@ fieldset:disabled .row--nav { pointer-events: none; }
 @media (hover: hover) { .top-bar :is(.save-btn, .bar-action):is(:hover, .is-hover) { color: var(--accent-ink-hover); } }   /* step 5: the ink's own hover role (was --accent-hover, shared with the fill) */
 .top-bar :is(.save-btn, .bar-action):is(:active, .is-pressed) { color: var(--accent-ink-pressed); }
 .top-bar .bar-action[hidden] { display: none; }
+.top-bar :is(.save-btn, .bar-action) { transition: opacity var(--dur-fast) var(--ease-standard); }   /* enabling once the fields are filled (base.css's --opacity-disabled): a response, eased (Lesson 11 step 3) */
 .top-bar :is(.save-btn, .bar-action)[aria-busy="true"] { color: var(--text-secondary); }   /* busy: the spinner alone, the label ("Saving…", "Signing in…") visually hidden for screen readers (round 2) */
 .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action { color: var(--text-primary); }   /* a state brings its own primary (Results list -error): the bar action steps down, so the screen keeps two lights. One primary per pane (step 5 follow-ups, 2026-11-18): a state in a split view's detail pane (its Try again) is that pane's primary and doesn't step the list's bar action down */
 @media (hover: hover) { .phone-screen:has(.state-message:not(.split-detail *) .state-action:not(.secondary)) .top-bar .bar-action:is(:hover, .is-hover) { color: var(--text-hover); } }
@@ -1064,9 +1096,12 @@ fieldset:disabled .row--nav { pointer-events: none; }
 
 /* ---- design-system/components/large-title-header.css · order 0560 ---- */
 /* on a tab screen the bar floats over the large title: transparent and empty at rest, glass once collapsed (C1) */
-.top-bar--large { z-index: var(--z-bar); margin-bottom: calc((var(--target) + var(--safe-top)) * -1); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
+.top-bar--large { z-index: var(--z-bar); margin-bottom: calc((var(--target) + var(--safe-top)) * -1); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; }
 .top-bar--large > :not(.bar-title) { pointer-events: auto; }
-.top-bar--large.is-collapsed { background: var(--glass-ground); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border-bottom-color: var(--glass-rim); }
+/* collapsed, the bar's glass and rim show: a layer under its contents that fades in by opacity, never a color transition
+   (Lesson 11 step 3; until then the bar's own ground and edge eased their color). It reaches over the bar's transparent edge */
+.top-bar--large::before { content: ""; position: absolute; inset: 0 0 calc(var(--border) * -1); z-index: var(--z-under); background: var(--glass-ground); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border-bottom: var(--border) solid var(--glass-rim); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-standard); }
+.top-bar--large.is-collapsed::before { opacity: 1; }
 
 /* ---- design-system/components/top-bar.css · order 0570 ---- */
 /* on a gate (Sign in, Reset password, New password) the bar is the body's own child: it floats over the page's top
@@ -1247,7 +1282,6 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { :is(.register-btn, .open-btn, .submit-btn):is(:hover, .is-hover) { background: var(--accent-hover); } }
 :is(.register-btn, .open-btn, .submit-btn):is(:active, .is-pressed) { background: var(--accent-pressed); }
@@ -1277,7 +1311,6 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   font-weight: var(--weight-strong);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 .secondary-btn { display: flex; width: 100%; font-size: var(--size-body); }
 .unlink-btn { display: inline-flex; }
@@ -1314,6 +1347,9 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   outline: var(--focus-ring) solid var(--focus);
   pointer-events: none;
 }
+/* Motion (Lesson 11 step 3): Copy link's "Link copied" fades in, a response (data-copied while it shows). Not while the
+   keyboard's halo is on it: the halo never fades */
+.copy-link[data-copied]:not(:focus-visible) { animation: onrace-fade-in var(--dur-base) var(--ease-standard); }
 
 /* ---- design-system/components/inline-error.css · order 0810 ---- */
 /* ---------- inline error and form alert: icon + text, color second ---------- */
@@ -1379,6 +1415,9 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
 .field-error[hidden] { display: none; }
 .field-error::before { width: var(--icon-s); height: var(--icon-s); margin-right: var(--space-1); }
 .field-error a { margin-left: var(--space-1); font-weight: var(--weight-strong); }   /* Profile's Try again, after the line */
+/* Motion (Lesson 11 step 3): an error under its field fades in, --dur-fast, no move, never a shake. Only where it appears
+   on the same page, Add official result link's sheet; an error that arrives with its page (Log result's) stays instant */
+.sheet--fit .field-error:not([hidden]) { animation: onrace-fade-in var(--dur-fast) var(--ease-standard); }
 
 /* ---- design-system/components/linked-race-card.css · order 0870 ---- */
 /* ---------- Log result: the linked race (the catalog row is a .row--nav since round 2) ---------- */
@@ -1536,6 +1575,11 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
 /* ---- design-system/components/status-line.css · order 1020 ---- */
 .row-note { margin: 0; padding: 0 var(--space-4) var(--space-2); text-align: right; font-size: var(--size-proof); color: var(--text-secondary); }
 .row-note[hidden] { display: none; }
+/* Motion (Lesson 11 step 3): a success settles into place, --move-sm, at --dur-base (voice.md → Success: the fact, no
+   celebration): Saved on Results list, Password changed on Sign in, Saved in a Profile row. A Profile note leaves faster,
+   by opacity (motion.js marks it data-leaving, then hides it) */
+.saved-status:not([hidden]), .reset-done:not([hidden]), .row-note [data-saved]:not([hidden]) { animation: onrace-settle var(--dur-base) var(--ease-enter); }
+.row-note[data-leaving] { animation: onrace-fade-out var(--dur-fast) var(--ease-exit) forwards; }
 
 /* ---- design-system/components/field-hint.css · order 1030 ---- */
 .group-footer { margin: var(--space-2) var(--space-4) 0; max-width: var(--measure); font-size: var(--size-proof); color: var(--text-secondary); }
@@ -1556,7 +1600,6 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
   font-weight: var(--weight-regular);   /* as the other grouped rows and iOS Settings: the coral marks it (2026-11-07) */
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { .signout:is(:hover, .is-hover) { background: var(--row-hover); } }   /* a row's states: one level up from the group it rests on, two pressed */
 .signout:is(:active, .is-pressed) { background: var(--row-pressed); }
@@ -1600,6 +1643,13 @@ dialog.alert .alert-actions .is-destructive { color: var(--error); }   /* Sign o
 @media (hover: hover) { dialog.alert .alert-actions button:is(:hover, .is-hover) { background: var(--sheet-hover); } }   /* on the alert's glass: one level up, two pressed */
 dialog.alert .alert-actions button:is(:active, .is-pressed) { background: var(--sheet-pressed); }
 dialog.alert .alert-actions button:is(:focus-visible, .is-focus) { outline-offset: calc(var(--focus-ring) * -1); }
+/* Motion (Lesson 11 step 3; DESIGN.md → Motion): an alert fades in place over its fading scrim, no move and no scale. An
+   alert that reports an error (Race detail, Result detail) at --dur-fast, as an error reads; the dangerous action's confirm
+   (Sign out: it has a destructive button) at --dur-base. It leaves at --dur-fast: design-system/tokens/motion.js marks it
+   data-leaving (Cancel, Dismiss, Escape) and closes it when the fade ends */
+dialog.alert[open], dialog.alert[open]::backdrop { animation: onrace-fade-in var(--dur-fast) var(--ease-standard); }
+dialog.alert[open]:has(.is-destructive), dialog.alert[open]:has(.is-destructive)::backdrop { animation: onrace-fade-in var(--dur-base) var(--ease-enter); }
+dialog.alert[open][data-leaving], dialog.alert[open][data-leaving]::backdrop { animation: onrace-fade-out var(--dur-fast) var(--ease-exit) forwards; }
 
 /* ---- design-system/components/action-sheet.css · order 1060 ---- */
 /* the action sheet (round 2, G41): leaving a sheet with unsaved data asks first (HIG Sheets, Action sheets): a message,
@@ -1645,6 +1695,17 @@ dialog.action-sheet::backdrop { background: var(--scrim); }
   body:has(> .sheet > .phone-screen) > dialog.action-sheet {
     inset: auto calc((100vw - min(var(--form-sheet-w), 100vw - var(--form-sheet-inset) - var(--form-sheet-inset))) / 2 + var(--space-2)) calc((100vh - min(var(--form-sheet-h), 100vh - var(--form-sheet-inset) - var(--form-sheet-inset))) / 2 + var(--space-2));
   }
+}
+/* Motion (Lesson 11 step 3): the action sheet rises its own height from the bottom edge as the scrim fades in (--dur-slow,
+   --ease-enter) and goes back down faster (--dur-base, --ease-exit; motion.js marks it data-leaving, then closes it). Over
+   a desktop's form sheet it arrives in place, a fade and --move-md, as the form sheet does */
+dialog.action-sheet[open] { animation: onrace-rise var(--dur-slow) var(--ease-enter); }
+dialog.action-sheet[open]::backdrop { animation: onrace-fade-in var(--dur-slow) var(--ease-enter); }
+dialog.action-sheet[open][data-leaving] { animation: onrace-sink var(--dur-base) var(--ease-exit) forwards; }
+dialog.action-sheet[open][data-leaving]::backdrop { animation: onrace-fade-out var(--dur-base) var(--ease-exit) forwards; }
+@media (min-width: 71.75rem) {
+  body:has(> .sheet > .phone-screen) > dialog.action-sheet[open] { animation-name: onrace-arrive; }
+  body:has(> .sheet > .phone-screen) > dialog.action-sheet[open][data-leaving] { animation-name: onrace-leave; }
 }
 
 /* ---- design-system/components/skeleton.css · order 1070 ---- */
@@ -1956,6 +2017,9 @@ body > .phone-screen > .action-bar { padding-inline: max(var(--space-4), (100% -
   .split-view:has(.map-area) .split-content .race > .sport-tag { display: inline-flex; margin: calc(var(--space-2) * -1) 0 var(--space-4); }
   .split-view:has(.map-area) .split-content .race .facts > :is(dt, dd):first-of-type { display: none; }
 }
+/* Motion (Lesson 11 step 3): the chosen race or result arrives in its pane, a fade and --move-md at --dur-base
+   (split-view.js marks it data-arrived on a choice; a choice that arrives with the page doesn't move) */
+.split-content[data-arrived] { animation: onrace-arrive var(--dur-base) var(--ease-enter); }
 
 /* ---- design-system/components/modal-sheet.css · order 1160 ---- */
 /* Form sheets (Lesson 10 step 6, 2026-11-18; HIG Sheets: "Prefer using the page or form sheet presentation styles in an
@@ -1990,10 +2054,12 @@ body > .sheet-presenter { display: none; }   /* a phone's and a tablet's: the sh
     height: min(var(--form-sheet-h), 100% - var(--form-sheet-inset) - var(--form-sheet-inset));
     border-radius: var(--radius-sheet);
     translate: -50% -50%;
-    transform: translateY(100vh);   /* closed: below the window, as a form sheet rises from the bottom edge */
+    opacity: 0;   /* closed: faded, a step below its place (Lesson 11 step 3, designer: a fade and --move-md, not a rise from the window's bottom) */
+    transform: translateY(var(--move-md));
+    transition: transform var(--dur-base) var(--ease-exit), opacity var(--dur-base) var(--ease-exit);
   }
-  body > .sheet:not(:has(> .phone-screen)).open { transform: none; }
-  body > .sheet--fit { height: auto; max-height: min(var(--form-sheet-h), 100% - var(--form-sheet-inset) - var(--form-sheet-inset)); }
+  body > .sheet:not(:has(> .phone-screen)).open { opacity: 1; transform: none; transition: transform var(--dur-slow) var(--ease-enter), opacity var(--dur-slow) var(--ease-enter); }
+  body > .sheet.sheet--fit { height: auto; max-height: min(var(--form-sheet-h), 100% - var(--form-sheet-inset) - var(--form-sheet-inset)); }   /* .sheet.sheet--fit: as strong as the rule above, so it wins by coming later (from aee2d49 to Lesson 11 step 3 the fit sheet took the full --form-sheet-h) */
   /* case 2: the page is the sheet's ground, the sheet centred on it */
   body:has(> .sheet > .phone-screen) { display: grid; place-items: center; padding: var(--form-sheet-inset); }
   body:has(> .sheet > .phone-screen)::before { display: none; }
@@ -2040,17 +2106,16 @@ body > .sheet-presenter { display: none; }   /* a phone's and a tablet's: the sh
   body > .sheet--popover > .top-bar > .sheet-cancel, body > .sheet--popover .sheet-apply-label { display: none; }
   body > .sheet--popover > .top-bar > .sheet-clear { display: flex; }
   body > .sheet--popover .sheet-done-label { display: inline; }
-  body > .sheet--popover {
+  body > .sheet.sheet--popover {   /* .sheet.sheet--popover, not .sheet--popover: as strong as the form sheet's rule above, so the card wins by coming later (from aee2d49 to Lesson 11 step 3 the form sheet's :not(:has()) outweighed it, and the card opened centred as a form sheet) */
     top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap) + var(--target) + var(--space-2));
     left: calc(var(--float-gap) + var(--pane-w) + var(--float-gap));
     width: var(--pane-w);
     height: auto;
     max-height: calc(100% - var(--safe-top) - var(--topnav-h) - var(--float-gap) - var(--target) - var(--space-2) - var(--float-gap));
     translate: none;
-    transform: translateY(calc(var(--space-2) * -1));   /* closed: a step up, it settles under its button */
+    transform: translateY(calc(var(--move-sm) * -1));   /* closed: faded (the form sheet's opacity above), a small step up; it settles under its button (designer, Lesson 11 step 3: a fade and --move-sm). Opening and closing take the form sheet's transitions */
     border-radius: var(--radius-float);
   }
-  body > .sheet--popover.open { transform: none; }
   body:has(> .sheet--popover) > .sheet-backdrop { background: transparent; }   /* a popover doesn't dim the screen */
   body:has(> .sheet--popover):has(.card-link[aria-current="page"]) > .sheet--popover { left: calc(var(--float-gap) + var(--pane-w) + var(--float-gap) + var(--pane-w) + var(--float-gap)); width: min(var(--pane-w), 100% - var(--float-gap) - var(--pane-w) - var(--float-gap) - var(--pane-w) - var(--float-gap) - var(--float-gap)); }   /* at --bp-desktop itself the map's room is --map-min: the card takes it, less a gap, never past the window (Lesson 10 step 7) */   /* the race card is open: the filters sit beside it */
 }
@@ -2094,6 +2159,9 @@ body > .sheet-presenter { display: none; }   /* a phone's and a tablet's: the sh
     color: var(--on-photo);
   }
 }
+/* Motion (Lesson 11 step 3): Sign in ↔ Create account, the fields that come in fade in at --dur-base (the page script marks
+   the body data-switched once the person switches; the mode a page opens in doesn't fade) */
+body[data-switched] [data-mode]:not([hidden]) { animation: onrace-fade-in var(--dur-base) var(--ease-standard); }
 
 /* ---- design-system/components/result-row.css · order 1200 ---- */
 /* A row's photo thumbnail (designer, 2026-11-20; Komoot's routes list): from --bp-desktop the row shows its race's photo

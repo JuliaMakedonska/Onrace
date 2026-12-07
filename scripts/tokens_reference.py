@@ -148,8 +148,11 @@ def sample(name, value):
         reduced = f' <span class="ref-note">reduced motion: {REDUCED[name].strip()}</span>' if name in REDUCED else ''
         return f'<span class="track"><span class="runner" style="animation-duration:{subst(value)}"></span></span>{reduced}'
     if name.startswith(('ease-', 'curve-')): return bezier_svg(subst(value))
-    if name.startswith('move-'):
+    if name.startswith(('move-', 'distance-')):
         reduced = f' <span class="ref-note">reduced motion: {REDUCED[name].strip()}</span>' if name in REDUCED else ''
+        v = subst(value).strip()
+        if v.endswith('%'):   # a share of the moving thing's own size (Lesson 11 step 3): drawn as that share of a 64px screen
+            return f'<span class="bar" style="width:{float(v[:-1]) * 64 / 100:g}px"></span> <span class="ref-note">of its own size</span>{reduced}'
         return f'<span class="bar" style="width:{px(value):g}px"></span>{reduced}'
     if name.startswith('icon-') and value.startswith('url('):
         return f'<span class="glyph" style="-webkit-mask-image:{esc(value)};mask-image:{esc(value)}"></span>'

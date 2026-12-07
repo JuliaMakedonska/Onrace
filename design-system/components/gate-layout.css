@@ -59,3 +59,6 @@
     color: var(--on-photo);
   }
 }
+/* Motion (Lesson 11 step 3): Sign in ↔ Create account, the fields that come in fade in at --dur-base (the page script marks
+   the body data-switched once the person switches; the mode a page opens in doesn't fade) */
+body[data-switched] [data-mode]:not([hidden]) { animation: onrace-fade-in var(--dur-base) var(--ease-standard); }

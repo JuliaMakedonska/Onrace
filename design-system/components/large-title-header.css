@@ -4,6 +4,9 @@
 
 /* order 0560 */
 /* on a tab screen the bar floats over the large title: transparent and empty at rest, glass once collapsed (C1) */
-.top-bar--large { z-index: var(--z-bar); margin-bottom: calc((var(--target) + var(--safe-top)) * -1); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
+.top-bar--large { z-index: var(--z-bar); margin-bottom: calc((var(--target) + var(--safe-top)) * -1); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; }
 .top-bar--large > :not(.bar-title) { pointer-events: auto; }
-.top-bar--large.is-collapsed { background: var(--glass-ground); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border-bottom-color: var(--glass-rim); }
+/* collapsed, the bar's glass and rim show: a layer under its contents that fades in by opacity, never a color transition
+   (Lesson 11 step 3; until then the bar's own ground and edge eased their color). It reaches over the bar's transparent edge */
+.top-bar--large::before { content: ""; position: absolute; inset: 0 0 calc(var(--border) * -1); z-index: var(--z-under); background: var(--glass-ground); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border-bottom: var(--border) solid var(--glass-rim); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-standard); }
+.top-bar--large.is-collapsed::before { opacity: 1; }

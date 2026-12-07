@@ -77,3 +77,6 @@
   outline: var(--focus-ring) solid var(--focus);
   pointer-events: none;
 }
+/* Motion (Lesson 11 step 3): Copy link's "Link copied" fades in, a response (data-copied while it shows). Not while the
+   keyboard's halo is on it: the halo never fades */
+.copy-link[data-copied]:not(:focus-visible) { animation: onrace-fade-in var(--dur-base) var(--ease-standard); }

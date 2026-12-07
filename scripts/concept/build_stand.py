@@ -878,14 +878,19 @@ MOTION = [
     ('curve-smooth', 'Primitive: iOS’s default smooth spring from rest', 'Bounce 0, fitted as a cubic within 1.4%', 'Native iOS: the default springs are non-bouncy · no overshoot'),
     ('curve-decelerate', 'Primitive: arrives moving, settles', 'A critically damped spring that starts with speed', 'Attribute e: intense, not jittery · no overshoot'),
     ('curve-accelerate', 'Primitive: leaves from rest, speeds away', 'Close to iOS’s ease-in', 'DESIGN.md → Motion: what leaves doesn’t linger'),
+    ('distance-100', 'Primitive: the whole of the moving thing’s own size', '100%: a sheet’s height, a pushed screen’s width', 'Lesson 11 step 3: a sheet rises from the edge it belongs to; the push is full width (designer)'),
+    ('distance-30', 'Primitive: a third of the way', '30%: the screen under a push', 'Native iOS: the screen under a push moves part of the way, so the two read as a stack'),
     ('dur-fast', 'Role: a response to an action (hover, pressed, the collapsing title)', '= <code>--duration-120</code>; 0ms under reduced motion', 'Job 3: a response · WCAG 2.3.3: motion can be turned off'),
-    ('dur-base', 'Role: a change inside a component (a sheet or a card appearing, its scrim)', '= <code>--duration-200</code>; 0ms under reduced motion', 'Job 1: a relationship between states · Wireframe conventions: modal sheets'),
-    ('dur-slow', 'Role: an element arriving on screen', '= <code>--duration-320</code>; 0ms under reduced motion; no component reads it yet', 'Job 1 · DESIGN.md → Motion'),
+    ('dur-base', 'Role: a change inside a component, and something leaving (a crossfade in place, a detail arriving in its pane, a success settling, a sheet or an alert leaving)', '= <code>--duration-200</code>; 0ms under reduced motion', 'Job 1: a relationship between states · DESIGN.md → Motion: what leaves is faster than what arrives'),
+    ('dur-slow', 'Role: something arriving onto the screen (a sheet, an action sheet, a pushed screen)', '= <code>--duration-320</code>; 0ms under reduced motion', 'Job 1 · Lesson 11 step 3 (designer): sheets enter at --dur-slow, leave at --dur-base'),
     ('ease-standard', 'Role: a change in place, rest to rest', '= <code>--curve-smooth</code>', 'Native iOS: smooth, non-bouncy'),
     ('ease-enter', 'Role: something arriving', '= <code>--curve-decelerate</code>, decelerates to the end', 'DESIGN.md → Motion: no spring, no overshoot'),
-    ('ease-exit', 'Role: something leaving', '= <code>--curve-accelerate</code>; no component reads it yet', 'DESIGN.md → Motion'),
+    ('ease-exit', 'Role: something leaving (a sheet going down, an alert or a note fading out)', '= <code>--curve-accelerate</code>', 'DESIGN.md → Motion: what leaves doesn’t linger'),
     ('move-sm', 'Role: the small move (a success settling, an error barely shifting)', '= <code>--space-1</code>, 4px; 0 under reduced motion', 'voice.md: claim only what Onrace can know, so a result arrives quietly'),
     ('move-md', 'Role: the larger move (a card or a message arriving)', '= <code>--space-2</code>, 8px; 0 under reduced motion', 'Voice principle 3: the look carries the energy, never a bounce'),
+    ('move-own', 'Role: the moving thing’s own size (a sheet or an action sheet rising from the bottom edge)', '= <code>--distance-100</code>; 0 under reduced motion', 'HIG Sheets: a sheet comes from the edge it belongs to'),
+    ('move-screen', 'Role: the push, a pushed screen’s full width', '= <code>--distance-100</code>; 0 under reduced motion', 'Lesson 11 step 3 (designer): list → detail as an iOS push, a full-width distance'),
+    ('move-screen-under', 'Role: the screen under a push, a third of the way the other way', '= <code>--distance-30</code>; 0 under reduced motion', 'Native iOS: the push’s parallax'),
     ('loop-spinner-turn', 'Loop: the busy spinner, one turn, linear', '= <code>--duration-800</code>; keeps turning under reduced motion (HIG: a still indicator reads as stalled)', 'Job 2: the status of a process · G26'),
     ('loop-skeleton-pulse', 'Loop: the skeleton pulse, an even repeat', '= <code>--duration-1600</code>; still under reduced motion', 'Job 2 · C6: a subtle pulse'),
 ]
@@ -1206,7 +1211,7 @@ for _s in ('scripts/build_tokens_overview.py', 'scripts/build_system_overview.py
 # mirror to public/ (GitHub Pages serves public/). Before the overflow and link checks (Lesson 9 step 1 follow-up,
 # 2026-11-04): both read public/, so a path change must never leave them reading stale pages
 import shutil
-for _f in ['concept/concept.html', 'concept/stand.css', 'concept/specimens.css', 'concept/first-screen.html', 'concept/first-screen.css', 'ui/kit.html', 'ui/shell.html', 'design-system/index.css', 'design-system/tokens/theme.js', 'design-system/tokens/desktop.js', 'design-system/map-data.css', 'design-system/patterns/split-view.js'] + STAMPED[2:]:   # split-view.js: the Split view pattern's script (Lesson 10 step 5)
+for _f in ['concept/concept.html', 'concept/stand.css', 'concept/specimens.css', 'concept/first-screen.html', 'concept/first-screen.css', 'ui/kit.html', 'ui/shell.html', 'design-system/index.css', 'design-system/tokens/theme.js', 'design-system/tokens/desktop.js', 'design-system/tokens/motion.js', 'design-system/map-data.css', 'design-system/patterns/split-view.js'] + STAMPED[2:]:   # split-view.js: the Split view pattern's script (Lesson 10 step 5)
     if os.path.exists(os.path.join(ROOT, _f)):
         os.makedirs(os.path.dirname(os.path.join(ROOT, 'public', _f)), exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, _f), os.path.join(ROOT, 'public', _f))
@@ -1232,6 +1237,8 @@ shutil.copytree(os.path.join(ROOT, 'ui/review-results'), os.path.join(ROOT, 'pub
 shutil.copyfile(os.path.join(ROOT, 'ui/review-results.html'), os.path.join(ROOT, 'public/ui/review-results.html'))
 shutil.copytree(os.path.join(ROOT, 'ui/review-forms'), os.path.join(ROOT, 'public/ui/review-forms'), dirs_exist_ok=True)   # forms on a tablet, following iPad (2026-11-20)
 shutil.copyfile(os.path.join(ROOT, 'ui/review-forms.html'), os.path.join(ROOT, 'public/ui/review-forms.html'))
+shutil.copytree(os.path.join(ROOT, 'ui/review-motion'), os.path.join(ROOT, 'public/ui/review-motion'), dirs_exist_ok=True)   # Lesson 11 steps 3–4: every kept moment before, during and after (2026-12-07)
+shutil.copyfile(os.path.join(ROOT, 'ui/review-motion.html'), os.path.join(ROOT, 'public/ui/review-motion.html'))
 shutil.copytree(os.path.join(ROOT, 'ui/review-final'), os.path.join(ROOT, 'public/ui/review-final'), dirs_exist_ok=True)   # Lesson 10 step 7: the final check's before/after, shown on the Lesson 10 overview
 shutil.copytree(os.path.join(ROOT, 'ui/review-states'), os.path.join(ROOT, 'public/ui/review-states'), dirs_exist_ok=True)   # Lesson 9 step 3: the component states, before/after
 shutil.copyfile(os.path.join(ROOT, 'ui/review-states.html'), os.path.join(ROOT, 'public/ui/review-states.html'))

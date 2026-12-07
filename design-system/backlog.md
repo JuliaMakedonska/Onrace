@@ -11,14 +11,15 @@ The design hook's findings on two pages that aren't product screens, left open b
 
 The review pages (`ui/review-*.html` and their `public/` copies) are records, not product: the designer approved leaving them out of the hook (2026-11-22, `.impeccable/config.json` → ignoreFiles).
 
-## Lesson 11 (motion; found 2026-11-21, step 1)
+## Lesson 11 (motion; found 2026-11-21, step 1; closed 2026-12-07, steps 3–4)
 
-Found while writing `DESIGN.md` → Motion; no component changed in step 1.
+Found while writing `DESIGN.md` → Motion. Closed in steps 3–4 (`concept/concept.md` → Lesson 11 → Steps 2–4):
 
-- **Seven transitions on a color, not transform or opacity:** the hover and pressed fills of the primary, secondary and Sign out buttons and the active filter chips, and the large title bar's ground and edge as it collapses. `scripts/build_components.py` lists them on every build. Each becomes instant or an opacity layer, then the report blocks.
-- **The sheet leaves on its arrival curve:** `.sheet` and its scrim go back on `--ease-enter` and `--dur-base`; leaving wants `--ease-exit`, faster.
-- **Under reduced motion every fade is instant too:** the durations go to 0ms, so a dissolve (iOS's Reduce Motion replaces a slide with one) isn't offered. Once the components keep moves and fades apart, the fades may keep `--dur-fast`.
-- **`--dur-slow`, `--ease-exit`, `--move-sm` and `--move-md` are read by nothing yet.**
+- ~~**Seven transitions on a color, not transform or opacity**~~: the fills change at once; the large title bar's glass is a layer that fades by opacity. The check blocks.
+- ~~**The sheet leaves on its arrival curve**~~: in at `--dur-slow`, `--ease-enter`; out at `--dur-base`, `--ease-exit`.
+- ~~**`--dur-slow`, `--ease-exit`, `--move-sm` and `--move-md` are read by nothing yet**~~: all read now.
+- **Still open: under reduced motion every fade is instant too.** The durations go to 0ms, so a dissolve (iOS's Reduce Motion replaces a slide with one) isn't offered. The components now keep moves (the move roles) and durations apart, so a fade could keep a short duration under reduced motion; not decided.
+- **Still open: Firefox's cross-document View Transitions** are partial [?]; where they don't run, pages change at once. Check again before the handoff.
 
 ## Lesson 10 (responsive)
 

@@ -42,5 +42,38 @@
   color: var(--text-primary);
 }
 
+/* order 0011 */
+/* ---------- motion (Lesson 11 step 3, 2026-12-07; DESIGN.md → Motion) ----------
+   The keyframes every component's arrival and leaving reads, and the page transitions. Only transform and opacity move;
+   every distance is a --move-* role and every duration a --dur-* role, so tokens.css's one reduced-motion block turns
+   each move and duration to zero (scripts/build_components.py checks it). No scale, no spring, no overshoot. */
+@keyframes onrace-fade-in { from { opacity: 0; } }
+@keyframes onrace-fade-out { to { opacity: 0; } }
+@keyframes onrace-settle { from { opacity: 0; transform: translateY(var(--move-sm)); } }   /* a success settling into place */
+@keyframes onrace-arrive { from { opacity: 0; transform: translateY(var(--move-md)); } }   /* a card or a sheet arriving in place */
+@keyframes onrace-leave { to { opacity: 0; transform: translateY(var(--move-md)); } }      /* the same, leaving the way it came */
+@keyframes onrace-rise { from { transform: translateY(var(--move-own)); } }                /* from the bottom edge, its own height */
+@keyframes onrace-sink { to { transform: translateY(var(--move-own)); } }
+@keyframes onrace-push-in { from { transform: translateX(var(--move-screen)); } }          /* the pushed screen, from the right edge */
+@keyframes onrace-push-under { to { transform: translateX(calc(var(--move-screen-under) * -1)); } }   /* the screen under it, a third of the way left */
+@keyframes onrace-pop-out { to { transform: translateX(var(--move-screen)); } }
+@keyframes onrace-pop-under { from { transform: translateX(calc(var(--move-screen-under) * -1)); } }
+/* Page transitions: cross-document View Transitions, a progressive enhancement (designer, Lesson 11 step 3). Every page
+   opts in; design-system/tokens/motion.js names the moment on the new page (html[data-vt]) or skips it, so only three
+   kinds of navigation move: loading → content, a quiet crossfade in place (data-vt="fade", also List ↔ Map and Sort on
+   the same page); list → detail on a phone or a tablet, an iOS push (data-vt="push"); and its back link, the reverse
+   (data-vt="pop"). Every other navigation, and every page without motion.js (the docs), has no animation: instant. A
+   browser without cross-document View Transitions changes the page at once, as before. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+html[data-vt="fade"]::view-transition-old(root) { animation: onrace-fade-out var(--dur-base) var(--ease-standard) both; }
+html[data-vt="fade"]::view-transition-new(root) { animation: onrace-fade-in var(--dur-base) var(--ease-standard) both; }
+html:is([data-vt="push"], [data-vt="pop"])::view-transition-old(root),
+html:is([data-vt="push"], [data-vt="pop"])::view-transition-new(root) { mix-blend-mode: normal; }   /* two screens side by side, not blended */
+html[data-vt="push"]::view-transition-old(root) { animation: onrace-push-under var(--dur-slow) var(--ease-standard) both; }
+html[data-vt="push"]::view-transition-new(root) { animation: onrace-push-in var(--dur-slow) var(--ease-standard) both; }
+html[data-vt="pop"]::view-transition-old(root) { z-index: var(--z-lift); animation: onrace-pop-out var(--dur-slow) var(--ease-standard) both; }   /* back: the detail slides off over the list */
+html[data-vt="pop"]::view-transition-new(root) { animation: onrace-pop-under var(--dur-slow) var(--ease-standard) both; }
+
 /* order 0300 */
 :where(.onrace) a { color: var(--text-primary); }   /* zero specificity: components always win */

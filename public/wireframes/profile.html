@@ -7,8 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=d925e038">
+<link rel="stylesheet" href="../design-system/index.css?v=01383a2b">
 <script src="../design-system/tokens/theme.js"></script>
+<script src="../design-system/tokens/motion.js"></script>
 </head>
 <body class="onrace">
 
@@ -270,7 +271,7 @@
       saved[f] = el.value;
       if (f === 'name') showIdentity(el.value);
       saving.hidden = true; done.hidden = false;
-      timers[f] = window.setTimeout(function () { note.hidden = true; }, 2000);
+      timers[f] = window.setTimeout(function () { window.onraceLeave(note, function () { note.hidden = true; }); }, 2000);   // leaves by opacity (Lesson 11 step 3)
     }, 700);
   }
   FIELDS.forEach(function (f) {
@@ -291,7 +292,7 @@
     alertEl.showModal();
     cancelBtn.focus();
   });
-  cancelBtn.addEventListener('click', function () { alertEl.close(); });
+  cancelBtn.addEventListener('click', function () { window.onraceClose(alertEl); });
   document.getElementById('signout-confirm').addEventListener('click', function () {
     try { sessionStorage.removeItem('onrace-signed-in'); } catch (e) {}
     location.href = 'race-browse.html';

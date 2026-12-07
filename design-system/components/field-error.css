@@ -15,3 +15,6 @@
 .field-error[hidden] { display: none; }
 .field-error::before { width: var(--icon-s); height: var(--icon-s); margin-right: var(--space-1); }
 .field-error a { margin-left: var(--space-1); font-weight: var(--weight-strong); }   /* Profile's Try again, after the line */
+/* Motion (Lesson 11 step 3): an error under its field fades in, --dur-fast, no move, never a shake. Only where it appears
+   on the same page, Add official result link's sheet; an error that arrives with its page (Log result's) stays instant */
+.sheet--fit .field-error:not([hidden]) { animation: onrace-fade-in var(--dur-fast) var(--ease-standard); }

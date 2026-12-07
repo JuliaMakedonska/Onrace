@@ -7,8 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=d925e038">
+<link rel="stylesheet" href="../design-system/index.css?v=01383a2b">
 <script src="../design-system/tokens/theme.js"></script>
+<script src="../design-system/tokens/motion.js"></script>
 </head>
 <body class="onrace">
 
@@ -198,10 +199,10 @@
   // LinkError (flows.md) as a native alert: "Try again" (Try again? → yes) re-runs the same open check with the
   // same result's link; "Dismiss" closes it, leaving the result and the Open button in place.
   document.getElementById('link-alert-retry').addEventListener('click', function () {
-    linkAlert.close();
+    linkAlert.close();   // at once: the same check runs again and may bring the alert straight back
     openProof(document.querySelector('.action-bar:not([hidden]) .open-btn'));
   });
-  document.getElementById('link-alert-dismiss').addEventListener('click', function () { linkAlert.close(); });
+  document.getElementById('link-alert-dismiss').addEventListener('click', function () { window.onraceClose(linkAlert); });
   var desc = document.querySelector('#link-alert p[data-result]:not([hidden])');
   if (desc) linkAlert.setAttribute('aria-describedby', desc.id);
   if (cause === 'link') linkAlert.showModal();
@@ -250,8 +251,8 @@
     btn.addEventListener('click', function () {
       var url = btn.closest('.proof').querySelector('.proof-url').textContent.trim();
       var done = function () {
-        btn.textContent = 'Link copied';
-        setTimeout(function () { btn.textContent = 'Copy link'; }, 2000);
+        btn.textContent = 'Link copied'; btn.setAttribute('data-copied', '');
+        setTimeout(function () { btn.textContent = 'Copy link'; btn.removeAttribute('data-copied'); }, 2000);
       };
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
     });

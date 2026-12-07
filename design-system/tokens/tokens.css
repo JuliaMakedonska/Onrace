@@ -269,6 +269,8 @@
   --curve-smooth: cubic-bezier(0.2, 0.15, 0.2, 1);      /* iOS's default smooth spring (bounce 0, critically damped) from rest, fitted as a cubic: within 1.4% of the spring at every point. Replaced --ease-in-out (0.45, 0, 0.55, 1) */
   --curve-decelerate: cubic-bezier(0.2, 0.8, 0.2, 1);   /* arrives moving and settles: a critically damped spring that starts with speed. Was --ease-out, same value */
   --curve-accelerate: cubic-bezier(0.4, 0, 1, 1);       /* leaves from rest and speeds away, close to iOS's ease-in (0.42, 0, 1, 1) */
+  --distance-100: 100%;      /* the whole of the moving thing's own size: a sheet's height, a pushed screen's width (Lesson 11 step 3) */
+  --distance-30: 30%;        /* the screen under a push: it moves a third of the way, as on iOS (Lesson 11 step 3) */
 
   /* ---------- the static map (its colors are semantic roles below; its masks and pins are in ui/map-data.css) ---------- */
   --map-pin-dot: 10px;
@@ -355,14 +357,17 @@
    ================================================================= */
 :root {
   /* ---------- motion: durations, curves and distances ---------- */
-  --dur-fast: var(--duration-120);         /* a response to an action: a fill easing to hover or pressed, a title fading as the bar collapses. 0ms under reduced motion (160ms until Lesson 11) */
-  --dur-base: var(--duration-200);         /* a change inside a component: a sheet or a card appearing, its scrim. Replaced --dur-sheet (250ms); 0ms under reduced motion */
-  --dur-slow: var(--duration-320);         /* an element arriving on screen. No component reads it yet; 0ms under reduced motion */
-  --ease-standard: var(--curve-smooth);    /* a change in place, from rest to rest: hover, pressed, a fade. Replaced --ease-in-out, and --ease-out on hover, pressed and the title's fade */
+  --dur-fast: var(--duration-120);         /* a response to an action, and an error: the bar's Save enabling, the title fading as the bar collapses, an alert that reports an error, an error under its field, a status note leaving. 0ms under reduced motion (160ms until Lesson 11) */
+  --dur-base: var(--duration-200);         /* a change inside a component, and something leaving: a sheet or an alert leaving, a crossfade in place (loading → content, List ↔ Map), a detail arriving in its pane, a success settling. Replaced --dur-sheet (250ms); 0ms under reduced motion */
+  --dur-slow: var(--duration-320);         /* something arriving onto the screen: a sheet or an action sheet rising, a pushed screen (Lesson 11 step 3); 0ms under reduced motion */
+  --ease-standard: var(--curve-smooth);    /* a change in place, from rest to rest: a fade, a crossfade, the push. Replaced --ease-in-out, and --ease-out on hover, pressed and the title's fade */
   --ease-enter: var(--curve-decelerate);   /* something arriving: decelerates to the end, never past it. Replaced --ease-out on the sheet slide */
-  --ease-exit: var(--curve-accelerate);    /* something leaving: accelerates away. No component reads it yet */
-  --move-sm: var(--space-1);               /* the small move: 4px, a success settling into place, an error barely shifting. 0 under reduced motion */
-  --move-md: var(--space-2);               /* the larger move: 8px, a card or a message arriving. 0 under reduced motion */
+  --ease-exit: var(--curve-accelerate);    /* something leaving: a sheet going down, an alert or a note fading out (Lesson 11 step 3) */
+  --move-sm: var(--space-1);               /* the small move: 4px, a success settling into place, the desktop filters card settling under its button. 0 under reduced motion */
+  --move-md: var(--space-2);               /* the larger move: 8px, a card arriving in its pane, the desktop form sheet arriving. 0 under reduced motion */
+  --move-own: var(--distance-100);         /* the moving thing's own size: a sheet or an action sheet rises its own height from the edge it belongs to (Lesson 11 step 3). 0 under reduced motion */
+  --move-screen: var(--distance-100);      /* the push: a pushed screen comes in its full width, from the right edge (Lesson 11 step 3, designer: a full-width distance). 0 under reduced motion */
+  --move-screen-under: var(--distance-30); /* the screen under a push moves a third of the way, the other way (iOS). 0 under reduced motion */
   /* ---------- loops: status only; nothing else may repeat ---------- */
   --loop-spinner-turn: var(--duration-800);     /* the busy spinner: one turn, linear. Keeps turning under reduced motion (HIG: a still indicator reads as stalled). Was --dur-spin */
   --loop-skeleton-pulse: var(--duration-1600);  /* the skeleton pulse: to --skel-pulse-dim and back, an even repeat. Still under reduced motion (C6). Was --dur-pulse */
@@ -374,10 +379,12 @@
   :root { --type-root: 17; }
 }
 
-/* Reduced motion (DESIGN.md → Motion): every move and duration goes to zero, so nothing slides or scales; status stays
-   visible: the spinner keeps turning (--loop-spinner-turn is kept), the skeletons stay, still (skeleton.css) */
+/* Reduced motion (DESIGN.md → Motion): the one global block. Every move and duration goes to zero, so nothing slides or
+   scales and every change is immediate; status stays visible: the spinner keeps turning (--loop-spinner-turn is kept), the
+   skeletons stay, still (skeleton.css). Every move a component makes reads a --move-* role, so this block reaches all of
+   them (scripts/build_components.py checks both: every --dur-* and --move-* role is here, and no move is written another way) */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --move-sm: 0px; --move-md: 0px; }
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --move-sm: 0px; --move-md: 0px; --move-own: 0%; --move-screen: 0%; --move-screen-under: 0%; }
 }
 
 /* Reduce Transparency: every glass turns into the solid level it's tinted from (C1) */

@@ -40,3 +40,10 @@ dialog.alert .alert-actions .is-destructive { color: var(--error); }   /* Sign o
 @media (hover: hover) { dialog.alert .alert-actions button:is(:hover, .is-hover) { background: var(--sheet-hover); } }   /* on the alert's glass: one level up, two pressed */
 dialog.alert .alert-actions button:is(:active, .is-pressed) { background: var(--sheet-pressed); }
 dialog.alert .alert-actions button:is(:focus-visible, .is-focus) { outline-offset: calc(var(--focus-ring) * -1); }
+/* Motion (Lesson 11 step 3; DESIGN.md → Motion): an alert fades in place over its fading scrim, no move and no scale. An
+   alert that reports an error (Race detail, Result detail) at --dur-fast, as an error reads; the dangerous action's confirm
+   (Sign out: it has a destructive button) at --dur-base. It leaves at --dur-fast: design-system/tokens/motion.js marks it
+   data-leaving (Cancel, Dismiss, Escape) and closes it when the fade ends */
+dialog.alert[open], dialog.alert[open]::backdrop { animation: onrace-fade-in var(--dur-fast) var(--ease-standard); }
+dialog.alert[open]:has(.is-destructive), dialog.alert[open]:has(.is-destructive)::backdrop { animation: onrace-fade-in var(--dur-base) var(--ease-enter); }
+dialog.alert[open][data-leaving], dialog.alert[open][data-leaving]::backdrop { animation: onrace-fade-out var(--dur-fast) var(--ease-exit) forwards; }

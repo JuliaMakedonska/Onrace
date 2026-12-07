@@ -18,7 +18,6 @@
   font-weight: var(--weight-regular);   /* as the other grouped rows and iOS Settings: the coral marks it (2026-11-07) */
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { .signout:is(:hover, .is-hover) { background: var(--row-hover); } }   /* a row's states: one level up from the group it rests on, two pressed */
 .signout:is(:active, .is-pressed) { background: var(--row-pressed); }

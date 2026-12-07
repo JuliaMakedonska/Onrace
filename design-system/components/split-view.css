@@ -155,3 +155,6 @@
   .split-view:has(.map-area) .split-content .race > .sport-tag { display: inline-flex; margin: calc(var(--space-2) * -1) 0 var(--space-4); }
   .split-view:has(.map-area) .split-content .race .facts > :is(dt, dd):first-of-type { display: none; }
 }
+/* Motion (Lesson 11 step 3): the chosen race or result arrives in its pane, a fade and --move-md at --dur-base
+   (split-view.js marks it data-arrived on a choice; a choice that arrives with the page doesn't move) */
+.split-content[data-arrived] { animation: onrace-arrive var(--dur-base) var(--ease-enter); }

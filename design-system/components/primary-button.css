@@ -19,7 +19,6 @@
   line-height: var(--leading-tight);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 /* primary: filled accent (Log result, Register on <domain>). States change the fill only, never the place or size
    (Lesson 9 step 3: the 1px press is gone): hover one step up, pressed two */
@@ -65,7 +64,6 @@
   text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 @media (hover: hover) { :is(.register-btn, .open-btn, .submit-btn):is(:hover, .is-hover) { background: var(--accent-hover); } }
 :is(.register-btn, .open-btn, .submit-btn):is(:active, .is-pressed) { background: var(--accent-pressed); }
