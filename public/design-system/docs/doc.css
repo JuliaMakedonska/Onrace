@@ -384,3 +384,7 @@
 .fold-sub::before { content: "·"; margin: 0 6px; }
 .kd-notes > summary { font-size: 13px; min-height: 36px; }
 @media (prefers-reduced-motion: reduce) { :is(.dc-tech, .kd-notes, .ref-fold) > summary::after { transition: none; } }
+
+/* the interactive map's specimen (Lesson 11, 2026-12-07): no map places the markers here, so the stage lines them up
+   across the live map's middle; on the screen MapLibre places each on its race */
+.kit-map-markers { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-8) var(--space-4); }

@@ -45,19 +45,20 @@
 /* order 0011 */
 /* ---------- motion (Lesson 11 step 3, 2026-12-07; DESIGN.md → Motion) ----------
    The keyframes every component's arrival and leaving reads, and the page transitions. Only transform and opacity move;
-   every distance is a --move-* role and every duration a --dur-* role, so tokens.css's one reduced-motion block turns
-   each move and duration to zero (scripts/build_components.py checks it). No scale, no spring, no overshoot. */
+   every distance is a --move-* role, so tokens.css's one reduced-motion block turns each move to zero, and whatever
+   moves out of sight also reads --opacity-away, so under reduced motion it dissolves in place instead (Lesson 11
+   follow-ups; scripts/build_components.py checks both). No scale, no spring, no overshoot. */
 @keyframes onrace-fade-in { from { opacity: 0; } }
 @keyframes onrace-fade-out { to { opacity: 0; } }
 @keyframes onrace-settle { from { opacity: 0; transform: translateY(var(--move-sm)); } }   /* a success settling into place */
 @keyframes onrace-arrive { from { opacity: 0; transform: translateY(var(--move-md)); } }   /* a card or a sheet arriving in place */
 @keyframes onrace-leave { to { opacity: 0; transform: translateY(var(--move-md)); } }      /* the same, leaving the way it came */
-@keyframes onrace-rise { from { transform: translateY(var(--move-own)); } }                /* from the bottom edge, its own height */
-@keyframes onrace-sink { to { transform: translateY(var(--move-own)); } }
-@keyframes onrace-push-in { from { transform: translateX(var(--move-screen)); } }          /* the pushed screen, from the right edge */
-@keyframes onrace-push-under { to { transform: translateX(calc(var(--move-screen-under) * -1)); } }   /* the screen under it, a third of the way left */
-@keyframes onrace-pop-out { to { transform: translateX(var(--move-screen)); } }
-@keyframes onrace-pop-under { from { transform: translateX(calc(var(--move-screen-under) * -1)); } }
+@keyframes onrace-rise { from { opacity: var(--opacity-away); transform: translateY(var(--move-own)); } }                /* from the bottom edge, its own height */
+@keyframes onrace-sink { to { opacity: var(--opacity-away); transform: translateY(var(--move-own)); } }
+@keyframes onrace-push-in { from { opacity: var(--opacity-away); transform: translateX(var(--move-screen)); } }          /* the pushed screen, from the right edge */
+@keyframes onrace-push-under { to { opacity: var(--opacity-push-under); transform: translateX(calc(var(--move-screen-under) * -1)); } }   /* the screen under it, a third of the way left, dimmed */
+@keyframes onrace-pop-out { to { opacity: var(--opacity-away); transform: translateX(var(--move-screen)); } }
+@keyframes onrace-pop-under { from { opacity: var(--opacity-push-under); transform: translateX(calc(var(--move-screen-under) * -1)); } }
 /* Page transitions: cross-document View Transitions, a progressive enhancement (designer, Lesson 11 step 3). Every page
    opts in; design-system/tokens/motion.js names the moment on the new page (html[data-vt]) or skips it, so only three
    kinds of navigation move: loading → content, a quiet crossfade in place (data-vt="fade", also List ↔ Map and Sort on

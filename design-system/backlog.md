@@ -18,7 +18,9 @@ Found while writing `DESIGN.md` → Motion. Closed in steps 3–4 (`concept/conc
 - ~~**Seven transitions on a color, not transform or opacity**~~: the fills change at once; the large title bar's glass is a layer that fades by opacity. The check blocks.
 - ~~**The sheet leaves on its arrival curve**~~: in at `--dur-slow`, `--ease-enter`; out at `--dur-base`, `--ease-exit`.
 - ~~**`--dur-slow`, `--ease-exit`, `--move-sm` and `--move-md` are read by nothing yet**~~: all read now.
-- **Still open: under reduced motion every fade is instant too.** The durations go to 0ms, so a dissolve (iOS's Reduce Motion replaces a slide with one) isn't offered. The components now keep moves (the move roles) and durations apart, so a fade could keep a short duration under reduced motion; not decided.
+- ~~**Under reduced motion every fade is instant too**~~: closed 2026-12-07, the moves go to 0 and what moved dissolves, short fades kept.
+- **Still open: Safari's swipe back** can't be detected on a cross-document navigation; page transitions are skipped on every history traversal instead. Check on a real iPhone that a swipe back draws one slide, not two.
+- **Still open: the live map's labels** are OpenFreeMap's Noto Sans (GPU glyphs), not Hanken Grotesk; and OpenFreeMap is an as-is public service: the static map is the fallback. Watch it before the handoff.
 - **Still open: Firefox's cross-document View Transitions** are partial [?]; where they don't run, pages change at once. Check again before the handoff.
 
 ## Lesson 10 (responsive)

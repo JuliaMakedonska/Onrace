@@ -25,9 +25,10 @@
   display: flex;
   flex-direction: column;
   transform: translateY(var(--move-own));   /* closed: its own height below the edge it belongs to (--move-own: 0 under reduced motion) */
-  transition: transform var(--dur-base) var(--ease-exit);   /* leaving: back down, faster, accelerating away (Lesson 11 step 3) */
+  opacity: var(--opacity-away);              /* whole as it moves; under reduced motion it doesn't move and dissolves instead (0) */
+  transition: transform var(--dur-base) var(--ease-exit), opacity var(--dur-base) var(--ease-exit);   /* leaving: back down, faster, accelerating away (Lesson 11 step 3) */
 }
-.sheet.open { transform: translateY(0); transition: transform var(--dur-slow) var(--ease-enter); }   /* arriving onto the screen: --dur-slow, decelerating, no overshoot */
+.sheet.open { opacity: 1; transform: translateY(0); transition: transform var(--dur-slow) var(--ease-enter), opacity var(--dur-slow) var(--ease-enter); }   /* arriving onto the screen: --dur-slow, decelerating, no overshoot */
 /* Log result (round 2, G40): the sheet is the whole screen, resting at the large detent (G13) over Results, which has
    receded under the scrim; its top bar spans it, and only its form scrolls */
 html:has(body > .sheet > .phone-screen) { height: 100%; }

@@ -93,7 +93,7 @@ Choosing a race (a card or a pin) marks its pin Selected, as its card: `--select
 
 - Under the rules it can't ease as it is: the fill and the edge are color.
 - An eased version would be an opacity layer holding the Selected fill on the label, fading in at `--dur-fast`. The pin has no free part for it (`::before` is the dot, `::after` the leader line), so it would need a child in the pin's markup, a change to the component.
-- A scale or a lift draws the eye to the pin without saying more than the fill does; the map is static (no pan or zoom), so there's no move toward the pin to make either.
+- A scale or a lift draws the eye to the pin without saying more than the fill does. (Since 2026-12-07 the map is interactive: the move toward a chosen race is the camera's flyTo, § 6, not the pin's.)
 - Options: keep it instant, as the card (#8); or the opacity layer, with the card given the same so the two stay one state.
 
 ## 4. Left out
@@ -101,7 +101,6 @@ Choosing a race (a card or a pin) marks its pin Selected, as its card: `--select
 - **Elements appearing one by one on page load:** no job.
 - **The tab bar switching tabs:** instant in iOS.
 - **The segmented control's thumb sliding** (#5, #23): the control has no thumb, only a pressed segment's fill; a sliding thumb is a new part.
-- **The map panning or zooming to a chosen race:** the map is static (`DESIGN.md` → Width, deliberate deviations).
 - **The focus ring:** instant by rule.
 - **The wordmark, photos, the gate's photo half on a desktop, the date tile, the format chip:** nothing changes state, so nothing to relate.
 - **The frozen Wireframe snapshot** (`wireframes/_wireframe/`): history, out of every step.
@@ -120,3 +119,24 @@ Choosing a race (a card or a pin) marks its pin Selected, as its card: `--select
 | h | The scrim's opacity transition runs under the popover card, where the scrim is transparent | `modal-sheet.css` | No visible effect, no job; harmless |
 
 Sources for § 3's browser support: [caniuse — View Transitions (cross-document)](https://caniuse.com/cross-document-view-transitions), [Chrome for Developers — Cross-document view transitions](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document), [web.dev — Same-document view transitions are Baseline](https://web.dev/blog/same-document-view-transitions-are-now-baseline-newly-available).
+
+## 6. The interactive map (2026-12-07)
+
+The map became MapLibre GL over OpenFreeMap's tiles (`concept/concept.md` → Follow-ups and the interactive map), so the camera has moments of its own. Built in `design-system/components/interactive-map.js`, through `camera()` only (the motion check's one named exception).
+
+| # | Moment | Width | Job | Duration | Tone | Component | Today |
+|---|---|---|---|---|---|---|---|
+| 41 | Race browse — the map loads: it fits the filtered races with a margin (and again after a filter change, which reloads the page) | both | relationship | none: no animation | — | Interactive map | instant, by design: a first frame, not a move |
+| 42 | Race browse — a race chosen (its card or its marker): the map flies to it | desktop (on a phone and a tablet a marker opens Race detail, with the push) | relationship | `--dur-slow` | Something arriving; under reduced motion it jumps | Interactive map (`flyTo`) | animates |
+| 43 | Race browse — a cluster tapped: the map fits its races | all | relationship | `--dur-slow` | Something arriving; under reduced motion it jumps | Interactive map (`fitBounds`) | animates |
+| 44 | Race browse — Zoom in, Zoom out | all | response | `--dur-base` | Response; under reduced motion it jumps | Interactive map (`zoomIn`, `zoomOut`) | animates |
+| 45 | Race browse — pan and zoom by touch, mouse, wheel and keyboard | all | response | the gesture's own (MapLibre's; its keyboard ease drops under reduced motion) | Response | Interactive map | follows the hand |
+
+Left out: no camera move for show (no fly-in on load, no drift, no rotation or pitch: both are off).
+
+## 7. Follow-ups (2026-12-07)
+
+- **Reduced motion keeps short fades:** the moves go to 0 and what moved out of sight dissolves in place (`--opacity-away`, `--opacity-push-under`); `--dur-slow` comes down to 200ms. Every row above keeps its job under reduced motion, as a dissolve instead of a slide.
+- **The push dims the screen under it** (`--opacity-push-under`).
+- **History traversals skip the page transition** (#37, #38): the browser may have drawn its own slide (Safari's swipe back), and a page can't detect that on a cross-document navigation, so none is drawn on top.
+

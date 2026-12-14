@@ -8,6 +8,7 @@
    heights are compared too, except in the States cells ([data-nogeo]), whose width is the cell's. Any difference means the documentation's own CSS reached a specimen, and fails. It caught three such leaks while the docs were built (doc.css → Lesson 9 in concept.md).
    Run from the repo root: node scripts/check_docs_stages.mjs [--quiet]. build_stand.py runs it; exit 1 on a difference,
    2 if Chrome isn't there, 3 if a page never settled (fonts or frames didn't load: not measured, so scripts/ship.sh retries). */
+import { MAP_HOSTS } from './map_offline.mjs';
 import { spawn } from 'node:child_process'; import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, normalize, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +25,7 @@ let id = 0; const pend = new Map(), wait = []; ws.addEventListener('message', e 
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async x => (await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await send('Page.enable'); await send('Network.enable');
-if (process.env.ONRACE_BLOCK_FONTS) await send('Network.setBlockedURLs', { urls: ['*fonts.gstatic.com*'] });   // a test of the exit 3: fonts unreachable
+await send('Network.setBlockedURLs', { urls: MAP_HOSTS.concat(process.env.ONRACE_BLOCK_FONTS ? ['*fonts.gstatic.com*'] : []) });   // the live map blocked (scripts/map_offline.mjs); ONRACE_BLOCK_FONTS: a test of the exit 3, fonts unreachable
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 const PROPS = ['color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform', 'border-top-left-radius', 'border-top-color', 'border-top-width', 'padding-top', 'padding-left', 'margin-top', 'box-shadow', 'outline-style', 'text-decoration-line', 'opacity', 'width', 'height', 'display', 'gap', 'backdrop-filter'];
 const FACES = ['800 1em "Schibsted Grotesk"', '400 1em "Hanken Grotesk"', '600 1em "Hanken Grotesk"'];   // the product's three faces

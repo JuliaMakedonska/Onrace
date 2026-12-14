@@ -38,6 +38,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { sessionStor
   document.addEventListener('transitionrun', e => window.__ran.push('transition ' + e.propertyName + ' on .' + String(e.target.className).split(' ')[0]), true);
   addEventListener('pagereveal', e => { window.__vt = e.viewTransition ? 'reveal' : 'none'; setTimeout(() => { window.__vtKind = document.documentElement.getAttribute('data-vt'); }, 0); });` });
 
+const LIVE = `await new Promise(r => { const t = setInterval(() => { if (document.querySelector('.map-placeholder[data-live]')) { clearInterval(t); r(); } }, 200); setTimeout(r, 20000); }); await new Promise(r => setTimeout(r, 2500))`;   // the live map drawn (the shots need the network), its tiles in
 const D = { fast: 120, base: 200, slow: 320 };
 // key, inventory #, title, width, url, before (js), act (js), the duration it should take (ms, real), nav (a page transition)
 const M = [
@@ -68,8 +69,12 @@ const M = [
   ['desk-pin', '#8', 'Race browse, desktop: the chosen card and pin turn Selected at once (no motion)', 1440, 'race-browse.html', '', `window.__click('.map-pin')`, 0, null, 300],
   ['desk-add-sheet', '#13', 'Results list, desktop: Add official result link, the form sheet fades in with --move-md', 1440, 'results-list.html?result=spartan-beast-killington-2025', '', `location.href = 'results-list.html?result=spartan-beast-killington-2025&add=spartan-beast-killington-2025'`, D.slow, null, 300, true],
   ['desk-discard', '#17', 'Log result, desktop: the action sheet arrives over the form sheet', 1440, 'log-result.html?race_name=Berlin%20Marathon', `await new Promise(r => setTimeout(r, 800))`, `document.querySelector('[data-cancel]').click()`, D.slow],
+  // the live map (Lesson 11 follow-ups): the camera reads --dur-slow and --ease-standard, so it slows ×10 here too; no CSS animation runs, so `ran` is empty
+  ['map-cluster', '#43', 'Race browse, Map: a cluster tapped, the map fits its races', 390, 'race-browse.html', `window.__click('.view-btn[data-view="map"]'); ${LIVE}`, `document.querySelector('.map-live .map-marker--cluster').click()`, D.slow],
+  ['map-zoom', '#44', 'Race browse, Map: Zoom in, a response', 390, 'race-browse.html', `window.__click('.view-btn[data-view="map"]'); ${LIVE}`, `document.querySelector('.map-zoom button').click()`, D.base],
+  ['desk-fly', '#42', 'Race browse, desktop: a race chosen, the map flies to it', 1440, 'race-browse.html', LIVE, `window.__click('.card-link')`, D.slow],
 ];
-const REDUCE = ['filters-open', 'push', 'signout-alert', 'desk-filters'];
+const REDUCE = ['filters-open', 'push', 'signout-alert', 'desk-filters', 'map-cluster', 'desk-fly'];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;   // retake some moments only, keeping the others' records
 const shots = [];
 const shoot = async (key, w, h) => { const r = await send('Page.captureScreenshot', { format: 'webp', quality: 72, clip: { x: 0, y: 0, width: w, height: h, scale: 1 } }); writeFileSync(join(OUT, key + '.webp'), Buffer.from(r.result.data, 'base64')); return key + '.webp'; };

@@ -79,6 +79,7 @@ Single-screen blocks, by screen.
 - **Sort button** (`.sort-toggle`, "Soonest first" with the Solar sort icon; flips to "Latest first"; its name "Sort: …"; hidden in Map view; disabled on `-loading`). Markup pass (2026-10-23), G21 done: two options need no menu (HIG Pull-down buttons asks for three). The old `.sort-control` lives on in `concept/specimens.css` for the stand.
 - **Sport-type rows** (seven `label.row.row--check` in the Filters sheet: a neutral checkmark at the trailing edge when chosen, nothing when not; C4). Markup pass (2026-10-23), G19 done. Native: [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables).
 - **Static map** (`.map-placeholder.has-pins`, `a.map-pin` ×7). Markup pass (2026-10-23): the pins have no inline positions (the kit places them, no `!important`), and the bracketed wireframe notes are gone from the markup (`.map-caption` too). States: pins filtered with the list; empty, error and loading messages inside the map. The bracketed wireframe notes (`.map-caption`, the `p` before a map state's heading, the loading map's text) were hidden by the kit on 2026-10-23 and have since been removed from the markup. Loading: the map surface pulses with the skeletons (C6), still under reduced motion.
+- **Interactive map** (`.map-live` in the static map's frame, `button.map-marker` per race, `.map-marker--cluster`, `.map-zoom`, `.map-credit`; Lesson 11, 2026-12-07). MapLibre GL over OpenFreeMap's vector tiles, its style from the map roles; loaded only when the frame is on screen (`design-system/components/interactive-map.js`). States: markers, clusters (a tap fits the map to their races), a chosen race's marker Selected (desktop), focus on the label. Without WebGL or the tiles, the static map stays. Native: [Maps](https://developer.apple.com/design/human-interface-guidelines/maps).
 - **Race photo** (`picture > img.photo`, pre-cropped 3:1 files at 684 and 1026 px, AVIF / WebP / JPEG with `srcset`, since step 7; the `.photo--*` focus classes are gone). Photo: yes.
 
 **Race detail**
@@ -219,6 +220,7 @@ How the showcase (`design-system/docs/specimens.html`; `ui/kit.html` until Lesso
 | Cards and lists | **Proof URL and note** | `#detail` | `proof-url`, `proof-note` | none | Result detail; no official result link yet |
 | Cards and lists | **Skeleton** | `#skeleton` | `skeleton-card`, `bar` | [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators) | Race browse; Race picker; Results list; Race detail; Result detail; Profile |
 | Cards and lists | **Static map** | `#map` | `map-placeholder` | none | Seven races; No races match; Couldn't load; Loading |
+| Cards and lists | **Interactive map** | `#live-map` | `map-live` | [Maps](https://developer.apple.com/design/human-interface-guidelines/maps) | Markers and a cluster; A race chosen (desktop): its marker Selected |
 | Cards and lists | **List intro** | `#picker-intro` | `list-intro` | none | Without a search; With a search |
 | Forms | **Primary button** | `#primary` | `state-action`, `submit-btn`, `register-btn`, `open-btn`, `bar-action`, `save-btn` | [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) | In a state message; Full width; Busy |
 | Forms | **Secondary button** | `#secondary` | `filters-trigger`, `secondary-btn`, `unlink-btn` | [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) | Filters; Check inbox; Unlink |
@@ -292,6 +294,7 @@ What each component's section on its family page in `design-system/docs/` says b
 | **Proof URL and note** | The official result link in full, with the note that Onrace doesn't verify results. | Result detail | `.proof-url` Official result link, in full; `.copy-link` Copy link; `.proof-label` Proof line; `.proof-note` Note | The other screens › Result detail | `result-detail` The full official result link, so a person can copy it for an application. | **Sticky action bar** `result-detail` Opening the official result is the action bar's button. |
 | **Skeleton** | Bars in the exact shape of what is loading. | — | `.skeleton-card` Skeleton in the card's exact shape; `.bar.photo` Photo band; `.bar.title` Title bar; `.bar.tag` Chip bar | Cards / Containers › Skeletons | `race-browse-loading` While races load: bars in the exact shape of the cards. | **Primary button** `log-result-loading` A save that is under way is the button's busy state, with its spinner, not a skeleton. |
 | **Static map** | The races on a map, by place. | — | `.map-placeholder` Map frame; `.map-pin` Pin, a 44pt target; `.map-pin span` Label | Static map (signature) | `race-browse` Map view: the same races as the list, by place. | **Race card** `race-browse` To read a race's date and format, the list's race cards. |
+| **Interactive map** | The races on a live map you can pan and zoom. | — | `.map-live` Map; `.map-marker` Marker, a 44pt button; `.map-marker--cluster` Cluster; `.map-zoom` Zoom buttons; `.map-credit` Credit | Interactive map (Lesson 11, 2026-12-07) | `race-browse` Map view, once the map loads: a race found by place, a cluster opened by a tap. | **Static map** `race-browse` Without WebGL or the tiles: the static map stays, with its pins. |
 | **List intro** | One line over a list that says what it holds. | — | `.list-intro` List intro | The other screens › Race picker | `race-picker` One line over the list says what it holds. | **Form intro** `log-result` Above a form, the line is a form intro. |
 | **Primary button** | The screen's one main action, in amber. | — | `.state-action` Primary button, amber fill | Buttons › Primary | `results-list-empty` The screen's one main action: Log your first result. | **Secondary button** `race-browse` Filters is a secondary button: Race browse's main task is reading races. |
 | **Secondary button** | An action that isn't the screen's main one. | — | `.filters-trigger` Secondary button, tonal | Buttons › Secondary | `race-browse` Filters, an action that isn't the screen's main one. | **Text link** `race-browse?sport=hyrox&sport=marathon` Clear all filters, a small action at the end of a row, is a text link. |
@@ -374,6 +377,7 @@ What each component's States shows on its family page in `design-system/docs/` (
 | **Sort button** | Race browse, unfiltered | `.results-row` | `.sort-toggle` | — | — | control | m | — | — |
 | **Result row** | Results list: the result row | `.result-card` | `.card-link` | — | `omit` | keep | l | — | `.card-link` |
 | **Static map** | Seven races | `.map-placeholder` | `.map-pin` | — | `omit` | control | l | — | — |
+| **Interactive map** | Markers and a cluster | `.map-placeholder` | `.map-marker` | — | `omit` | control | l | — | control |
 | **Official race website link** | Race detail | `.official` | `a` | — | `omit` | control | m | — | — |
 | **Primary button** | In a state message | — | `.state-action` | — | `omit` | keep | m | — | — |
 | **Secondary button** | Check inbox: a new link | — | `.secondary-btn` | — | — | keep | m | — | — |
@@ -454,7 +458,7 @@ How `design-system/docs/` is organised, read by `scripts/docs_shell.py` and `scr
 | Selection and input | Date field; Field error; Field hint; Form intro; Form note; Gate intro; Pop-up select; Segmented control; Sport-type rows; Text field |
 | Menus and actions | Controls bar; Primary button; Secondary button; Sort button; Sticky action bar; Text link |
 | Layout and organization | Catalog row; Detail header and facts; Detail section; Gate layout; Grouped settings rows; Identity block; Linked race card; List intro; Race card; Result row; Results row |
-| Content | Finish time; Format chip; Proof line; Proof URL and note; Race photo; Static map |
+| Content | Finish time; Format chip; Interactive map; Proof line; Proof URL and note; Race photo; Static map |
 | Status | Check-inbox block; Form alert; Inline error; Skeleton; State message; Status line |
 
 **Shown on another component's page** (an instance or a variant of it, not a component of its own)

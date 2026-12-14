@@ -74,7 +74,7 @@ for n, v in re.findall(r'^\s*--(curve-[a-z0-9-]+):\s*([^;]+);', prims, flags=re.
     if not m: fails.append(f'tokens.css: --{n} is "{v.strip()}" (a curve is a cubic-bezier: no linear() spring, no keyword)')
     elif not all(0 <= float(y) <= 1 for y in (m.group(2), m.group(4))): fails.append(f'tokens.css: --{n} overshoots (a y value outside 0–1: a bounce)')
 for n, v in re.findall(r'^\s*--([a-z0-9-]+):\s*([^;]+);', MOTION_ROLES.group(1), flags=re.M):
-    if not re.fullmatch(r'var\(--((?:duration|curve|distance)-[a-z0-9-]+|space-\d+)\)', v.strip()): fails.append(f'tokens.css: the motion role --{n} is "{v.strip()}" (a var() of a motion primitive or a spacing step)')
+    if not re.fullmatch(r'var\(--((?:duration|curve|distance)-[a-z0-9-]+|space-\d+|alpha-\d+)\)', v.strip()) or (v.strip().startswith('var(--alpha-') and not n.startswith('opacity-')): fails.append(f'tokens.css: the motion role --{n} is "{v.strip()}" (a var() of a motion primitive or a spacing step)')
 # Lesson 11 step 3 (2026-12-07): the motion check stops the build. A transition or an animation that doesn't read its
 # duration and curve from the roles, a property other than transform and opacity (a transition, or a keyframe), a scale,
 # or a move whose distance isn't a --move-* role (the one thing tokens.css's reduced-motion block turns to zero, so a move
@@ -85,9 +85,21 @@ MOVERS = set()
 RM = re.search(r'@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}', TOK)
 RM_SET = dict((n, v.strip()) for n, v in re.findall(r'--([a-z0-9-]+):\s*([^;]+);', RM.group(1))) if RM else {}
 if not RM: fails.append('tokens.css: no global reduced-motion block (@media (prefers-reduced-motion: reduce) { :root { … } })')
+# Lesson 11 follow-ups (designer, 2026-12-07): under reduced motion every move goes to zero and what moved out of sight
+# dissolves instead, so the durations stay, short: none past the base step (200ms)
+PRIM_MS = {n: int(v) for n, v in re.findall(r'^\s*--(duration-\d+):\s*(\d+)ms;', prims, flags=re.M)}
+ROLE_V = dict((n, v.strip()) for n, v in re.findall(r'^\s*--([a-z0-9-]+):\s*([^;]+);', MOTION_ROLES.group(1), flags=re.M))
+def ms_of(v):
+    m = re.fullmatch(r'var\(--(duration-\d+)\)', v.strip()); n = re.fullmatch(r'(\d+)ms', v.strip())
+    return PRIM_MS.get(m.group(1)) if m else int(n.group(1)) if n else None
 for n in sorted(MOTION_ROLE_NAMES):
-    if (n.startswith('dur-') or n.startswith('move-')) and not re.fullmatch(r'0(ms|s|px|%)?', RM_SET.get(n, 'x')):
-        fails.append(f'tokens.css: the reduced-motion block doesn\'t turn --{n} to zero (every --dur-* and --move-* role goes to 0 there)')
+    if n.startswith('move-') and not re.fullmatch(r'0(px|%)?', RM_SET.get(n, 'x')):
+        fails.append(f'tokens.css: the reduced-motion block doesn\'t turn --{n} to zero (every move role goes to 0 there)')
+    if n.startswith('opacity-') and RM_SET.get(n) != '0':
+        fails.append(f'tokens.css: the reduced-motion block doesn\'t turn --{n} to 0 (what moved out of sight dissolves instead)')
+    if n.startswith('dur-'):
+        ms = ms_of(RM_SET.get(n, ROLE_V.get(n, '')))
+        if ms is None or ms > 200: fails.append(f'tokens.css: under reduced motion --{n} is {ms}ms (a dissolve is short: at most the base step, 200ms)')
 STRIP_FN = lambda sel: re.sub(r':(?:not|has|is|where)\((?:[^()]|\([^()]*\))*\)', '', sel)   # a selector without its :not()/:has()/:is(), so its subject is its own last compound
 def bad_move(name, where, val):   # a transform that moves: only translations by a --move-* role (a sign allowed), or none
     v = re.sub(r'var\(--move-[a-z0-9-]+\)', 'M', val)
@@ -109,6 +121,8 @@ for f in files:
             elif prop == 'transform' and not re.fullmatch(r'\s*rotate\([^)]*\)\s*', val):
                 e = bad_move(name, f'@keyframes {kname}', val)
                 if e: fails.append(e)
+        if re.search(r'var\(--move-(own|screen)', kbody) and not re.search(r'opacity\s*:\s*var\(--opacity-', kbody):
+            fails.append(f'{name} @keyframes {kname}: moves out of sight without --opacity-away or --opacity-push-under (under reduced motion it must dissolve instead)')
     rules = re.findall(r'([^{};]+)\{([^{}]*)\}', re.sub(r'@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', code))
     subjects = set()
     for sel, body in rules:
@@ -140,16 +154,38 @@ for f in files:
                 for val in re.findall(r'(?:^|;)\s*transform\s*:\s*([^;]+)', body):
                     e = bad_move(name, part.strip()[:50], val)
                     if e: fails.append(e)
+                    if re.search(r'var\(--move-(own|screen)', val) and not re.search(r'opacity\s*:\s*var\(--opacity-', body):
+                        fails.append(f'{name} {part.strip()[:50]}: moves out of sight without --opacity-away (under reduced motion it must dissolve instead)')
 fails.extend(off_props)
 print('build_components: motion · moving elements (a transition on transform): ' + ', '.join(sorted(MOVERS)))
 # page scripts: motion is the CSS's. A script marks a state (a class, a data attribute) and the components move; it never
 # animates or writes a transition, an animation, a transform or an opacity itself
-SCRIPTS = [f for f in glob.glob(os.path.join(ROOT, 'wireframes', '*.html')) if not f.endswith('index.html')] + glob.glob(os.path.join(DS, 'tokens', '*.js')) + glob.glob(os.path.join(DS, 'patterns', '*.js')) + glob.glob(os.path.join(DS, 'examples', '*.html'))   # the product's screens and scripts (the viewer and the docs layer scale their frames: not product motion)
+SCRIPTS = [f for f in glob.glob(os.path.join(ROOT, 'wireframes', '*.html')) if not f.endswith('index.html')] + glob.glob(os.path.join(DS, 'tokens', '*.js')) + glob.glob(os.path.join(DS, 'components', '*.js')) + glob.glob(os.path.join(DS, 'patterns', '*.js')) + glob.glob(os.path.join(DS, 'examples', '*.html'))   # the product's screens and scripts (the viewer and the docs layer scale their frames: not product motion)
 for f in SCRIPTS:
     for m in re.findall(r'\.animate\(\s*[\[{]|\.style\.(?:transition|animation|transform|opacity)\w*\s*=|setProperty\(\s*[\'"](?:transition|animation|transform|opacity)', open(f).read()):
         fails.append(f'{os.path.relpath(f, ROOT)}: a script that animates by itself ("{m.strip()}"): mark the state, let the component move')
+# The MapLibre camera (Lesson 11, 2026-12-07): the one motion a script may run, named here. Every camera move goes
+# through camera() in design-system/components/interactive-map.js, which reads its duration and curve from the tokens and
+# jumps under reduced motion; no other script and no other place in that file moves the camera, nothing writes a
+# duration of its own, and nothing sets MapLibre's essential: true (which would override reduced motion).
+CAM = re.compile(r'\.(flyTo|easeTo|jumpTo|zoomIn|zoomOut|zoomTo|panTo|panBy|fitBounds|setZoom|setCenter|rotateTo|setBearing|setPitch|resetNorth)\(|map\[kind\]\(')
+camera_calls = 0
+for f in SCRIPTS:
+    src = re.sub(r'/\*.*?\*/|//[^\n]*', '', open(f).read(), flags=re.S)
+    rel = os.path.relpath(f, ROOT)
+    body = ''
+    if rel == 'design-system/components/interactive-map.js':
+        m = re.search(r'function camera\(.*?\n  \}', src, flags=re.S)
+        if not m: fails.append(f'{rel}: no camera() function (every camera move goes through it)')
+        else: body = m.group(0); src = src.replace(body, '')
+        if body and not ("token(role || '--dur-slow')" in body and "token('--ease-standard')" in body and 'reduce.matches' in body):
+            fails.append(f'{rel}: camera() must read its duration and curve from the tokens and jump under reduced motion')
+        camera_calls += len(CAM.findall(body))
+    for m in CAM.finditer(src): fails.append(f'{rel}: a camera move outside camera() (".{m.group(1) or "map[kind]"}("): every move reads its duration and curve from the tokens there')
+    if re.search(r'\bessential\b', src + body): fails.append(f'{rel}: names MapLibre\'s essential option (it would override reduced motion): never set it')
+    if re.search(r'\bduration\s*:\s*\d', src + body): fails.append(f'{rel}: a duration written as a number (read it from the tokens)')
 print(f'build_components: motion · {len(MOTION_PRIM)} primitives, {len(MOTION_ROLE_NAMES)} roles; {motion_seen} transitions and animations and {keyframes_seen} keyframes '
-      f'read roles only, transform and opacity only, every move a --move-* role; the reduced-motion block turns every --dur-* and --move-* role to zero; no script animates')
+      f'read roles only, transform and opacity only, every move a --move-* role; under reduced motion every move is zero, what moved out of sight dissolves, and no duration passes 200ms; no script animates; the MapLibre camera only in camera() ({camera_calls} calls), from the tokens')
 
 # ---------------------------------------------------------------- the breakpoint (Lesson 10 step 3, 2026-11-15; one since step 7)
 # A media query can't read var(--bp-desktop): each width query repeats the number, and it must be the token's, so the two

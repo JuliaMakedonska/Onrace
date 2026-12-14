@@ -1,0 +1,212 @@
+/* The interactive map's behaviour (Lesson 11, 2026-12-07; DESIGN.md → Width → The map, → Motion → The map;
+   the look is interactive-map.css). Loaded with defer by Race browse only.
+   - Lazy: MapLibre GL JS (5.24.1, the maintained 5.x line; 6.x ships as ES modules only) is fetched from jsdelivr only
+     once the static map's frame is on screen: at once on a desktop, where the map is always there; on a phone or a
+     tablet when Map is chosen.
+   - The style is built here from the map roles in tokens.css (--map-water, --map-land, --map-lines, --text-secondary),
+     read from the page, so it follows the theme; the tiles are OpenFreeMap's (OpenMapTiles schema, no API key). The
+     glyphs for the few place labels are OpenFreeMap's Noto Sans: a map draws its labels on the GPU, so the page's own
+     fonts can't be used there.
+   - The races are the static pins already on the page (their names, their filter, their link): each becomes a marker
+     button with the same name; a tap on it is a tap on its pin, so a phone opens Race detail and a desktop chooses the
+     race in its pane (split-view.js), as before. Races too close to tell apart cluster into a bubble; a tap zooms in.
+   - The camera, MapLibre's one exception to the motion check (scripts/build_components.py): every move goes through
+     camera() below, which reads the duration and the curve from the tokens (--dur-slow and --ease-standard for flyTo,
+     --dur-base for a zoom step) and, under reduced motion, jumps instead. Nothing sets essential: true, so MapLibre's own
+     reduced-motion rule holds too. The map fits the filtered races on load, with no animation; choosing a race flies
+     there; nothing moves the camera for show.
+   - Fallback: no WebGL, or the library, the style or the first tiles not in within TIMEOUT: the live map is removed and
+     the static map with its pins stays, as it was. The build's checks run that way (they block the network); one check
+     (scripts/check_live_map.mjs) loads the live map. */
+(function () {
+  var LIB = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js';
+  var TILES = 'https://tiles.openfreemap.org/planet';
+  var GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+  var TIMEOUT = 12000;   // ms: the library, the style and the first tiles all drawn; past it, the static map stays
+  var frame = document.querySelector('.map-placeholder.has-pins');
+  if (!frame) return;
+  var html = document.documentElement;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var started = false, ready = false, map = null, live = null, timer = null, shown = {};
+
+  // ---------------------------------------------------------------- tokens
+  function token(n, el) { return getComputedStyle(el || html).getPropertyValue(n).trim(); }
+  function ms(v) { v = String(v).trim(); return /ms$/.test(v) ? parseFloat(v) : /s$/.test(v) ? parseFloat(v) * 1000 : 0; }
+  function length(v, el) {   // a token's length in px, measured (it may be rem or a calc)
+    var p = document.createElement('div'); p.style.cssText = 'position:absolute;visibility:hidden;width:' + v;
+    (el || frame).appendChild(p); var w = p.getBoundingClientRect().width; p.remove(); return w;
+  }
+  function bezier(v) {   // a cubic-bezier() curve token as an easing function of t in 0..1
+    var m = /cubic-bezier\(([^)]+)\)/.exec(v); if (!m) return function (t) { return t; };
+    var c = m[1].split(',').map(parseFloat), x1 = c[0], y1 = c[1], x2 = c[2], y2 = c[3];
+    var bx = function (t) { return 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t; };
+    var by = function (t) { return 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t; };
+    return function (x) { var lo = 0, hi = 1, t = x; for (var i = 0; i < 24; i++) { t = (lo + hi) / 2; if (bx(t) < x) lo = t; else hi = t; } return by(t); };
+  }
+
+  // ---------------------------------------------------------------- the camera: MapLibre's one exception to the motion check
+  function camera(kind, opts, role) {
+    var o = Object.assign({}, opts, { padding: padding() }), b = o.bounds; delete o.bounds;
+    if (reduce.matches) { o.animate = false; if (kind === 'flyTo' || kind === 'easeTo') kind = 'jumpTo'; }   // reduced motion: jump, never fly
+    else { o.duration = ms(token(role || '--dur-slow')); o.easing = bezier(token('--ease-standard')); }
+    if (kind === 'fitBounds') map.fitBounds(b, o); else map[kind](o);
+  }
+  function padding() {   // a desktop's cards cover the map's left part: the races are framed in what's left
+    var gap = length('var(--space-8)'), cover = length('var(--map-cover, 0px)');
+    return { top: gap, right: gap, bottom: gap, left: cover + gap };
+  }
+
+  // ---------------------------------------------------------------- the races: the static pins
+  function races() {
+    return Array.prototype.filter.call(frame.querySelectorAll('.map-pin'), function (p) { return !p.hidden; }).map(function (p) {
+      var ll = (p.getAttribute('data-lnglat') || '').split(',').map(parseFloat);
+      return { slug: p.getAttribute('data-pin'), label: p.textContent.trim(), name: p.getAttribute('aria-label'), lng: ll[0], lat: ll[1], pin: p };
+    }).filter(function (r) { return isFinite(r.lng) && isFinite(r.lat); });
+  }
+  function bounds(list) {
+    var b = [[Infinity, Infinity], [-Infinity, -Infinity]];
+    list.forEach(function (r) { b[0][0] = Math.min(b[0][0], r.lng); b[0][1] = Math.min(b[0][1], r.lat); b[1][0] = Math.max(b[1][0], r.lng); b[1][1] = Math.max(b[1][1], r.lat); });
+    return b;
+  }
+
+  // ---------------------------------------------------------------- the style, from the tokens
+  function style() {
+    var water = token('--map-water'), land = token('--map-land'), lines = token('--map-lines'), label = token('--text-secondary');
+    var name = ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']];
+    var text = { 'text-color': label, 'text-halo-color': water, 'text-halo-width': 1 };
+    return {
+      version: 8, glyphs: GLYPHS,
+      sources: { omt: { type: 'vector', url: TILES } },
+      layers: [
+        { id: 'land', type: 'background', paint: { 'background-color': land } },
+        { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': water, 'fill-antialias': false } },
+        { id: 'roads', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 6, filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false], paint: { 'line-color': lines, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 1.5] } },
+        { id: 'states', type: 'line', source: 'omt', 'source-layer': 'boundary', minzoom: 3, filter: ['==', ['get', 'admin_level'], 4], paint: { 'line-color': lines, 'line-dasharray': [2, 2], 'line-width': 0.5 } },
+        { id: 'countries', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': lines, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 8, 1.4] } },
+        { id: 'countries-label', type: 'symbol', source: 'omt', 'source-layer': 'place', maxzoom: 6, filter: ['==', ['get', 'class'], 'country'], layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.08 }, paint: text },
+        { id: 'cities-label', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 5, filter: ['==', ['get', 'class'], 'city'], layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: text }
+      ]
+    };
+  }
+
+  // ---------------------------------------------------------------- markers and clusters, as buttons
+  function button(cls, label, name) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', name);
+    var s = document.createElement('span'); s.textContent = label; b.appendChild(s); return b;
+  }
+  function offset() { return [0, length('var(--map-pin-dot)') / 2]; }   // the dot's centre on the coordinate
+  function draw(list) {
+    var src = map.getSource('races'), seen = {};
+    map.querySourceFeatures('races').forEach(function (f) {
+      var p = f.properties, key = p.cluster ? 'c' + p.cluster_id : p.slug;
+      if (seen[key]) return; seen[key] = true;
+      if (shown[key]) return;
+      var el, at = f.geometry.coordinates;
+      if (p.cluster) {
+        var n = p.point_count;
+        el = button('map-marker map-marker--cluster', n + ' races', n + ' races, zoom in');
+        el.addEventListener('click', function () {   // fit the camera to the cluster's own races (MapLibre: Fit a map to a bounding box), so they always part
+          src.getClusterLeaves(p.cluster_id, Infinity, 0).then(function (leaves) {
+            camera('fitBounds', { bounds: bounds(leaves.map(function (l) { return { lng: l.geometry.coordinates[0], lat: l.geometry.coordinates[1] }; })), maxZoom: 9 });
+          });
+        });
+      } else {
+        var r = list.filter(function (x) { return x.slug === p.slug; })[0];
+        el = button('map-marker', r.label, r.name);
+        el.setAttribute('data-race', r.slug);
+        if (r.pin.getAttribute('aria-current') === 'page') el.setAttribute('aria-current', 'page');
+        el.addEventListener('click', function () { r.pin.click(); });   // the pin's own way: Race detail on a phone, the pane on a desktop
+      }
+      shown[key] = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: offset() }).setLngLat(at).addTo(map);
+    });
+    Object.keys(shown).forEach(function (k) { if (!seen[k]) { shown[k].remove(); delete shown[k]; } });
+    // keyboard order follows the map's reading order, left to right
+    var els = Object.keys(shown).map(function (k) { return shown[k].getElement(); }), box = map.getCanvasContainer();
+    els.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+    els.forEach(function (e) { box.appendChild(e); });
+  }
+
+  // ---------------------------------------------------------------- a chosen race (split-view.js marks its pin)
+  function chosen(list, move) {
+    var pin = frame.querySelector('.map-pin[aria-current="page"]');
+    live.querySelectorAll('.map-marker[data-race]').forEach(function (m) {
+      var on = !!pin && m.getAttribute('data-race') === pin.getAttribute('data-pin');
+      if (on !== m.hasAttribute('aria-current')) { if (on) m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current'); }
+    });
+    if (!pin || !move) return;
+    var r = list.filter(function (x) { return x.slug === pin.getAttribute('data-pin'); })[0];
+    if (r) camera('flyTo', { center: [r.lng, r.lat], zoom: Math.max(map.getZoom(), 5) });
+  }
+
+  // ---------------------------------------------------------------- the zoom buttons and the credit
+  function controls() {
+    var z = document.createElement('div'); z.className = 'map-zoom'; z.setAttribute('role', 'group'); z.setAttribute('aria-label', 'Zoom');
+    [['Zoom in', 'zoomIn'], ['Zoom out', 'zoomOut']].forEach(function (b) {
+      var e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', b[0]);
+      e.addEventListener('click', function () { camera(b[1], {}, '--dur-base'); }); z.appendChild(e);
+    });
+    var c = document.createElement('p'); c.className = 'map-credit';
+    c.innerHTML = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+    live.appendChild(z); live.appendChild(c);
+  }
+
+  // ---------------------------------------------------------------- start, and the fallback
+  function fail() {
+    clearTimeout(timer);
+    if (ready) return;
+    try { if (map) map.remove(); } catch (e) {}
+    if (live) live.remove();
+    map = live = null; frame.removeAttribute('data-live');
+  }
+  function webgl() {
+    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+  }
+  function lib() {
+    if (window.maplibregl) return Promise.resolve();
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = LIB; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function build() {
+    if (!window.maplibregl || !frame.isConnected) return fail();
+    var list = races();
+    if (!list.length) return fail();
+    live = document.createElement('div'); live.className = 'map-live';
+    frame.appendChild(live);
+    var b = bounds(list);
+    map = new maplibregl.Map({
+      container: live, style: style(), bounds: b, fitBoundsOptions: { padding: padding(), maxZoom: 6 },
+      attributionControl: false, boxZoom: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0
+    });
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
+    map.getCanvas().setAttribute('aria-label', frame.getAttribute('aria-label') || 'Map of the filtered races');
+    // a tile that fails is MapLibre's to retry; only the timeout decides that the map didn't come (TIMEOUT above)
+    map.on('load', function () {
+      map.addSource('races', { type: 'geojson', cluster: true, clusterRadius: 44, clusterMaxZoom: 9, data: {
+        type: 'FeatureCollection', features: list.map(function (r) { return { type: 'Feature', properties: { slug: r.slug }, geometry: { type: 'Point', coordinates: [r.lng, r.lat] } }; }) } });
+      map.addLayer({ id: 'races-hit', type: 'circle', source: 'races', paint: { 'circle-radius': 0, 'circle-opacity': 0 } });   // invisible: keeps the clustered source's tiles loaded, so its features can be read for the markers
+      map.once('idle', function () {
+        if (!map) return;
+        clearTimeout(timer); ready = true;
+        controls(); draw(list); chosen(list, false);
+        frame.setAttribute('data-live', '');
+        var c = frame.querySelector('.map-pin[aria-current="page"]');
+        if (c) { var r = list.filter(function (x) { return x.slug === c.getAttribute('data-pin'); })[0]; if (r) camera('jumpTo', { center: [r.lng, r.lat] }); }
+        map.on('moveend', function () { draw(list); });
+        map.on('idle', function () { draw(list); });   // once a new zoom's tiles are in, the clusters are that zoom's
+        var watch = new MutationObserver(function (ms) { if (ms.some(function (m) { return m.target.classList.contains('map-pin'); })) chosen(list, true); });
+        frame.querySelectorAll('.map-pin').forEach(function (p) { watch.observe(p, { attributes: true, attributeFilter: ['aria-current'] }); });   // the static pins only: the markers' own marks never call back
+      });
+    });
+  }
+  function start() {
+    if (started) return; started = true;
+    if (!webgl()) return;   // the static map stays
+    timer = setTimeout(fail, TIMEOUT);
+    lib().then(build, fail);
+  }
+  // only once the frame is on screen: a phone's Map view is hidden until chosen
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } });
+    io.observe(frame);
+  } else start();
+})();

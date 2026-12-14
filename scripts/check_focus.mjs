@@ -12,6 +12,7 @@
    so a pin whose halo is cut is a failure, no longer reported apart.
    Usage: node scripts/check_focus.mjs [--quiet] [--only race-browse,profile]. build_stand.py runs it; exit 1 on a
    failure, 2 if Chrome can't start, 3 if the fonts didn't load (Google Fonts unreachable: scripts/ship.sh retries). */
+import { MAP_HOSTS } from './map_offline.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
@@ -143,6 +144,7 @@ const once = method => new Promise(resolve => waiters.push({ method, resolve }))
 const evaluate = async expr => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
 const key = async () => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); };
 await send('Page.enable'); await send('Runtime.enable');
+await send('Network.enable'); await send('Network.setBlockedURLs', { urls: MAP_HOSTS });   // the static map, the fallback, is what's measured (scripts/map_offline.mjs)
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
 const bad = [], open = []; let walked = 0, focused = 0, bars = 0, noFonts = 0;

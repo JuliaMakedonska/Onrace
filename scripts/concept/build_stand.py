@@ -888,6 +888,8 @@ MOTION = [
     ('ease-exit', 'Role: something leaving (a sheet going down, an alert or a note fading out)', '= <code>--curve-accelerate</code>', 'DESIGN.md → Motion: what leaves doesn’t linger'),
     ('move-sm', 'Role: the small move (a success settling, an error barely shifting)', '= <code>--space-1</code>, 4px; 0 under reduced motion', 'voice.md: claim only what Onrace can know, so a result arrives quietly'),
     ('move-md', 'Role: the larger move (a card or a message arriving)', '= <code>--space-2</code>, 8px; 0 under reduced motion', 'Voice principle 3: the look carries the energy, never a bounce'),
+    ('opacity-away', 'Role: what is out of its place (a sheet below the edge, a pushed screen beside it)', '= <code>--alpha-100</code>: whole, since it moves out of sight; 0 under reduced motion, where it dissolves in place instead', 'Lesson 11 follow-ups (designer): under reduced motion keep short fades, drop only the moves, as iOS does'),
+    ('opacity-push-under', 'Role: the screen under a push, dimmed', '= <code>--alpha-85</code>; 0 under reduced motion: the two screens dissolve', 'Lesson 11 follow-ups (designer): iOS dims the screen a push covers'),
     ('move-own', 'Role: the moving thing’s own size (a sheet or an action sheet rising from the bottom edge)', '= <code>--distance-100</code>; 0 under reduced motion', 'HIG Sheets: a sheet comes from the edge it belongs to'),
     ('move-screen', 'Role: the push, a pushed screen’s full width', '= <code>--distance-100</code>; 0 under reduced motion', 'Lesson 11 step 3 (designer): list → detail as an iOS push, a full-width distance'),
     ('move-screen-under', 'Role: the screen under a push, a third of the way the other way', '= <code>--distance-30</code>; 0 under reduced motion', 'Native iOS: the push’s parallax'),
@@ -935,6 +937,8 @@ ICON_PLAN = [  # where, Solar name, token (None: inline on the stand or not buil
     ('Button · secondary', 'tuning-2', 'icon-filters', 'Filters, before the label (CSS mask, no markup change).', 'in use'),
     ('Pop-up rows', 'alt-arrow-down-linear', 'icon-chevron', 'After the value of a row that opens a menu (Region, Sport type, Country, Language; G65). Linear (step 6, #23).', 'in use'),
     ('Filters sheet · checkbox', 'check', 'icon-check', 'The tick in a checked sport type, on Text 1 (neutral, never the accent).', 'in use'),
+    ('Interactive map · Zoom in', 'plus-linear', 'icon-plus', 'The live map’s zoom capsule (Lesson 11, 2026-12-07). Drawn for it in Solar Linear’s stroke (1.5 on 24, round ends), not taken from the Solar set [?].', 'in use'),
+    ('Interactive map · Zoom out', 'minus-linear', 'icon-minus', 'The same capsule’s second button.', 'in use'),
     ('Filter chip · remove', 'close-circle', 'icon-close', 'Drawn by CSS over the chip’s text "×" (step 7); the text stays in the markup, aria-hidden, until Lesson 7.', 'in use'),
     ('State · empty, Race browse', 'magnifer', 'icon-search', 'On top of the empty state (“No races match…”), 48px, Text 2: iOS’s own search-unavailable pattern (designer, 2026-10-19: ContentUnavailableView).', 'in use'),
     ('Race browse · Sort', 'sort-vertical', 'icon-sort', 'After the current order on the Sort button (“Soonest first”), which flips it (G21; markup pass, 2026-10-23).', 'in use'),
@@ -1211,7 +1215,7 @@ for _s in ('scripts/build_tokens_overview.py', 'scripts/build_system_overview.py
 # mirror to public/ (GitHub Pages serves public/). Before the overflow and link checks (Lesson 9 step 1 follow-up,
 # 2026-11-04): both read public/, so a path change must never leave them reading stale pages
 import shutil
-for _f in ['concept/concept.html', 'concept/stand.css', 'concept/specimens.css', 'concept/first-screen.html', 'concept/first-screen.css', 'ui/kit.html', 'ui/shell.html', 'design-system/index.css', 'design-system/tokens/theme.js', 'design-system/tokens/desktop.js', 'design-system/tokens/motion.js', 'design-system/map-data.css', 'design-system/patterns/split-view.js'] + STAMPED[2:]:   # split-view.js: the Split view pattern's script (Lesson 10 step 5)
+for _f in ['concept/concept.html', 'concept/stand.css', 'concept/specimens.css', 'concept/first-screen.html', 'concept/first-screen.css', 'ui/kit.html', 'ui/shell.html', 'design-system/index.css', 'design-system/tokens/theme.js', 'design-system/tokens/desktop.js', 'design-system/tokens/motion.js', 'design-system/components/interactive-map.js', 'design-system/map-data.css', 'design-system/patterns/split-view.js'] + STAMPED[2:]:   # split-view.js: the Split view pattern's script (Lesson 10 step 5)
     if os.path.exists(os.path.join(ROOT, _f)):
         os.makedirs(os.path.dirname(os.path.join(ROOT, 'public', _f)), exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, _f), os.path.join(ROOT, 'public', _f))
@@ -1333,6 +1337,13 @@ else:
     if _d.returncode == 1: sys.exit('check_docs_stages failed (the docs\' CSS reached a specimen): the build stops')
     if _d.returncode == 2: _skipped.append('check_docs_stages (no Chrome)')
     if _d.returncode == 3: print('check_docs_stages: a page never settled (fonts or frames didn\'t load), not measured: the build stops, exit 3'); sys.exit(3)
+    # the live map (Lesson 11, 2026-12-07): the one check with the map's network on; every other browser check measures the
+    # static map, its fallback. A load that fails twice for the network exits 3, as the fonts do (ship.sh builds once more)
+    _m = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_live_map.mjs'), '--quiet'], capture_output=True, text=True)
+    print(_m.stdout.strip() or _m.stderr.strip())
+    if _m.returncode == 1: sys.exit('check_live_map failed (the live map, its markers, names or keyboard): the build stops')
+    if _m.returncode == 2: _skipped.append('check_live_map (no Chrome)')
+    if _m.returncode == 3: print('check_live_map: the live map couldn\'t load twice (network: jsdelivr or OpenFreeMap unreachable): the build stops, exit 3'); sys.exit(3)
 # every page links only files that exist (Lesson 8 step 4): a page still linking a deleted file stops the build
 _l = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/check_links.py')], capture_output=True, text=True)
 print(_l.stdout.strip())

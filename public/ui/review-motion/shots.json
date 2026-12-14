@@ -657,8 +657,12 @@
   "dur": 320,
   "reduce": true,
   "nav": "push",
-  "vt": null,
-  "ran": [],
+  "vt": "push",
+  "ran": [
+   "::view-transition-group(root)-ua-view-transition-group-anim-root",
+   "::view-transition-new(root)onrace-push-in",
+   "::view-transition-old(root)onrace-push-under"
+  ],
   "frames": [
    "reduced-push-0.webp",
    "reduced-push-50.webp",
@@ -702,6 +706,106 @@
    "reduced-desk-filters-0.webp",
    "reduced-desk-filters-50.webp",
    "reduced-desk-filters-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "map-cluster",
+  "inv": "#43",
+  "title": "Race browse, Map: a cluster tapped, the map fits its races",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "map-cluster-0.webp",
+   "map-cluster-20.webp",
+   "map-cluster-45.webp",
+   "map-cluster-70.webp",
+   "map-cluster-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "map-zoom",
+  "inv": "#44",
+  "title": "Race browse, Map: Zoom in, a response",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 200,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "map-zoom-0.webp",
+   "map-zoom-20.webp",
+   "map-zoom-45.webp",
+   "map-zoom-70.webp",
+   "map-zoom-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "desk-fly",
+  "inv": "#42",
+  "title": "Race browse, desktop: a race chosen, the map flies to it",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": false,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-arrive"
+  ],
+  "frames": [
+   "desk-fly-0.webp",
+   "desk-fly-20.webp",
+   "desk-fly-45.webp",
+   "desk-fly-70.webp",
+   "desk-fly-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reduced-map-cluster",
+  "inv": "#43",
+  "title": "Race browse, Map: a cluster tapped, the map fits its races",
+  "w": 390,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": true,
+  "nav": null,
+  "vt": null,
+  "ran": [],
+  "frames": [
+   "reduced-map-cluster-0.webp",
+   "reduced-map-cluster-50.webp",
+   "reduced-map-cluster-end.webp"
+  ],
+  "errors": []
+ },
+ {
+  "key": "reduced-desk-fly",
+  "inv": "#42",
+  "title": "Race browse, desktop: a race chosen, the map flies to it",
+  "w": 1440,
+  "url": "race-browse.html",
+  "dur": 320,
+  "reduce": true,
+  "nav": null,
+  "vt": null,
+  "ran": [
+   "onrace-arrive"
+  ],
+  "frames": [
+   "reduced-desk-fly-0.webp",
+   "reduced-desk-fly-50.webp",
+   "reduced-desk-fly-end.webp"
   ],
   "errors": []
  }

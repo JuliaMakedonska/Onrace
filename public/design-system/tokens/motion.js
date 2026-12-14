@@ -1,7 +1,7 @@
 /* tokens/motion.js: what CSS can't do for motion (Lesson 11 step 3, 2026-12-07; DESIGN.md → Motion,
    animations/motion-inventory.md). Loaded in each screen's <head>, before first paint, not deferred: the new page must
    name its transition before it is first drawn. No duration or curve is written here; every one is the CSS's, read from
-   the tokens, so reduced motion (0ms) reaches this file too.
+   the tokens, so reduced motion reaches this file too.
 
    1. Page transitions (cross-document View Transitions, a progressive enhancement; base.css draws them). On every
       navigation the old page notes where it was (pageswap); the new page (pagereveal) names the moment on <html
@@ -12,18 +12,19 @@
       - "pop": the way back (‹ Discover, ‹ Results, ‹ Sign in): links, not the browser's Back, so the direction is read
         from the two pages, not from the history.
       A browser without pageswap/pagereveal or cross-document View Transitions changes the page at once, as before.
-      Reduced motion skips them all.
+      Under reduced motion they run as dissolves: the tokens take the moves to zero and keep a short fade (Lesson 11
+      follow-ups). A history traversal (Back, Forward, a swipe) is skipped: the browser may have drawn its own slide (Safari's
+      swipe back, Android's back gesture), which a page can't detect on a cross-document navigation, so no second one is drawn.
    2. window.onraceLeave(el, then): marks el data-leaving, waits until its leaving animation ends (the CSS's duration; at
       once under reduced motion), then runs then() and clears the mark. window.onraceClose(dialog) closes an alert or an
       action sheet that way, and Escape does too.
    3. window.onraceAfterMotion(els, then): runs then() once the transitions and animations running on els have ended (a
       sheet going down before it is hidden). Loops (the spinner) are never waited for.
    4. window.onraceSwap(change): a change on the same page as a quiet crossfade (List ↔ Map, Sort), through same-document
-      View Transitions where the browser has them; elsewhere, and under reduced motion, the change happens at once.
+      View Transitions where the browser has them (under reduced motion too: it is a fade); elsewhere at once.
    5. window.onraceReplay(el, attr): sets a data attribute so its arrival animation runs again (a pane's new detail). */
 (function () {
   var html = document.documentElement, KEY = 'onrace-from';
-  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 
   // ---------------------------------------------------------------- 1. page transitions
   var PUSH = { 'race-browse': 'race-detail', 'results-list': 'result-detail', 'sign-in-sign-up': 'reset-password' };   // a list → its detail
@@ -43,6 +44,10 @@
     if (PUSH[screen(b)] === screen(a)) return 'pop';
     return null;
   }
+  function traversal() {   // Back, Forward or a swipe through the history: the Navigation API where the browser has it
+    try { if (window.navigation && navigation.activation && navigation.activation.navigationType) return navigation.activation.navigationType === 'traverse'; } catch (e) {}
+    try { var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type === 'back_forward'; } catch (e) { return false; }
+  }
   window.addEventListener('pageswap', function () {
     try { sessionStorage.setItem(KEY, location.pathname); } catch (e) {}
   });
@@ -52,7 +57,7 @@
     vt.ready.catch(function () {});   // a skipped transition rejects ready: expected, not an error
     var from = null;
     try { from = sessionStorage.getItem(KEY); } catch (err) {}
-    var k = reduce.matches ? null : kind(from, location.pathname);
+    var k = traversal() ? null : kind(from, location.pathname);
     if (!k) { vt.skipTransition(); return; }
     html.setAttribute('data-vt', k);
     vt.finished.then(done, done);
@@ -97,7 +102,7 @@
 
   // ---------------------------------------------------------------- 4. a crossfade on the same page
   window.onraceSwap = function (change) {
-    if (reduce.matches || !document.startViewTransition) { change(); return; }
+    if (!document.startViewTransition) { change(); return; }   // under reduced motion too: a crossfade is a fade
     html.setAttribute('data-vt', 'fade');
     var vt = document.startViewTransition(change);
     vt.ready.catch(function () {});

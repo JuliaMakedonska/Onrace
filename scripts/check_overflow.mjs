@@ -33,6 +33,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, normalize, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { screenStates } from './screen_states.mjs';
+import { MAP_HOSTS } from './map_offline.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const W = join(ROOT, 'wireframes');
@@ -179,9 +180,9 @@ const send = (method, params = {}) => new Promise(r => { const id = ++seq; pendi
 const once = method => new Promise(resolve => waiters.push({ method, resolve }));
 const evaluate = async expr => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
-if (process.argv.includes('--block-fonts')) {   // self-test: with the font files blocked, the check must fail
-  await send('Network.setBlockedURLs', { urls: ['*fonts.gstatic.com*'] });
-}
+// the live map's library and tiles are blocked: the static map, the fallback, is what's measured (scripts/map_offline.mjs);
+// --block-fonts (self-test): with the font files blocked too, the check must fail
+await send('Network.setBlockedURLs', { urls: MAP_HOSTS.concat(process.argv.includes('--block-fonts') ? ['*fonts.gstatic.com*'] : []) });
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
 const failures = [];

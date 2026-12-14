@@ -158,7 +158,19 @@ fails += build_sizes.problems()
 _SHOWN_ELSEWHERE = {'view-area'}   # 2026-11-10: .is-scrolled and .is-at-end are on specimens now (the detail screen's top bar scrolled, the action bar at the end of the page)
 _spec = H.unescape(open(os.path.join(ROOT, 'design-system/docs/specimens.html')).read()) + ''.join(open(f).read() for f in glob.glob(os.path.join(ROOT, 'design-system/patterns/*.html')))
 _shown = {c for a in re.findall(r'class="([^"]*)"', _spec) for c in a.split()} | set(re.findall(r"classList\.(?:add|toggle|remove)\('([\w-]+)'", _spec))
-for c in sorted(DEFINED - _shown - _SHOWN_ELSEWHERE):
+# MapLibre's own classes (Lesson 11, 2026-12-07): written by the library at run time, so no specimen can show them; the
+# one exception, scoped: only design-system/components/interactive-map.css may name one, and only under .map-live, the
+# live map's container. scripts/check_live_map.mjs holds its run-time side: every MapLibre class and inline style on the
+# live page sits inside .map-live.
+_LIB = {c for c in DEFINED if c.startswith('maplibregl-')}
+for f in glob.glob(os.path.join(ROOT, 'design-system/components/*.css')):
+    if f.endswith('index.css'): continue
+    _code = re.sub(r'/\*.*?\*/', '', open(f).read(), flags=re.S)
+    for _sel in re.findall(r'([^{};]+)\{', _code):
+        for _one in _sel.split(','):
+            if 'maplibregl-' in _one and (not f.endswith('interactive-map.css') or not _one.strip().startswith('.map-live ')):
+                fails.append(f'{os.path.basename(f)}: "{_one.strip()[:60]}" names a MapLibre class outside .map-live in interactive-map.css (the scoped exception)')
+for c in sorted(DEFINED - _shown - _SHOWN_ELSEWHERE - _LIB):
     fails.append(f'class .{c} is defined in design-system/components/ but shown on no specimen or pattern (a new component goes into the docs first: design-system/CONTRIBUTING.md)')
 
 # ---------------------------------------------------------------- the docs pages (Lesson 9 step 2, 2026-11-04)

@@ -1,0 +1,73 @@
+/* Interactive map (ui/inventory.md).
+   Each "order" line starts a block; scripts/build_components.py bundles every block of every file into
+   components/index.css by its number, which is the order of ui/kit.css before the split (components/README.md). */
+
+/* order 0395 */
+/* The live map (Lesson 11, 2026-12-07; designer: MapLibre GL JS over OpenFreeMap's vector tiles, its style drawn from
+   the map roles in tokens.css). It lies in the static map's own frame (.map-placeholder), so the frame, its corners and
+   its place in every layout are the static map's; design-system/components/interactive-map.js loads MapLibre only when
+   the frame is on screen, marks the frame data-live once the first tiles are drawn, and only then do the static pins
+   and masks step aside. Without WebGL, or when the library or the tiles don't load in time, nothing is marked: the
+   static map and its pins stay, as before. */
+.map-placeholder > .map-live { position: absolute; inset: 0; z-index: var(--z-lift); overflow: hidden; border-radius: inherit; background: var(--map-water); opacity: 0; }
+.map-placeholder[data-live] > .map-live { opacity: 1; }
+.map-placeholder[data-live] > .map-pin { display: none; }
+.map-placeholder[data-live]::before, .map-placeholder[data-live]::after { content: none; }
+/* MapLibre's own parts, the only place a .maplibregl-* class is written, and only inside the live map (its stylesheet
+   isn't loaded: these are the few rules it needs; scripts/check_kit.py keeps them, and MapLibre's inline styles, here) */
+.map-live .maplibregl-canvas-container, .map-live .maplibregl-canvas { position: absolute; left: 0; top: 0; }
+.map-live .maplibregl-canvas-container.maplibregl-interactive { cursor: grab; }
+.map-live .maplibregl-canvas-container.maplibregl-interactive:active { cursor: grabbing; }
+.map-live .maplibregl-canvas:focus-visible { outline: var(--focus-ring) solid var(--focus); outline-offset: calc(var(--focus-ring) * -1); }   /* the map itself takes the keyboard: arrows pan, + and − zoom */
+.map-live .maplibregl-marker { position: absolute; top: 0; left: 0; will-change: transform; }
+
+/* The marker: the static pin's look (a label over a leader and a dot on the race's place), made a button, because
+   MapLibre places it by an inline transform on the element itself and so can't share the static pin's --pin-at
+   transform. The button is the 44pt target; its parts sit at its foot, the dot on the coordinate. */
+.map-marker {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-text);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.map-marker > span { display: flex; align-items: center; height: var(--pin-h); padding: 0 var(--space-2); border-radius: var(--radius-1); background: var(--raised); }
+.map-marker::after { content: ""; order: 1; width: var(--border); height: var(--pin-gap); background: var(--text-secondary); }   /* the leader */
+.map-marker::before { content: ""; order: 2; width: var(--map-pin-dot); height: var(--map-pin-dot); border-radius: var(--radius-circle); background: var(--text-primary); box-shadow: 0 0 0 var(--map-pin-ring) var(--map-water); }   /* the dot, on the coordinate */
+@media (hover: hover) { .map-marker:is(:hover, .is-hover) > span { background: var(--raised-hover); } }
+.map-marker:is(:active, .is-pressed) > span { background: var(--raised-pressed); }
+.map-marker[aria-current="page"] > span { background: var(--selected); outline: var(--border) solid var(--text-secondary); outline-offset: calc(var(--border) * -1); }   /* Selected, as its card */
+.map-marker:is(:focus-visible, .is-focus) { outline: none; }
+.map-marker:is(:focus-visible, .is-focus) > span { outline: var(--focus-ring) solid var(--focus); outline-offset: var(--focus-gap); }   /* the halo follows the label, as on the static pin */
+.map-marker:is([aria-current="page"], :focus-visible, .is-focus) { z-index: var(--z-float); }   /* over its neighbours */
+/* a cluster: races too close to tell apart at this zoom, in a pin-styled bubble that says how many; tapping it zooms in */
+.map-marker--cluster > span { border-radius: var(--radius-capsule); }
+
+/* Zoom in and Zoom out, at the map's edge: a glass capsule (C1, C7), each button a 44pt target */
+.map-zoom { position: absolute; top: var(--space-2); right: var(--space-2); z-index: var(--z-float); display: flex; flex-direction: column; border-radius: var(--radius-capsule); background: var(--glass-bar); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); box-shadow: inset 0 0 0 var(--border) var(--glass-rim), var(--float-shadow); }
+.map-zoom button { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-capsule); background: transparent; color: var(--text-primary); cursor: pointer; }
+.map-zoom button::before { content: ""; width: var(--icon-m); height: var(--icon-m); background: currentColor; -webkit-mask: var(--icon-plus) center / contain no-repeat; mask: var(--icon-plus) center / contain no-repeat; }
+.map-zoom button + button::before { -webkit-mask-image: var(--icon-minus); mask-image: var(--icon-minus); }
+@media (hover: hover) { .map-zoom button:is(:hover, .is-hover) { background: var(--sheet-hover); } }
+.map-zoom button:is(:active, .is-pressed) { background: var(--sheet-pressed); }
+
+/* The map data's credit, in the corner (OpenFreeMap's wording: OpenFreeMap © OpenMapTiles Data from OpenStreetMap) */
+.map-credit { position: absolute; right: 0; bottom: 0; z-index: var(--z-float); margin: 0; padding: var(--space-1) var(--space-2); border-top-left-radius: var(--radius-1); background: var(--glass-bar); color: var(--text-secondary); font-size: var(--size-proof); line-height: var(--leading-tight); }
+.map-credit a { color: inherit; }
+@media (hover: hover) { .map-credit a:is(:hover, .is-hover) { color: var(--text-hover); } }
+
+/* a desktop (the same number as tokens.css's --bp-desktop): the map lies full bleed under the cards, so its zoom and
+   credit keep to the window's right edge, clear of them */
+@media (min-width: 71.75rem) {
+  .split-view .map-zoom { top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap)); right: var(--float-gap); }   /* the map runs under the top bar: the capsule starts below it, on the cards' line */
+}

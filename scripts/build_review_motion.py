@@ -1,7 +1,7 @@
 """ui/review-motion.html: the moments kept in animations/motion-inventory.md, built (Lesson 11 steps 3–4, 2026-12-07).
 Every moment before, during and after, from scripts/review_motion.mjs (headless Chrome; every duration ×10 in the shot
 pages only, so a frame lands mid-move), with what ran (the animations and transitions the page started, the page
-transition motion.js named) and a live link. Four moments again under reduced motion.
+transition motion.js named) and a live link. Six moments again under reduced motion (the map's cluster fit and fly among them).
 Usage:  node scripts/review_motion.mjs   then   python3 scripts/build_review_motion.py
 """
 import os, json, html as H
@@ -23,6 +23,7 @@ def label(f, s):
 
 def ran(s):
     names = sorted({r.replace('::view-transition-', 'view transition ').replace('(root)', ' ') for r in s['ran'] if not r.endswith('ua-view-transition-group-anim-root')})
+    if s['key'].replace('reduced-', '') in ('map-cluster', 'map-zoom', 'desk-fly'): names.append('the MapLibre camera, through camera() (jumpTo under reduced motion)')
     return ', '.join(H.escape(n) for n in names) or 'nothing'
 
 
