@@ -156,6 +156,7 @@
     history.pushState(null, '', location.pathname + (u.toString() ? '?' + u.toString() : ''));
     arriving = true;   // a choice: the detail arrives in its pane (Lesson 11 step 3)
     show();
+    if (key) reveal();   // a choice made on the map (a pin): its card scrolls into view in the list card too (2026-12-14); a card already in view stays put
   }
   root.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !split()) return;

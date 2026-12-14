@@ -218,6 +218,7 @@
       attributionControl: false, boxZoom: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0
     });
     map.touchZoomRotate.disableRotation();
+    map.scrollZoom.setZoomRate(1 / 40);   // a trackpad's pinch and two-finger scroll (ctrl+wheel, small deltas): 2.5 times MapLibre's 1/100, which felt sluggish on a laptop (designer, 2026-12-14); the mouse wheel keeps its own rate; both zoom around the pointer
     map.keyboard.disableRotation();
     map.getCanvas().setAttribute('aria-label', frame.getAttribute('aria-label') || 'Map of the filtered races');
     // a tile that fails is MapLibre's to retry; only the timeout decides that the map didn't come (TIMEOUT above)
@@ -229,17 +230,34 @@
         if (!map) return;
         clearTimeout(timer); ready = true;
         frame.setAttribute('data-live', '');
-        fit();   // again now the frame is drawn at its final size (the label and the tab bar measured where they stand)
+        fit(); frame.setAttribute('data-zoom', map.getZoom().toFixed(2));   // again now the frame is drawn at its final size (the label and the tab bar measured where they stand)
         draw(list); chosen(list, false);
         // a race already chosen (?race=): no recentring on it, which pushed the other races under the cards (2026-12-14); the fit
         // above frames every race, the chosen one too, in what the list card and the race card leave open
-        map.on('moveend', function () { draw(list); });
+        map.on('moveend', function () { draw(list); frame.setAttribute('data-zoom', map.getZoom().toFixed(2)); });   // the zoom, readable from outside (scripts/check_live_map.mjs reads it after real wheel and clicks)
         map.on('movestart', function (e) { if (e.originalEvent) touched = true; });   // a drag, a pinch, the wheel, the keyboard
         var again = null;
         map.on('resize', function () { if (touched) return; clearTimeout(again); again = setTimeout(fit, 150); });   // a window resized or turned: frame the races again, until a person has moved the map
         map.on('idle', function () { draw(list); });   // once a new zoom's tiles are in, the clusters are that zoom's
-        var watch = new MutationObserver(function (ms) { if (ms.some(function (m) { return m.target.classList.contains('map-pin'); })) chosen(list, true); });
-        frame.querySelectorAll('.map-pin').forEach(function (p) { watch.observe(p, { attributes: true, attributeFilter: ['aria-current'] }); });   // the static pins only: the markers' own marks never call back
+        var watch = new MutationObserver(function (ms) {
+          var pins = ms.filter(function (m) { return m.target.classList.contains('map-pin'); });
+          if (pins.some(function (m) { return m.attributeName === 'hidden'; })) filtered();
+          if (pins.some(function (m) { return m.attributeName === 'aria-current'; })) chosen(list, true);
+        });
+        frame.querySelectorAll('.map-pin').forEach(function (p) { watch.observe(p, { attributes: true, attributeFilter: ['aria-current', 'hidden'] }); });   // the static pins only: the markers' own marks never call back
+        /* the filters: the static pins are the result set (Race browse hides those that don't match), so when they change
+           the map shows only the matching races and frames them again, clear of the cards; with none left it keeps its
+           view (the list card says why). On this wireframe a filter change reloads the page through Loading, which fits on
+           load; this keeps the map right whatever changes the pins in place. */
+        function filtered() {
+          var now = races();
+          list.length = 0; Array.prototype.push.apply(list, now);
+          map.getSource('races').setData({ type: 'FeatureCollection', features: now.map(function (r) { return { type: 'Feature', properties: { slug: r.slug }, geometry: { type: 'Point', coordinates: [r.lng, r.lat] } }; }) });
+          if (!now.length) return;
+          half = measure(now); touched = false;
+          camera('fitBounds', { bounds: bounds(now), maxZoom: 6 });   // a change of the result set: the map moves to it, at --dur-slow (a jump under reduced motion)
+          touched = false;
+        }
       });
     });
   }

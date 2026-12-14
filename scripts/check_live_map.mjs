@@ -15,6 +15,13 @@
      tab bar; the zoom buttons take a tap where they stand; the map itself takes the pointer (a click lands on its
      canvas, and the wheel, a trackpad's two-finger scroll, zooms it); on a phone and a tablet the map runs edge to edge,
      the full width of the window; on a desktop Log result keeps inside the top bar's margin.
+   - (2026-12-14, a person's pointer) the desktop map driven only by real input (Chrome's input events, never a
+     script's click), on the page itself and inside the viewer's scaled Desktop frame: a mouse click on Zoom in and on
+     Zoom out changes the zoom by a step each way; the wheel (a two-finger scroll) and a ctrl+wheel (a trackpad's pinch)
+     zoom in; a double-click zooms in; a click on a cluster parts it; a click on a pin opens its race card, marks its card
+     and its marker Selected and scrolls the card into view in the list card; applying a filter through the Filters card
+     (real clicks) leaves only the matching races' markers, every one of them in view. On a phone a tap on a pin opens
+     Race detail.
    With --shots <dir>, each width's map is saved there (shots.json and a WebP per shot) for ui/review-map.html
    (scripts/build_review_map.py).
    A load that fails for the network (the map never went live and the static pins are back, as designed) is retried
@@ -149,6 +156,84 @@ async function run(w, h, q) {
   return { network: false, f, s };
 }
 
+// ------------------------------------------------------------------ a person's pointer
+const mouse = async (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', Object.assign({ type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }, extra));
+const click = async (x, y) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y); await mouse('mouseReleased', x, y); };
+const dbl = async (x, y) => { await click(x, y); await mouse('mousePressed', x, y, { clickCount: 2 }); await mouse('mouseReleased', x, y, { clickCount: 2 }); };
+const wheel = async (x, y, dy, ctrl) => {
+  await mouse('mouseMoved', x, y);
+  if (!ctrl) return send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: dy, modifiers: 0 });
+  // a trackpad pinch, as Chrome sends one: a quick run of small ctrl+wheel deltas (under 4 each), so MapLibre reads it as a trackpad
+  for (let i = 0, n = Math.ceil(Math.abs(dy) / 3); i < n; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: Math.sign(dy) * 3, modifiers: 2 }); await sl(16); }
+};
+// the page's document, on its own or in the viewer's frame; points from it to the window Chrome takes input in
+const IN = viewer => viewer ? `const F = document.querySelector('#device-screen iframe'), D = F.contentDocument, W = F.contentWindow, FR = F.getBoundingClientRect(), K = FR.width / W.innerWidth, P = (x, y) => [FR.left + x * K, FR.top + y * K];`
+  : `const D = document, W = window, P = (x, y) => [x, y];`;
+const at = async (viewer, sel, nth = 0) => ev(`(() => { ${IN(viewer)} const ml = D.querySelector('.map-live'), mr = ml && ml.getBoundingClientRect();
+  const all = [...D.querySelectorAll(${JSON.stringify(sel)})].filter(e => { if (!e.classList.contains('map-marker') || !mr) return true; const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return x > mr.left && x < mr.right && y > mr.top && y < mr.bottom; });   // a marker a person can see: inside the map
+  const e = all[${nth}]; if (!e) return null; const s = (e.classList.contains('map-marker') && e.querySelector('span')) || e, r = s.getBoundingClientRect(); return P(r.left + r.width / 2, r.top + r.height / 2); })()`);
+const zoom = async viewer => parseFloat(await ev(`(() => { ${IN(viewer)} return (D.querySelector('.map-placeholder[data-live]') || {}).getAttribute ? D.querySelector('.map-placeholder').getAttribute('data-zoom') : 'NaN'; })()`));
+const isLive = async viewer => ev(`(() => { try { ${IN(viewer)} return !!D.querySelector('.map-placeholder[data-live]') && D.readyState === 'complete'; } catch (e) { return false; } })()`);
+async function waitLive(viewer) { for (let i = 0; i < 100; i++) { await sl(250); if (await isLive(viewer)) { await sl(1500); return true; } } return false; }
+
+async function drive(viewer) {
+  const f = [], where = viewer ? 'the viewer, Desktop' : '1440';
+  await send('Emulation.setDeviceMetricsOverride', { width: viewer ? 1600 : 1440, height: viewer ? 1000 : 900, deviceScaleFactor: 1, mobile: false });
+  errors.length = 0;
+  await send('Page.navigate', { url: viewer ? BASE + 'index.html#race-browse?width=desktop' : BASE + 'race-browse.html' });
+  if (!await waitLive(viewer)) return { network: true, f };
+  const open = await ev(`(() => { ${IN(viewer)} const m = D.querySelector('.map-live').getBoundingClientRect(); return P(m.left + m.width * 0.72, m.top + m.height * 0.6); })()`);
+  const step = async (what, act, want) => { const z0 = await zoom(viewer); await act(); await sl(1100); const z1 = await zoom(viewer); if (!(want(z1 - z0))) f.push(`${what}: the zoom went ${z0} → ${z1}`); };
+  // the zoom buttons, a step each way (--dur-base)
+  await step('a mouse click on Zoom in', async () => click(...await at(viewer, '.map-zoom button', 0)), d => d > 0.9 && d < 1.1);
+  await step('a mouse click on Zoom out', async () => click(...await at(viewer, '.map-zoom button', 1)), d => d < -0.9 && d > -1.1);
+  // the wheel (a two-finger scroll) and ctrl+wheel (a trackpad's pinch), around the pointer
+  await step('the wheel (a two-finger scroll)', async () => wheel(...open, -240), d => d > 0.1);
+  await step('a ctrl+wheel (a trackpad pinch)', async () => wheel(...open, -60, true), d => d > 0.25);
+  await step('a double-click', async () => dbl(...open), d => d > 0.5);
+  // back to the races framed: reload, then a cluster and a pin by mouse
+  await send('Page.reload'); if (!await waitLive(viewer)) return { network: true, f };
+  const cl = await at(viewer, '.map-live .map-marker--cluster');
+  if (cl) {
+    const n0 = await ev(`(() => { ${IN(viewer)} return D.querySelectorAll('.map-live .map-marker--cluster').length; })()`);
+    await click(...cl); await sl(1500);
+    const n1 = await ev(`(() => { ${IN(viewer)} return D.querySelectorAll('.map-live .map-marker--cluster').length; })()`);
+    const z = await zoom(viewer);
+    if (!(n1 < n0) && !(z > 6)) f.push(`a mouse click on a cluster didn't part it (${n0} clusters before, ${n1} after, zoom ${z})`);
+  } else f.push('no cluster to click on load');
+  const pin = await at(viewer, '.map-live .map-marker[data-race]');
+  if (!pin) f.push('no single marker to click');
+  else {
+    const slug = await ev(`(() => { ${IN(viewer)} return D.querySelector('.map-live .map-marker[data-race]').getAttribute('data-race'); })()`);
+    await click(...pin); await sl(1800);
+    const r = await ev(`(() => { ${IN(viewer)} const card = D.querySelector('.card-link[aria-current="page"]'), mk = D.querySelector('.map-live .map-marker[aria-current="page"]'), det = D.querySelector('.split-detail');
+      const sc = D.querySelector('.list-area'), c = card && (card.closest('.race-card') || card).getBoundingClientRect(), b = sc.getBoundingClientRect();
+      return { card: card && new URLSearchParams(card.search).get('race'), marker: mk && mk.getAttribute('data-race'), detail: !!det && getComputedStyle(det).display !== 'none', inView: !!c && c.top >= b.top - 1 && c.bottom <= b.bottom + 1, url: W.location.search }; })()`);
+    if (r.card !== slug) f.push(`a mouse click on ${slug}'s pin didn't mark its card Selected (${r.card})`);
+    if (r.marker !== slug) f.push(`a mouse click on ${slug}'s pin didn't leave its marker Selected (${r.marker})`);
+    if (!r.detail) f.push(`a mouse click on ${slug}'s pin didn't open the race card`);
+    if (!r.inView) f.push(`the chosen card (${slug}) isn't scrolled into view in the list card`);
+    const pl = await ev(`(() => { ${IN(viewer)} const m = D.querySelector('.map-live .map-marker[aria-current="page"]'); if (!m) return null; const a = m.getBoundingClientRect(), o = D.querySelector('.split-detail').getBoundingClientRect(); return a.left >= o.right; })()`);
+    if (pl === false) f.push(`after the fly the chosen marker (${slug}) lies under the race card`);
+  }
+  // a filter, applied by a person: Filters, a sport, Done; only the matching races' markers remain, all in view
+  await click(...await at(viewer, '.filters-trigger')); await sl(900);
+  const box = await ev(`(() => { ${IN(viewer)} const i = D.querySelector('#filters-sheet input[name="sport"][value="hyrox"]'); const r = i.closest('label').getBoundingClientRect(); return P(r.left + 24, r.top + r.height / 2); })()`);
+  await click(...box); await sl(300);
+  await click(...await at(viewer, '#filters-apply'));
+  await sl(800); if (!await waitLive(viewer)) return { network: true, f };
+  const fl = await ev(`(() => { ${IN(viewer)} const want = [...D.querySelectorAll('.map-pin')].filter(p => !p.hidden).map(p => p.getAttribute('data-pin')).sort();
+    const ms = [...D.querySelectorAll('.map-live .map-marker')], singles = ms.filter(m => m.hasAttribute('data-race')).map(m => m.getAttribute('data-race'));
+    const inC = ms.filter(m => m.classList.contains('map-marker--cluster')).reduce((n, m) => n + parseInt(m.textContent, 10), 0);
+    return { want, singles, inC, search: W.location.search }; })()`);
+  if (!/sport=hyrox/.test(fl.search)) f.push('the Filters card, by mouse, didn\'t apply HYROX (' + fl.search + ')');
+  if (fl.singles.some(x => !fl.want.includes(x))) f.push('after the filter a marker for a race that doesn\'t match stays: ' + fl.singles.filter(x => !fl.want.includes(x)).join(', '));
+  if (fl.singles.length + fl.inC !== fl.want.length) f.push(`after the filter ${fl.want.length} races match, the map shows ${fl.singles.length} markers and ${fl.inC} in clusters`);
+  if (!viewer) { const pl = await ev(PLACE); pl.f.forEach(x => f.push('after the filter: ' + x)); }
+  errors.forEach(e => f.push('script error: ' + e));
+  return { network: false, f, where };
+}
+
 const out = [];
 let net = false;
 for (const [w, h, q] of [[390, 844, '?view=map'], [820, 1180, '?view=map'], [1440, 900, ''], [1440, 900, '?race=berlin-marathon']]) {
@@ -157,6 +242,26 @@ for (const [w, h, q] of [[390, 844, '?view=map'], [820, 1180, '?view=map'], [144
   if (r.network) { net = true; out.push(`${w}: the live map didn't load twice; the static map stood in, as designed`); continue; }
   if (r.f.length) out.push(`${w}:\n    ` + r.f.join('\n    '));
   else if (!QUIET) console.log(`check_live_map: ${w}${q.includes('race=') ? ' (a race chosen)' : ''} ok · ${r.s.markers} markers, each whole, uncovered and tappable; the map takes the pointer and the wheel`);
+}
+for (const viewer of [false, true]) {
+  let r = await drive(viewer);
+  if (r.network) { if (!QUIET) console.log(`check_live_map: pointer (${viewer ? 'viewer' : 'page'}): the map didn't load (network?), retrying once`); r = await drive(viewer); }
+  if (r.network) { net = true; out.push(`pointer (${viewer ? 'the viewer' : 'the page'}): the live map didn't load twice; the static map stood in, as designed`); continue; }
+  if (r.f.length) out.push(`pointer, ${r.where}:\n    ` + r.f.join('\n    '));
+  else if (!QUIET) console.log(`check_live_map: pointer, ${r.where} ok · real clicks on Zoom in and out, the wheel, ctrl+wheel and a double-click zoom; a cluster parts; a pin selects its race; a filter leaves only its races`);
+}
+// a phone: a real tap on a pin opens Race detail
+{
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: BASE + 'race-browse.html?view=map' });
+  if (await waitLive(false)) {
+    const z0 = await zoom(false); await click(...await at(false, '.map-zoom button', 0)); await sl(1100); const z1 = await zoom(false);
+    if (!(z1 - z0 > 0.9)) out.push(`390: a tap on Zoom in: the zoom went ${z0} → ${z1}`);
+    let p = await at(false, '.map-live .map-marker[data-race]');
+    for (let i = 0; i < 3 && !p; i++) { await click(...await at(false, '.map-live .map-marker--cluster')); await sl(1500); p = await at(false, '.map-live .map-marker[data-race]'); }
+    if (p) { await click(...p); await sl(2500); const u = await ev('location.pathname'); if (!/race-detail/.test(u)) out.push('390: a tap on a pin didn\'t open Race detail (' + u + ')'); }
+    else out.push('390: no single pin to tap after parting the clusters');
+  }
 }
 if (SHOTS) writeFileSync(join(SHOTS, 'shots.json'), JSON.stringify(shots, null, 1));
 if (out.length && !out.every(o => o.includes('static map stood in'))) { console.log('check_live_map: FAIL\n  ' + out.join('\n  ')); done(1); }
