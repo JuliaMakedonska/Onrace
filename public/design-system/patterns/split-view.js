@@ -183,6 +183,15 @@
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
   });
   window.addEventListener('popstate', function () { show(); reveal(); });
+  // Escape closes the chosen detail (the race card's Close, 2026-12-14), unless a sheet, an alert or the Filters card has it
+  // first; the focus goes back to the chosen card in the list, where the person was
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || !split() || !chosen() || !root.querySelector('[data-split-close]')) return;
+    if (document.querySelector('.sheet.open, .sheet:not([hidden]), [role="alertdialog"]:not([hidden]), .action-sheet:not([hidden])')) return;
+    var card = root.querySelector('.card-link[aria-current="page"]');
+    e.preventDefault(); go(null);
+    if (card) card.focus({ preventScroll: true });
+  });
   var was = split();
   window.addEventListener('resize', function () { var now = split(); if (now !== was) { was = now; show(); } });
   if (split()) {   // both views show side by side: the List / Map switch is off, so the list view is the one in force

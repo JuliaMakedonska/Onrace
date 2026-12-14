@@ -1992,24 +1992,38 @@ body > .phone-screen > .action-bar { padding-inline: max(var(--space-4), (100% -
    so it doesn't stand beside the large title at the same size (Lesson 10 step 7) */
 .split-content .race > h2 { margin: 0 0 var(--space-4); font-family: var(--font-display); font-size: var(--size-title-1); font-weight: var(--weight-display); line-height: var(--leading-tight); letter-spacing: var(--tracking-display); }
 .split-content .result > h2 { margin-bottom: var(--space-5); }
-/* the race card's Close (desktop, the web app; designer 2026-11-19): an × at its corner, on the glass of the bars so it
-   reads over the photo; its name, "Close", is visually hidden (microcopy row 599) */
+/* the race card's Close (desktop, the web app; designer 2026-11-19; redrawn 2026-12-14): a Solar Linear × (--icon-close-linear,
+   --icon-m) on a glass disc (--close-disc, the bars' glass with its rim and the float shadow, so it reads over any photo),
+   centred in a 44pt target that takes the tap; its name, "Close", is visually hidden (microcopy row 599). Until
+   2026-12-14 the bold close-circle on a faint ground read as a small grey dot. Hover and pressed fill the disc as the
+   bars' glass does; the focus ring sits on the disc's edge. Escape closes the card too (split-view.js). */
 .card-close {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: var(--target);
   height: var(--target);
   margin-left: auto;
   border-radius: var(--radius-circle);
-  background: var(--glass-ground);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   color: var(--text-primary);
 }
-.card-close::before { content: ""; width: var(--icon-m); height: var(--icon-m); background: currentColor; -webkit-mask: var(--icon-close) center / contain no-repeat; mask: var(--icon-close) center / contain no-repeat; }
-@media (hover: hover) { .card-close:is(:hover, .is-hover) { color: var(--text-hover); } }
-.card-close:is(:active, .is-pressed) { color: var(--text-pressed); }
-.card-close:is(:focus-visible, .is-focus) { outline: var(--focus-ring) solid var(--focus); outline-offset: var(--focus-gap); }
+.card-close::after {   /* the disc */
+  content: "";
+  position: absolute;
+  inset: calc((var(--target) - var(--close-disc)) / 2);
+  z-index: var(--z-under);
+  border-radius: var(--radius-circle);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 var(--border) var(--glass-rim), var(--float-shadow);
+}
+.card-close::before { content: ""; width: var(--icon-m); height: var(--icon-m); background: currentColor; -webkit-mask: var(--icon-close-linear) center / contain no-repeat; mask: var(--icon-close-linear) center / contain no-repeat; }
+@media (hover: hover) { .card-close:is(:hover, .is-hover)::after { background: var(--bar-hover); } }
+.card-close:is(:active, .is-pressed)::after { background: var(--bar-pressed); }
+.top-bar .card-close:is(:focus-visible, .is-focus) { outline: none; }   /* the bar's text-button halo (top-bar.css) would draw on ::after, the disc: the ring goes on the disc itself */
+.top-bar .card-close:is(:focus-visible, .is-focus)::after { inset: calc((var(--target) - var(--close-disc)) / 2); border-radius: var(--radius-circle); outline: var(--focus-ring) solid var(--focus); outline-offset: 0; }
 
 @media (min-width: 71.75rem) {
   /* a list with its detail (Results list, Saved races) on a desktop: the list in a phone-width pane, the detail beside it */
@@ -2102,7 +2116,12 @@ body > .phone-screen > .action-bar { padding-inline: max(var(--space-4), (100% -
     box-shadow: var(--float-shadow);
   }
   .split-view:has(.map-area):not(:has(.card-link[aria-current="page"])) .split-detail { display: none; }   /* the race card opens when a race is chosen */
-  .split-view:has(.map-area) .split-detail > .top-bar { position: sticky; top: 0; z-index: var(--z-bar); display: flex; justify-content: flex-end; min-height: 0; height: var(--target); margin-bottom: calc(var(--target) * -1); padding: var(--space-2) var(--space-2) 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; }   /* Close floats at the card's corner, over the photo */
+  .split-view:has(.map-area) .split-detail > .top-bar { position: sticky; top: 0; z-index: var(--z-bar); display: flex; justify-content: flex-end; min-height: 0; --close-at-top: calc(var(--space-5) + var(--space-2) - (var(--target) - var(--close-disc)) / 2); --close-at-side: calc(var(--space-4) + var(--space-2) - (var(--target) - var(--close-disc)) / 2); height: calc(var(--target) + var(--close-at-top)); margin-bottom: calc((var(--target) + var(--close-at-top)) * -1); padding: var(--close-at-top) var(--close-at-side) 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; }   /* Close floats over the photo, its disc --space-2 inside the photo's corner (the photo stands --space-5 from the card's top and --space-4 from its side; 2026-12-14: it sat on the photo's edge) */
+  /* Register on …: the card's one primary spans the card's content, as Komoot's Save, at the primary's height, with a
+     content button's corners (C7: a button in content, --radius-2; the phone's sticky bar keeps its capsule, a control in
+     a bar); its caption under it on the same edges, balanced so no word sits alone (2026-12-14) */
+  .split-view:has(.map-area) .split-content > .action-bar :is(.register-btn, .open-btn) { width: 100%; max-width: none; margin-inline: 0; border-radius: var(--radius-2); }
+  .split-view:has(.map-area) .split-content > .action-bar .action-caption { text-align: start; }
   .split-view:not(:has(.map-area)) .split-detail > .top-bar { display: none; }
   /* a list with its detail on a desktop (designer, 2026-11-20; references: Strava's activity feed, Komoot): a centred
      container under the top bar, --container-max-wide, not panes across the window; the list on the left (its rows

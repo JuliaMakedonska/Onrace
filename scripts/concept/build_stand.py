@@ -745,6 +745,7 @@ METRICS = [('chip-height', 'Format chip height', 'Metadata stays small beside th
            ('icon-s', 'Icons in meta (location, proof line)', 'Matches 13–14px meta text', 'Hierarchy rule 4: meta is level 3'),
            ('icon-m', 'Icons in buttons, search, states', 'Matches 15px button text', 'Hierarchy rule 3'),
            ('icon-l', 'Tab bar icons', 'iOS tab bar size', 'Wireframe conventions: iOS chrome'),
+           ('close-disc', 'The glass disc behind the race card\'s Close', 'Inside its 44pt target, 8px in from the photo\'s corner', 'Designer brief, 2026-12-14: about 30px, legible over any photo; near iOS\'s own close circle on a sheet [?]'),
            ('weight-display', 'Display weight', 'Heavy, with refined detailing', 'Taste: Nike Run Club, bold but refined'),
            ('weight-strong', 'Item titles, buttons, labels', 'One step under display', 'Hierarchy rule 4'),
            ('tracking-display', 'Display tracking', 'Tight, not crushed', 'Taste: bold but refined'),
@@ -939,6 +940,7 @@ ICON_PLAN = [  # where, Solar name, token (None: inline on the stand or not buil
     ('Filters sheet · checkbox', 'check', 'icon-check', 'The tick in a checked sport type, on Text 1 (neutral, never the accent).', 'in use'),
     ('Interactive map · Zoom in', 'plus-linear', 'icon-plus', 'The live map’s zoom capsule (Lesson 11, 2026-12-07). Drawn for it in Solar Linear’s stroke (1.5 on 24, round ends), not taken from the Solar set [?].', 'in use'),
     ('Interactive map · Zoom out', 'minus-linear', 'icon-minus', 'The same capsule’s second button.', 'in use'),
+    ('Race card · Close', 'close-linear', 'icon-close-linear', 'The desktop race card’s Close, on a 30px glass disc (2026-12-14). Drawn in Solar Linear’s stroke (1.5 on 24, round ends) [?]: the bold close-circle read as a grey dot.', 'in use'),
     ('Filter chip · remove', 'close-circle', 'icon-close', 'Drawn by CSS over the chip’s text "×" (step 7); the text stays in the markup, aria-hidden, until Lesson 7.', 'in use'),
     ('State · empty, Race browse', 'magnifer', 'icon-search', 'On top of the empty state (“No races match…”), 48px, Text 2: iOS’s own search-unavailable pattern (designer, 2026-10-19: ContentUnavailableView).', 'in use'),
     ('Race browse · Sort', 'sort-vertical', 'icon-sort', 'After the current order on the Sort button (“Soonest first”), which flips it (G21; markup pass, 2026-10-23).', 'in use'),
@@ -1245,6 +1247,9 @@ shutil.copytree(os.path.join(ROOT, 'ui/review-motion'), os.path.join(ROOT, 'publ
 shutil.copyfile(os.path.join(ROOT, 'ui/review-motion.html'), os.path.join(ROOT, 'public/ui/review-motion.html'))
 shutil.copytree(os.path.join(ROOT, 'ui/review-map'), os.path.join(ROOT, 'public/ui/review-map'), dirs_exist_ok=True)   # the map follow-ups: the live map at every width (2026-12-14)
 shutil.copyfile(os.path.join(ROOT, 'ui/review-map.html'), os.path.join(ROOT, 'public/ui/review-map.html'))
+subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/build_review_card.py')], check=True)   # the race card's Register and Close (2026-12-14)
+shutil.copytree(os.path.join(ROOT, 'ui/review-card'), os.path.join(ROOT, 'public/ui/review-card'), dirs_exist_ok=True)
+shutil.copyfile(os.path.join(ROOT, 'ui/review-card.html'), os.path.join(ROOT, 'public/ui/review-card.html'))
 shutil.copytree(os.path.join(ROOT, 'ui/review-final'), os.path.join(ROOT, 'public/ui/review-final'), dirs_exist_ok=True)   # Lesson 10 step 7: the final check's before/after, shown on the Lesson 10 overview
 shutil.copytree(os.path.join(ROOT, 'ui/review-states'), os.path.join(ROOT, 'public/ui/review-states'), dirs_exist_ok=True)   # Lesson 9 step 3: the component states, before/after
 shutil.copyfile(os.path.join(ROOT, 'ui/review-states.html'), os.path.join(ROOT, 'public/ui/review-states.html'))
