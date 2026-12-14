@@ -98,7 +98,12 @@
   .split-view:has(.map-area) .view-toggle { display: none; }   /* the list and the map show at once */
   .split-view:has(.map-area) :is(.filters-trigger, .chips-row .chip, .clear-all) { box-shadow: var(--float-shadow); }   /* they float over the map */
   .split-view:has(.map-area) .control-row .filters-trigger { flex: none; }
-  .split-view:has(.map-area) .map-area, .split-view:has(.map-area) .map-area[hidden] { display: flex; position: absolute; inset: 0; z-index: var(--z-under); align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
+  .split-view:has(.map-area) .map-area, .split-view:has(.map-area) .map-area[hidden] { display: flex; position: absolute; inset: 0; z-index: auto; grid-area: auto; align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
+  /* the map under the cards and over the screen's own ground (2026-12-14): at --z-under it lay behind the screen, which is a
+     stacking context (container-type), so the screen took every pointer: no drag, wheel, pinch or double-click reached
+     the map, nor a click a marker. auto paints it first among the screen's layers, under the cards (--z-lift, --z-float) */
+  .split-view:has(.map-area) .list-area[hidden] { display: block; }   /* the list card always shows on a desktop, whatever view a phone left in the URL */
+  .split-view:has(.map-area) > main > .results-row { align-self: auto; justify-self: auto; margin: 0; padding: var(--space-3) var(--space-4); border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }   /* in the list card, not the phone's glass label */
   .split-view:has(.map-area) .map-area .state-message { display: none; }
   .split-view .map-placeholder:has(> .state-message):not([aria-busy="true"]) { background: var(--map-water); }   /* -empty, -error: the map, without pins, not a blank screen */
   .split-view .map-placeholder:has(> .state-message):not([aria-busy="true"])::before, .split-view .map-placeholder:has(> .state-message):not([aria-busy="true"])::after { content: ""; }   /* the list card carries the screen's state (empty, error); the map behind it stays a map */

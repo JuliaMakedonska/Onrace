@@ -1485,10 +1485,46 @@ body > .bottom-nav a::before {
 .map-credit a { color: inherit; }
 @media (hover: hover) { .map-credit a:is(:hover, .is-hover) { color: var(--text-hover); } }
 
+/* a phone and a tablet: the map runs on behind the floating tab bar, so the credit sits just above it (2026-12-14) */
+.phone-screen .map-credit { bottom: var(--tabbar-clear); border-bottom-left-radius: var(--radius-1); }
+
 /* a desktop (the same number as tokens.css's --bp-desktop): the map lies full bleed under the cards, so its zoom and
    credit keep to the window's right edge, clear of them */
 @media (min-width: 71.75rem) {
+  .split-view .map-credit { bottom: 0; border-bottom-left-radius: 0; }   /* no tab bar to clear */
   .split-view .map-zoom { top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap)); right: var(--float-gap); }   /* the map runs under the top bar: the capsule starts below it, on the cards' line */
+}
+
+/* ---- design-system/components/static-map.css · order 0396 ---- */
+/* The Map view on a phone and a tablet, full bleed (designer, 2026-12-14, as Apple Maps; the desktop's look brought
+   down): the map fills the screen edge to edge under the controls bar and runs on behind the floating tab bar, with no
+   frame, corner or border; the count ("7 races") is a small glass label over the map's top left instead of a line
+   above a box. Only where the screen shows its Map view (the map area isn't hidden): the List view keeps its column at
+   --container-max, and the static map's specimens, which aren't in a screen, keep their frame. The selectors that need
+   the screen's state read it through :where(), so they stay lighter than the desktop's (split-view.css, from
+   --bp-desktop), which lays the same parts out as cards over the map. The live map frames its races clear of the label,
+   the zoom and the tab bar (interactive-map.js). */
+.phone-screen .map-area { padding: 0; }
+.phone-screen .map-placeholder { border-radius: 0; box-shadow: none; }
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) { padding-bottom: 0; }   /* the map runs on under the tab bar: nothing to scroll clear of it */
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main:not(.screen-main) { max-width: none; }   /* the map takes the window's width on a tablet too, not the column's (heavier than the column's cap, screen.css; a desktop's main is display: contents, so no width to undo) */
+.phone-screen:where(:has(.map-area:not([hidden]))) header:not(.top-bar) { padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the title and the search stay on the List view's column */
+.phone-screen:where(:has(.map-area:not([hidden]))) .controls { padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the bar's glass spans the screen, its controls on the column (as the action bar's) */
+.phone-screen:where(:has(.map-area:not([hidden]))) .map-area { grid-row: 3; grid-column: 1; }
+.phone-screen:where(:has(.map-area:not([hidden]))) .results-row {   /* the count, a glass label over the map */
+  grid-row: 3;
+  grid-column: 1;
+  align-self: start;
+  justify-self: start;
+  z-index: var(--z-float);
+  margin: var(--space-2) max(var(--space-2), (100% - var(--container-max)) / 2 + var(--space-2));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-capsule);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 var(--border) var(--glass-rim), var(--float-shadow);
 }
 
 /* ---- design-system/components/result-row.css · order 0400 ---- */
@@ -2652,7 +2688,12 @@ body > .phone-screen > .action-bar { padding-inline: max(var(--space-4), (100% -
   .split-view:has(.map-area) .view-toggle { display: none; }   /* the list and the map show at once */
   .split-view:has(.map-area) :is(.filters-trigger, .chips-row .chip, .clear-all) { box-shadow: var(--float-shadow); }   /* they float over the map */
   .split-view:has(.map-area) .control-row .filters-trigger { flex: none; }
-  .split-view:has(.map-area) .map-area, .split-view:has(.map-area) .map-area[hidden] { display: flex; position: absolute; inset: 0; z-index: var(--z-under); align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
+  .split-view:has(.map-area) .map-area, .split-view:has(.map-area) .map-area[hidden] { display: flex; position: absolute; inset: 0; z-index: auto; grid-area: auto; align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
+  /* the map under the cards and over the screen's own ground (2026-12-14): at --z-under it lay behind the screen, which is a
+     stacking context (container-type), so the screen took every pointer: no drag, wheel, pinch or double-click reached
+     the map, nor a click a marker. auto paints it first among the screen's layers, under the cards (--z-lift, --z-float) */
+  .split-view:has(.map-area) .list-area[hidden] { display: block; }   /* the list card always shows on a desktop, whatever view a phone left in the URL */
+  .split-view:has(.map-area) > main > .results-row { align-self: auto; justify-self: auto; margin: 0; padding: var(--space-3) var(--space-4); border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }   /* in the list card, not the phone's glass label */
   .split-view:has(.map-area) .map-area .state-message { display: none; }
   .split-view .map-placeholder:has(> .state-message):not([aria-busy="true"]) { background: var(--map-water); }   /* -empty, -error: the map, without pins, not a blank screen */
   .split-view .map-placeholder:has(> .state-message):not([aria-busy="true"])::before, .split-view .map-placeholder:has(> .state-message):not([aria-busy="true"])::after { content: ""; }   /* the list card carries the screen's state (empty, error); the map behind it stays a map */

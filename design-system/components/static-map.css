@@ -129,3 +129,35 @@
 .map-placeholder .state-message { justify-items: center; text-align: center; padding: 0; }
 .map-placeholder .state-actions { justify-content: center; }
 .map-placeholder .state-message :is(a, button) { scroll-margin-block: calc(var(--focus-reach) + var(--focus-line)); }   /* the ring's reach, and the dark line an amber fill puts under it (2026-11-10) */   /* at 200% text the message is taller than the map: focus scrolls the action in with its halo, not to the edge (2026-11-08) */
+
+/* order 0396 */
+/* The Map view on a phone and a tablet, full bleed (designer, 2026-12-14, as Apple Maps; the desktop's look brought
+   down): the map fills the screen edge to edge under the controls bar and runs on behind the floating tab bar, with no
+   frame, corner or border; the count ("7 races") is a small glass label over the map's top left instead of a line
+   above a box. Only where the screen shows its Map view (the map area isn't hidden): the List view keeps its column at
+   --container-max, and the static map's specimens, which aren't in a screen, keep their frame. The selectors that need
+   the screen's state read it through :where(), so they stay lighter than the desktop's (split-view.css, from
+   --bp-desktop), which lays the same parts out as cards over the map. The live map frames its races clear of the label,
+   the zoom and the tab bar (interactive-map.js). */
+.phone-screen .map-area { padding: 0; }
+.phone-screen .map-placeholder { border-radius: 0; box-shadow: none; }
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) { padding-bottom: 0; }   /* the map runs on under the tab bar: nothing to scroll clear of it */
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main:not(.screen-main) { max-width: none; }   /* the map takes the window's width on a tablet too, not the column's (heavier than the column's cap, screen.css; a desktop's main is display: contents, so no width to undo) */
+.phone-screen:where(:has(.map-area:not([hidden]))) header:not(.top-bar) { padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the title and the search stay on the List view's column */
+.phone-screen:where(:has(.map-area:not([hidden]))) .controls { padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the bar's glass spans the screen, its controls on the column (as the action bar's) */
+.phone-screen:where(:has(.map-area:not([hidden]))) .map-area { grid-row: 3; grid-column: 1; }
+.phone-screen:where(:has(.map-area:not([hidden]))) .results-row {   /* the count, a glass label over the map */
+  grid-row: 3;
+  grid-column: 1;
+  align-self: start;
+  justify-self: start;
+  z-index: var(--z-float);
+  margin: var(--space-2) max(var(--space-2), (100% - var(--container-max)) / 2 + var(--space-2));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-capsule);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 var(--border) var(--glass-rim), var(--float-shadow);
+}

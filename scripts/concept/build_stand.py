@@ -1243,6 +1243,8 @@ shutil.copytree(os.path.join(ROOT, 'ui/review-forms'), os.path.join(ROOT, 'publi
 shutil.copyfile(os.path.join(ROOT, 'ui/review-forms.html'), os.path.join(ROOT, 'public/ui/review-forms.html'))
 shutil.copytree(os.path.join(ROOT, 'ui/review-motion'), os.path.join(ROOT, 'public/ui/review-motion'), dirs_exist_ok=True)   # Lesson 11 steps 3–4: every kept moment before, during and after (2026-12-07)
 shutil.copyfile(os.path.join(ROOT, 'ui/review-motion.html'), os.path.join(ROOT, 'public/ui/review-motion.html'))
+shutil.copytree(os.path.join(ROOT, 'ui/review-map'), os.path.join(ROOT, 'public/ui/review-map'), dirs_exist_ok=True)   # the map follow-ups: the live map at every width (2026-12-14)
+shutil.copyfile(os.path.join(ROOT, 'ui/review-map.html'), os.path.join(ROOT, 'public/ui/review-map.html'))
 shutil.copytree(os.path.join(ROOT, 'ui/review-final'), os.path.join(ROOT, 'public/ui/review-final'), dirs_exist_ok=True)   # Lesson 10 step 7: the final check's before/after, shown on the Lesson 10 overview
 shutil.copytree(os.path.join(ROOT, 'ui/review-states'), os.path.join(ROOT, 'public/ui/review-states'), dirs_exist_ok=True)   # Lesson 9 step 3: the component states, before/after
 shutil.copyfile(os.path.join(ROOT, 'ui/review-states.html'), os.path.join(ROOT, 'public/ui/review-states.html'))

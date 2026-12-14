@@ -1,0 +1,30 @@
+[
+ {
+  "key": "w390",
+  "w": 390,
+  "h": 844,
+  "title": "390, Map view: the races framed on load",
+  "file": "w390.webp"
+ },
+ {
+  "key": "w820",
+  "w": 820,
+  "h": 1180,
+  "title": "820, Map view: the races framed on load",
+  "file": "w820.webp"
+ },
+ {
+  "key": "w1440",
+  "w": 1440,
+  "h": 900,
+  "title": "1440: the races framed on load",
+  "file": "w1440.webp"
+ },
+ {
+  "key": "w1440-chosen",
+  "w": 1440,
+  "h": 900,
+  "title": "1440, a race chosen: the races framed on load",
+  "file": "w1440-chosen.webp"
+ }
+]

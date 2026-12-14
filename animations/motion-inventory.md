@@ -126,7 +126,7 @@ The map became MapLibre GL over OpenFreeMap's tiles (`concept/concept.md` → Fo
 
 | # | Moment | Width | Job | Duration | Tone | Component | Today |
 |---|---|---|---|---|---|---|---|
-| 41 | Race browse — the map loads: it fits the filtered races with a margin (and again after a filter change, which reloads the page) | both | relationship | none: no animation | — | Interactive map | instant, by design: a first frame, not a move |
+| 41 | Race browse — the map loads: it fits the filtered races with a margin clear of what floats over it (and again after a filter change, which reloads the page, and on a resize until a person has moved the map; 2026-12-14) | both | relationship | none: no animation | — | Interactive map | instant, by design: a first frame, not a move |
 | 42 | Race browse — a race chosen (its card or its marker): the map flies to it | desktop (on a phone and a tablet a marker opens Race detail, with the push) | relationship | `--dur-slow` | Something arriving; under reduced motion it jumps | Interactive map (`flyTo`) | animates |
 | 43 | Race browse — a cluster tapped: the map fits its races | all | relationship | `--dur-slow` | Something arriving; under reduced motion it jumps | Interactive map (`fitBounds`) | animates |
 | 44 | Race browse — Zoom in, Zoom out | all | response | `--dur-base` | Response; under reduced motion it jumps | Interactive map (`zoomIn`, `zoomOut`) | animates |

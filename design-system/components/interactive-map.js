@@ -27,7 +27,7 @@
   if (!frame) return;
   var html = document.documentElement;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  var started = false, ready = false, map = null, live = null, timer = null, shown = {};
+  var started = false, ready = false, map = null, live = null, timer = null, shown = {}, half = 0, touched = false;
 
   // ---------------------------------------------------------------- tokens
   function token(n, el) { return getComputedStyle(el || html).getPropertyValue(n).trim(); }
@@ -45,15 +45,54 @@
   }
 
   // ---------------------------------------------------------------- the camera: MapLibre's one exception to the motion check
-  function camera(kind, opts, role) {
+  function camera(kind, opts, role, still) {   // still: the page's own framing (on load, on a resize), no animation and not a person's move
+    if (!still) touched = true;   // a person moved it (a zoom button, a cluster, a chosen race): a resize no longer refits
     var o = Object.assign({}, opts, { padding: padding() }), b = o.bounds; delete o.bounds;
-    if (reduce.matches) { o.animate = false; if (kind === 'flyTo' || kind === 'easeTo') kind = 'jumpTo'; }   // reduced motion: jump, never fly
+    if (still) o.animate = false;
+    else if (reduce.matches) { o.animate = false; if (kind === 'flyTo' || kind === 'easeTo') kind = 'jumpTo'; }   // reduced motion: jump, never fly
     else { o.duration = ms(token(role || '--dur-slow')); o.easing = bezier(token('--ease-standard')); }
     if (kind === 'fitBounds') map.fitBounds(b, o); else map[kind](o);
   }
-  function padding() {   // a desktop's cards cover the map's left part: the races are framed in what's left
-    var gap = length('var(--space-8)'), cover = length('var(--map-cover, 0px)');
-    return { top: gap, right: gap, bottom: gap, left: cover + gap };
+  /* What floats over the map, in px in from each of its edges (2026-12-14: on a desktop Berlin hid under the cards' line,
+     on a phone pins were cut at both sides). Measured, not assumed, so it holds at every width and text size:
+     - left: a desktop's cards (--map-cover, the window's part they take; 0 elsewhere);
+     - top: whatever lies over the map's top beyond the cards: the count's glass label (phone, tablet), the Filters
+       capsule and its chips (desktop), the zoom capsule;
+     - bottom: the floating tab bar (phone, tablet), which the map runs on behind. */
+  function covers() {
+    var m = live.getBoundingClientRect(), left = length('var(--map-cover, 0px)'), c = { top: 0, right: 0, bottom: 0, left: left };
+    function over(sel) {
+      return Array.prototype.map.call(document.querySelectorAll(sel), function (e) { return e.getBoundingClientRect(); }).filter(function (r) {
+        return r.width && r.height && r.right > m.left + left + 1 && r.left < m.right && r.bottom > m.top && r.top < m.bottom;
+      });
+    }
+    over('.results-row, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom').forEach(function (r) { if (r.top - m.top < m.height / 2) c.top = Math.max(c.top, r.bottom - m.top); });
+    over('body > .bottom-nav').forEach(function (r) { if (r.bottom - m.top > m.height / 2) c.bottom = Math.max(c.bottom, m.bottom - r.top); });
+    return c;
+  }
+  /* The padding a fit and a move use: past what floats over the map, a gutter, and the marker's own reach from its
+     coordinate (the label stands above the dot, half its width to each side), so every marker and cluster is drawn
+     whole in the open part of the map. If the map is too small for all of it, the gutters give way first, then the
+     covers shrink in proportion, so MapLibre can always fit. */
+  function padding() {
+    var gap = length('var(--space-4)'), dot = length('var(--map-pin-dot)'), up = length('var(--target)'), c = covers();
+    var p = { top: c.top + gap + up, right: c.right + gap + half, bottom: c.bottom + gap + dot, left: c.left + gap + half };
+    var w = live.clientWidth, h = live.clientHeight, room = length('var(--target)');
+    var sx = (p.left + p.right) > w - room ? (w - room) / (p.left + p.right) : 1, sy = (p.top + p.bottom) > h - room ? (h - room) / (p.top + p.bottom) : 1;
+    return { top: p.top * sy, right: p.right * sx, bottom: p.bottom * sy, left: p.left * sx };
+  }
+  function measure(list) {   // half the widest marker the map may draw (its label, or a cluster's count), measured in the map's own type
+    var probe = document.createElement('div'); probe.className = 'map-marker'; probe.style.position = 'absolute'; probe.style.visibility = 'hidden';
+    live.appendChild(probe); var widest = 0;
+    list.map(function (r) { return r.label; }).concat([list.length + ' races']).forEach(function (t) {
+      probe.innerHTML = ''; var sp = document.createElement('span'); sp.textContent = t; probe.appendChild(sp);
+      widest = Math.max(widest, probe.getBoundingClientRect().width);
+    });
+    probe.remove(); return widest / 2;
+  }
+  function fit() {   // the filtered races, framed in the open part of the map: on load (no animation) and on a resize until a person moves the map
+    var list = races(); if (!list.length) return;
+    camera('fitBounds', { bounds: bounds(list), maxZoom: 6 }, null, true);
   }
 
   // ---------------------------------------------------------------- the races: the static pins
@@ -171,6 +210,8 @@
     if (!list.length) return fail();
     live = document.createElement('div'); live.className = 'map-live';
     frame.appendChild(live);
+    controls();   // first, so the zoom capsule is measured with what floats over the map
+    half = measure(list);
     var b = bounds(list);
     map = new maplibregl.Map({
       container: live, style: style(), bounds: b, fitBoundsOptions: { padding: padding(), maxZoom: 6 },
@@ -187,11 +228,15 @@
       map.once('idle', function () {
         if (!map) return;
         clearTimeout(timer); ready = true;
-        controls(); draw(list); chosen(list, false);
         frame.setAttribute('data-live', '');
-        var c = frame.querySelector('.map-pin[aria-current="page"]');
-        if (c) { var r = list.filter(function (x) { return x.slug === c.getAttribute('data-pin'); })[0]; if (r) camera('jumpTo', { center: [r.lng, r.lat] }); }
+        fit();   // again now the frame is drawn at its final size (the label and the tab bar measured where they stand)
+        draw(list); chosen(list, false);
+        // a race already chosen (?race=): no recentring on it, which pushed the other races under the cards (2026-12-14); the fit
+        // above frames every race, the chosen one too, in what the list card and the race card leave open
         map.on('moveend', function () { draw(list); });
+        map.on('movestart', function (e) { if (e.originalEvent) touched = true; });   // a drag, a pinch, the wheel, the keyboard
+        var again = null;
+        map.on('resize', function () { if (touched) return; clearTimeout(again); again = setTimeout(fit, 150); });   // a window resized or turned: frame the races again, until a person has moved the map
         map.on('idle', function () { draw(list); });   // once a new zoom's tiles are in, the clusters are that zoom's
         var watch = new MutationObserver(function (ms) { if (ms.some(function (m) { return m.target.classList.contains('map-pin'); })) chosen(list, true); });
         frame.querySelectorAll('.map-pin').forEach(function (p) { watch.observe(p, { attributes: true, attributeFilter: ['aria-current'] }); });   // the static pins only: the markers' own marks never call back

@@ -266,9 +266,11 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    background: #fff;
-    color: #000;
+    background: #131518;   /* the page ground (--page, dark) while a page loads: the product is dark, so the frame's
+                              status bar and home strip never flash white (2026-12-14); matchEdges() then paints them */
+    color: #fff;
   }
+  .device-screen[data-theme="light"] { background: #fff; color: #000; }   /* the light stress test */
 
   /* status bar: time left, grayscale signal/Wi-Fi/battery right */
   .status-bar {
@@ -292,7 +294,7 @@
     min-height: 0;
     width: 100%;
     border: 0;
-    background: #fff;
+    background: transparent;   /* the device screen's ground shows until the page paints its own */
   }
 
   /* home indicator: 134×5pt rounded bar, centered low in its strip */
@@ -302,7 +304,7 @@
   .home-indicator {
     position: relative;
     margin-top: -1px;
-    background: #fff;
+    background: inherit;
     flex: 0 0 calc(var(--home-h) + 1px);
     display: flex;
     align-items: flex-end;

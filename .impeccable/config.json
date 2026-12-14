@@ -5,7 +5,11 @@
       "wireframes/_wireframe/**",
       "public/wireframes/_wireframe/**",
       "ui/review-*.html",
-      "public/ui/review-*.html"
+      "public/ui/review-*.html",
+      "public/ia.html",
+      "public/wireframes/index.html",
+      "design-system/docs/components/**",
+      "public/**"
     ],
     "ignoreValues": [
       {
@@ -88,6 +92,42 @@
         ],
         "createdAt": "2026-10-25T22:58:06.164Z",
         "reason": "Claude: ui/kit.html's documentation layer (ui/kit-doc.css) is in the artifact pages' style on purpose, so docs never read as product; the product stages use DESIGN.md values"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/design-system/patterns/grouped-form.html"
+        ],
+        "createdAt": "2026-12-14T18:28:59.872Z",
+        "reason": "user confirmed 2026-12-14: known cramped-padding false positive on grouped rows (ul.rows); each row insets its own text, iOS grouped list"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design-system/patterns/grouped-form.html"
+        ],
+        "createdAt": "2026-12-14T18:28:59.886Z",
+        "reason": "user confirmed 2026-12-14: same page's source, mirrored to public/ by the build; known false positive on grouped rows"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "files": [
+          "design-system/docs/**"
+        ],
+        "createdAt": "2026-12-14T18:53:31.535Z",
+        "reason": "user confirmed 2026-12-14: the docs' monospace stack for class names, not a product font"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sfmono-regular",
+        "files": [
+          "design-system/docs/**"
+        ],
+        "createdAt": "2026-12-14T18:53:31.548Z",
+        "reason": "user confirmed 2026-12-14: the docs' monospace stack for class names, not a product font"
       }
     ]
   }

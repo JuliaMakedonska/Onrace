@@ -385,9 +385,11 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    background: #fff;
-    color: #000;
+    background: #131518;   /* the page ground (--page, dark) while a page loads: the product is dark, so the frame's
+                              status bar and home strip never flash white (2026-12-14); matchEdges() then paints them */
+    color: #fff;
   }
+  .device-screen[data-theme="light"] { background: #fff; color: #000; }   /* the light stress test */
 
   /* status bar: time left, grayscale signal/Wi-Fi/battery right */
   .status-bar {
@@ -411,7 +413,7 @@
     min-height: 0;
     width: 100%;
     border: 0;
-    background: #fff;
+    background: transparent;   /* the device screen's ground shows until the page paints its own */
   }
 
   /* home indicator: 134×5pt rounded bar, centered low in its strip */
@@ -421,7 +423,7 @@
   .home-indicator {
     position: relative;
     margin-top: -1px;
-    background: #fff;
+    background: inherit;
     flex: 0 0 calc(var(--home-h) + 1px);
     display: flex;
     align-items: flex-end;
@@ -1160,7 +1162,15 @@
       if (bg && bg !== 'transparent' && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(bg)) return bg;
       el = el.parentElement;
     }
-    return '#fff';
+    return pageGround(doc);
+  }
+  /* Nothing on the edge has a ground of its own (a transparent bar, the live map's canvas): the page's own ground,
+     its --page role in the theme it shows, never a fixed white (2026-12-14: the status bar and home strip went white
+     over a dark screen). */
+  function pageGround(doc) {
+    var v = '';
+    try { v = doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--page').trim(); } catch (e) {}
+    return v || (theme === 'light' ? '#fff' : '#131518');
   }
   /* Status-bar content follows the sampled top edge, like iOS: light
      content on a dark edge, dark content on a light one. The switch point
@@ -1185,10 +1195,15 @@
       homeStrip.style.background = edgeColor(doc, h - 1);
       homeStrip.style.color = statusContent(homeStrip.style.background);
     } catch (e) {
-      statusBar.style.background = homeStrip.style.background = '#fff';
-      statusBar.style.color = homeStrip.style.color = '#000';
+      var g = theme === 'light' ? '#fff' : '#131518';
+      statusBar.style.background = homeStrip.style.background = g;
+      statusBar.style.color = homeStrip.style.color = statusContent(g);
     }
   }
+  /* the edges change inside a page too (List → Map, a sheet, a scroll): sample them again after each */
+  var edgeTimer = null;
+  function matchEdgesSoon() { clearTimeout(edgeTimer); edgeTimer = setTimeout(matchEdges, 450); }
+  function followTheme() { document.getElementById('device-screen').setAttribute('data-theme', theme === 'light' ? 'light' : 'dark'); }
 
   /* ---------- routing: each state has its own link ----------
      index.html#race-browse-empty shows that file; #log-result-error?cause=link
@@ -1350,15 +1365,18 @@
     renderNotes(notesKey(key));
   }
   function show(key) {
+    followTheme();
     if (frameKey() !== key || frameMode() !== mode || (mode === 'design' && frameTheme() !== theme)) frame.src = pageUrl(key, mode);
     paint(key);
   }
   frame.addEventListener('load', function () {
-    matchEdges();
+    matchEdges(); matchEdgesSoon();
+    try { ['click', 'scroll', 'keyup'].forEach(function (t) { frame.contentDocument.addEventListener(t, matchEdgesSoon, true); }); } catch (e) {}
     var key = frameKey();
     if (!key || !STATES[key.split('?')[0]]) return;
     mode = frameMode();   // navigation inside the frame stays in its folder, so the frame knows the mode
     if (mode === 'design') theme = frameTheme();   // and the page knows its theme (design-system/tokens/theme.js keeps it across state changes)
+    followTheme();
     var h = '#' + withMode(key, mode);
     if (location.hash !== h) {
       history.replaceState(null, '', h);

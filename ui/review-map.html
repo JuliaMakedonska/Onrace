@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The map, at every width</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="../design-system/index.css">
+<link rel="stylesheet" href="../concept/stand.css">
+<style>
+  /* review page only: tokens from design-system/tokens/tokens.css and the docs layer (concept/stand.css), no values of its own */
+  .rv { max-width: var(--stand-max); margin: 0 auto; padding: var(--space-8) var(--space-4) var(--space-9); display: grid; gap: var(--space-6); }
+  .rv p, .rv li { max-width: var(--measure); color: var(--text-secondary); }
+  .rv h2 { margin: 0; font-family: var(--font-text); font-size: var(--size-body); font-weight: var(--weight-strong); }
+  .rv-row { display: grid; gap: var(--space-3); padding-top: var(--space-5); border-top: var(--border) solid var(--hairline); }
+  .rv-shots { display: flex; flex-wrap: nowrap; gap: var(--space-4); align-items: flex-start; }
+  .rv-shots figure { margin: 0; display: grid; gap: var(--space-1); }
+  .rv-shots img { display: block; border-radius: var(--radius-2); box-shadow: 0 0 0 var(--border) var(--hairline); }
+  .rv-shots { overflow-x: auto; }
+  .rv-shots figure { max-width: none; flex: none; }
+  .rv-shots img { max-width: none; }
+  .rv-scale { font-size: var(--size-proof); color: var(--text-secondary); }
+  .rv-shots figcaption { font-size: var(--size-proof); color: var(--text-secondary); }
+</style>
+</head>
+<body class="onrace">
+<main class="rv">
+  <header>
+    <h1>The map, at every width</h1>
+    <p>2026-12-14, the map follow-ups: the phone and the tablet brought up to the desktop's look. Race browse's live map (MapLibre GL over OpenFreeMap) as <code>scripts/check_live_map.mjs</code> leaves it, after it measured every marker. Dark. <a href="https://onrace-five.vercel.app/wireframes/race-browse.html?view=map">Live ↗</a></p>
+    <p class="rv-scale">Scale: every shot 1:2 (half size), the same for every width, so sizes compare honestly: a 390 shot is 195 px wide here, an 820 shot 410, a 1440 shot 720. Open a shot to see it 1:1.</p>
+    <ul>
+      <li><b>Phone and tablet, full bleed:</b> the map fills the screen edge to edge under the controls bar and runs on behind the floating tab bar, with no frame or corner; the count is a small glass label over the map; Zoom in and Zoom out at the right edge, clear of the tab bar; the credit just above it.</li>
+      <li><b>Framed clear of what floats over it:</b> the races fit with a padding measured from the count's label, the zoom, the tab bar, the Filters capsule and a desktop's cards, plus each marker's own reach (the label above the dot, half its width to each side). On a desktop with a race chosen nothing is recentred, so no race goes under the race card.</li>
+      <li><b>The desktop map takes the pointer:</b> drag, the wheel and a trackpad's two-finger scroll or pinch, double-click, and a click on a marker. Until now the screen lay over the map (it was a layer below the screen's own ground), and only the keyboard reached it.</li>
+      <li><b>The check:</b> at 390, 820 and 1440, and 1440 with a race chosen, every marker and cluster is drawn whole inside the map, under nothing that floats over it, and a tap at its label lands on it; the zoom buttons take a tap; a click on open map reaches the canvas and the wheel zooms it; below a desktop the map spans the window; Log result keeps inside the top bar's margin. Proven by putting the old layer back: the check fails at 1440.</li>
+    </ul>
+  </header>
+  <section class="rv-row"><h2>The live map, on load</h2><div class="rv-shots"><figure><a href="review-map/w390.webp"><img src="review-map/w390.webp" width="195" height="422" alt="390, Map view: the races framed on load" loading="lazy"></a><figcaption>390, Map view: the races framed on load · 1:2</figcaption></figure><figure><a href="review-map/w820.webp"><img src="review-map/w820.webp" width="410" height="590" alt="820, Map view: the races framed on load" loading="lazy"></a><figcaption>820, Map view: the races framed on load · 1:2</figcaption></figure><figure><a href="review-map/w1440.webp"><img src="review-map/w1440.webp" width="720" height="450" alt="1440: the races framed on load" loading="lazy"></a><figcaption>1440: the races framed on load · 1:2</figcaption></figure><figure><a href="review-map/w1440-chosen.webp"><img src="review-map/w1440-chosen.webp" width="720" height="450" alt="1440, a race chosen: the races framed on load" loading="lazy"></a><figcaption>1440, a race chosen: the races framed on load · 1:2</figcaption></figure></div></section>
+  <section class="rv-row"><h2>The viewer: the status bar and the home strip in the page's ground</h2><p>They took a fixed white whenever the edge they sample had no ground of its own (the live map's canvas, a page still loading); they now take the page's own <code>--page</code>, and are sampled again after a tap or a scroll in the frame.</p><div class="rv-shots"><figure><a href="review-map/viewer-phone.webp"><img src="review-map/viewer-phone.webp" width="206" height="433" alt="The viewer, Phone, Map view" loading="lazy"></a><figcaption>The viewer, Phone, Map view · 1:2</figcaption></figure><figure><a href="review-map/viewer-tablet.webp"><img src="review-map/viewer-tablet.webp" width="312" height="444" alt="The viewer, Tablet, Map view" loading="lazy"></a><figcaption>The viewer, Tablet, Map view · 1:2</figcaption></figure></div></section>
+</main>
+</body>
+</html>
