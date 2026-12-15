@@ -55,6 +55,9 @@ ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && 
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async x => (await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true, timeout: 30000 })).result?.result?.value;
 await send('Page.enable'); await send('Runtime.enable');
+// a page below the breakpoint is measured as on the device, with its insets: the viewer's phone and tablet frames set
+// data-device (theme.js); here a page on its own gets it from its width (2026-12-15, bars over content)
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (window.top === window && innerWidth < 1148) document.documentElement.setAttribute('data-device', innerWidth < 600 ? 'phone' : 'tablet');` });
 const tab = async () => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); };
 
 const shots = [];
@@ -66,8 +69,13 @@ const shoot = async (key, w, h, title) => {
 // every marker whole, inside the map, under nothing that floats over it, and hit where its label stands
 const PLACE = `(() => {
   const m = document.querySelector('.map-live').getBoundingClientRect(), f = [];
-  const over = [...document.querySelectorAll('body > .bottom-nav, .results-row, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-credit, .split-view:has(.map-area) > main > header, .split-view:has(.map-area) .list-area, .split-detail')]
+  const over = [...document.querySelectorAll('body > .bottom-nav, body > .phone-screen > main > header:not(.top-bar), .controls, .results-row, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-credit, .split-view:has(.map-area) > main > header, .split-view:has(.map-area) .list-area, .split-detail')]
     .map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && getComputedStyle(e).visibility !== 'hidden');
+  // the device's bars, which the map runs under on a phone and a tablet (2026-12-15): the status bar and the home indicator
+  const css = n => { const p = document.createElement('div'); p.style.height = 'var(' + n + ')'; document.body.appendChild(p); const v = p.getBoundingClientRect().height; p.remove(); return v; };
+  const st = css('--safe-top'), sb = css('--safe-bottom');
+  if (st) over.push([{ className: 'the status bar' }, { left: 0, right: innerWidth, top: 0, bottom: st }]);
+  if (sb) over.push([{ className: 'the home indicator' }, { left: 0, right: innerWidth, top: innerHeight - sb, bottom: innerHeight }]);
   for (const k of document.querySelectorAll('.map-live .map-marker')) {
     const s = k.querySelector('span').getBoundingClientRect(), b = k.getBoundingClientRect();
     const r = { left: s.left, right: s.right, top: s.top, bottom: b.bottom }, name = k.textContent.trim();
@@ -100,6 +108,7 @@ async function run(w, h, q) {
   const pl = await ev(PLACE);
   pl.f.forEach(x => f.push('on load: ' + x));
   if (w < 1148 && (pl.m[0] > 0.5 || pl.m[2] < w - 0.5)) f.push(`the map isn't edge to edge (${Math.round(pl.m[0])} to ${Math.round(pl.m[2])} of ${w})`);
+  if (w < 1148 && (pl.m[1] > 0.5 || pl.m[3] < h - 0.5)) f.push(`the map doesn't run under the status bar and the home indicator (${Math.round(pl.m[1])} to ${Math.round(pl.m[3])} of ${h}): HIG Layout, bars over content`);
   if (w >= 1148) {
     const nav = await ev(`(() => { const a = document.querySelector('body > .bottom-nav .nav-action').getBoundingClientRect(); const g = parseFloat(getComputedStyle(document.querySelector('body > .bottom-nav')).paddingRight); return [a.left, a.right, innerWidth, g]; })()`);
     if (nav[1] > nav[2] - nav[3] + 0.5 || nav[0] < 0) f.push(`Log result isn't inside the top bar's margin (${Math.round(nav[0])}–${Math.round(nav[1])} of ${nav[2]}, margin ${nav[3]})`);
@@ -171,7 +180,7 @@ const wheel = async (x, y, dy, ctrl) => {
 const IN = viewer => viewer ? `const F = document.querySelector('#device-screen iframe'), D = F.contentDocument, W = F.contentWindow, FR = F.getBoundingClientRect(), K = FR.width / W.innerWidth, P = (x, y) => [FR.left + x * K, FR.top + y * K];`
   : `const D = document, W = window, P = (x, y) => [x, y];`;
 const at = async (viewer, sel, nth = 0) => ev(`(() => { ${IN(viewer)} const ml = D.querySelector('.map-live'), mr = ml && ml.getBoundingClientRect();
-  const all = [...D.querySelectorAll(${JSON.stringify(sel)})].filter(e => { if (!e.classList.contains('map-marker') || !mr) return true; const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return x > mr.left && x < mr.right && y > mr.top && y < mr.bottom; });   // a marker a person can see: inside the map
+  const all = [...D.querySelectorAll(${JSON.stringify(sel)})].filter(e => { if (!e.classList.contains('map-marker') || !mr) return true; const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = D.elementFromPoint(x, y); return x > mr.left && x < mr.right && y > mr.top && y < mr.bottom && h && e.contains(h); });   // a marker a person can see and tap: inside the map, under nothing that floats over it (the phone's header panel since 2026-12-15)
   const e = all[${nth}]; if (!e) return null; const s = (e.classList.contains('map-marker') && e.querySelector('span')) || e, r = s.getBoundingClientRect(); return P(r.left + r.width / 2, r.top + r.height / 2); })()`);
 const zoom = async viewer => parseFloat(await ev(`(() => { ${IN(viewer)} return (D.querySelector('.map-placeholder[data-live]') || {}).getAttribute ? D.querySelector('.map-placeholder').getAttribute('data-zoom') : 'NaN'; })()`));
 const isLive = async viewer => ev(`(() => { try { ${IN(viewer)} return !!D.querySelector('.map-placeholder[data-live]') && D.readyState === 'complete'; } catch (e) { return false; } })()`);
@@ -265,6 +274,9 @@ for (const viewer of [false, true]) {
   if (await waitLive(false)) {
     const z0 = await zoom(false); await click(...await at(false, '.map-zoom button', 0)); await sl(1100); const z1 = await zoom(false);
     if (!(z1 - z0 > 0.9)) out.push(`390: a tap on Zoom in: the zoom went ${z0} → ${z1}`);
+    // the pin from the fitted view, as a person finds it on opening the map (Zoom in can carry the races out from under
+    // the header panel's edge, as any zoom does near an edge)
+    await send('Page.navigate', { url: BASE + 'race-browse.html?view=map' }); await waitLive(false); await sl(800);
     let p = await at(false, '.map-live .map-marker[data-race]');
     for (let i = 0; i < 3 && !p; i++) { await click(...await at(false, '.map-live .map-marker--cluster')); await sl(1500); p = await at(false, '.map-live .map-marker[data-race]'); }
     if (p) { await click(...p); await sl(2500); const u = await ev('location.pathname'); if (!/race-detail/.test(u)) out.push('390: a tap on a pin didn\'t open Race detail (' + u + ')'); }

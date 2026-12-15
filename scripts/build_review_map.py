@@ -18,6 +18,9 @@ def fig(f, w, cap):
 
 
 rows = ''.join(fig(s['file'], s['w'], s['title']) for s in shots)
+PAIRS = [('viewer-phone', 'The viewer, Phone 390, Map view'), ('viewer-tablet', 'The viewer, Tablet 820, Map view'), ('w390', 'The page at 390, Map view'), ('w820', 'The page at 820, Map view')]
+bars = ''.join(f'<div class="rv-shots">{fig("before-" + k + ".webp", webp_size(os.path.join(D, "before-" + k + ".webp"))[0], "Before: " + cap)}{fig(k + ".webp", webp_size(os.path.join(D, k + ".webp"))[0], "After: " + cap)}</div>'
+               for k, cap in PAIRS if os.path.exists(os.path.join(D, 'before-' + k + '.webp')))
 viewer = ''.join(fig(f, webp_size(os.path.join(D, f))[0], cap) for f, cap in [('viewer-phone.webp', 'The viewer, Phone, Map view'), ('viewer-tablet.webp', 'The viewer, Tablet, Map view')] if os.path.exists(os.path.join(D, f)))
 page = f'''<!doctype html>
 <html lang="en">
@@ -57,6 +60,10 @@ page = f'''<!doctype html>
       <li><b>The check:</b> at 390, 820 and 1440, and 1440 with a race chosen, every marker and cluster is drawn whole inside the map, under nothing that floats over it, and a tap at its label lands on it; the zoom buttons take a tap; a click on open map reaches the canvas and the wheel zooms it; below a desktop the map spans the window; Log result keeps inside the top bar's margin. Proven by putting the old layer back: the check fails at 1440.</li>
     </ul>
   </header>
+  <section class="rv-row"><h2>Bars over content (2026-12-15)</h2>
+    <p>HIG Layout: extend content to fill the screen, with the controls and the bars on top of it rather than on the same plane, and a scroll edge effect instead of a background; iOS 26's Liquid Glass bars float over content. The map now runs edge to edge under the status bar, the header, the floating tab bar and the home indicator. The header is one floating glass panel: the desktop card's corners, glass, rim and shadow, with no band and no divider. Under the status bar a scroll edge effect fades out. The count sits as glass below the panel; Zoom in and out and the credit sit above the tab bar. The live map's fit allows for all of them, and the static fallback, which can't pan, starts below the panel. In the viewer, the phone and tablet pages fill the device's screen, clipped to its corners, with the status bar and the home indicator laid over them; the page gets the device's insets as <code>--safe-top</code> and <code>--safe-bottom</code>.</p>
+    {bars}
+  </section>
   <section class="rv-row"><h2>The live map, on load</h2><div class="rv-shots">{rows}</div></section>
   <section class="rv-row"><h2>The viewer: the status bar and the home strip in the page's ground</h2><p>They took a fixed white whenever the edge they sample had no ground of its own (the live map's canvas, a page still loading); they now take the page's own <code>--page</code>, and are sampled again after a tap or a scroll in the frame.</p><div class="rv-shots">{viewer}</div></section>
 </main>

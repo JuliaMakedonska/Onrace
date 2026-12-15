@@ -66,8 +66,12 @@
         return r.width && r.height && r.right > m.left + left + 1 && r.left < m.right && r.bottom > m.top && r.top < m.bottom;
       });
     }
-    over('.results-row, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom').forEach(function (r) { if (r.top - m.top < m.height / 2) c.top = Math.max(c.top, r.bottom - m.top); });
-    over('body > .bottom-nav').forEach(function (r) { if (r.bottom - m.top > m.height / 2) c.bottom = Math.max(c.bottom, m.bottom - r.top); });
+    // what floats in the map's top half covers it from the top, the rest from the bottom: the header's glass panel on a
+    // phone and a tablet (the map runs under it since 2026-12-15), the count, the Filters capsule and chips, the zoom,
+    // the credit, the tab bar
+    over('main > header:not(.top-bar), .results-row, .controls, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-credit, body > .bottom-nav').forEach(function (r) {
+      if (r.top + r.height / 2 - m.top < m.height / 2) c.top = Math.max(c.top, r.bottom - m.top); else c.bottom = Math.max(c.bottom, m.bottom - r.top);
+    });
     return c;
   }
   /* The padding a fit and a move use: past what floats over the map, a gutter, and the marker's own reach from its

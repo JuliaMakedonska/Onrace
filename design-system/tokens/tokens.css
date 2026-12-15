@@ -199,6 +199,10 @@
   --screen-w: 390px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top-phone: 47px;      /* an iPhone's status bar, the top inset env() gives on the device (iPhone 12–16) */
+  --safe-bottom-phone: 34px;   /* an iPhone's home indicator area */
+  --safe-top-tablet: 24px;     /* an iPad's status bar */
+  --safe-bottom-tablet: 20px;  /* an iPad's home indicator area */
   --tabbar-h: 64px;
   --tabbar-inset: var(--space-4);
   --tabbar-gap: var(--space-2);
@@ -414,6 +418,10 @@
    data-theme-scope="light" (the dark roles' copy for data-theme-scope="dark" is generated below). Based on iOS light (grouped backgrounds,
    label colors), keeping Podium: the amber fill, black-and-white photos, neutral chips.
    ================================================================= */
+/* In the viewer's device frames (2026-12-15): the insets env() would give on the device, set by theme.js from the frame */
+:root[data-device="phone"] { --safe-top: var(--safe-top-phone); --safe-bottom: var(--safe-bottom-phone); }
+:root[data-device="tablet"] { --safe-top: var(--safe-top-tablet); --safe-bottom: var(--safe-bottom-tablet); }
+
 :root[data-theme="light"], [data-theme-scope="light"] {   /* [data-theme-scope]: one part of a page in the other theme (the docs' States grids, Lesson 9 step 3) */
   color-scheme: light;
   /* --frame stays --graphite-5: behind an open sheet iOS light stays black */

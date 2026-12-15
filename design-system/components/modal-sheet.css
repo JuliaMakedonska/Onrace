@@ -45,7 +45,7 @@ body:has(> .sheet > .phone-screen)::before {
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: linear-gradient(var(--scrim), var(--scrim)) var(--surface);
 }
-body > .sheet:has(> .phone-screen) { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 0; height: auto; margin-top: calc(var(--safe-top) + var(--sheet-gap-top)); padding: 0; overflow: hidden; transform: none; transition: none; }
+body > .sheet:has(> .phone-screen) { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 0; height: auto; margin-top: calc(var(--safe-top) + var(--sheet-gap-top)); padding: 0; overflow: hidden; opacity: 1; transform: none; transition: none; }   /* a sheet shown as its own page is always open: never --opacity-away, which is 0 under reduced motion (2026-12-15: Log result, Race picker and the gate's sheets were blank under Reduce Motion since 2026-12-07) */
 .sheet > .phone-screen { flex: 1; min-height: 0; height: auto; padding-bottom: 0; border-radius: inherit; }   /* its inside halo (screen.css) follows the sheet's corners */
 .sheet > .phone-screen > main { width: 100%; max-width: var(--container-max); margin-inline: auto; padding: var(--sheet-content-top) var(--space-4) calc(var(--sheet-content-bottom) + var(--safe-bottom)); }   /* the form capped at --container-max, centred, by max-width alone: on a tablet the sheet spans the window and its form doesn't (2026-11-20; a query until step 7) */   /* the sheet's spacing (2026-11-06): clear of the bar, the bottom safe area kept */
 .sheet, .phone-screen { scrollbar-color: var(--boundary) transparent; scrollbar-width: thin; }

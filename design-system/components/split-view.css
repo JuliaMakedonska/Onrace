@@ -94,7 +94,8 @@
     overflow: hidden;
   }
   .split-view:has(.map-area) > .top-bar--large { display: none; }   /* the title is in the list card */
-  .split-view:has(.map-area) > main { display: contents; }   /* its parts are the cards' */
+  body > .phone-screen.split-view:has(.map-area) > main { display: contents; }   /* its parts are the cards' (heavier than the phone's map grid, static-map.css) */
+  .split-view:has(.map-area) > main::before { content: none; }   /* the phone's floating header panel (static-map.css): the list card is the desktop's */
   .split-view:has(.map-area)::before {   /* the list card's ground, behind its parts */
     content: "";
     grid-column: 1;

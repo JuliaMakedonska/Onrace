@@ -602,7 +602,12 @@ body:not(:has(> .bottom-nav:not(.bottom-nav--pushed))) > .phone-screen { padding
 }
 
 /* ---- design-system/components/screen.css · order 0330 ---- */
-body:has(> .phone-screen)::before {   /* G6: the scroll edge under the status bar, glass; 0px tall inside the viewer */
+/* G6: the scroll edge effect under the status bar (iOS 26; HIG Layout: "instead of a background, use a scroll edge
+   effect"): the glass's blur under the status bar, fading out over its lower half, so content and the full-bleed map run
+   under it with no band and no straight edge where it ends, and the large title and a top bar's back link below it stay
+   sharp (2026-12-15; until then a glass band with a hard edge). 0px tall, so nothing, where there's no inset: a page on
+   its own in a desktop browser */
+body:has(> .phone-screen)::before {
   content: "";
   position: absolute;
   top: 0;
@@ -613,6 +618,9 @@ body:has(> .phone-screen)::before {   /* G6: the scroll edge under the status ba
   background: var(--glass-ground);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
+  -webkit-mask-image: linear-gradient(var(--page) 50%, transparent);
+  mask-image: linear-gradient(var(--page) 50%, transparent);
+  pointer-events: none;
 }
 
 /* ---- design-system/components/results-row.css · order 0340 ---- */
@@ -737,6 +745,7 @@ body > .bottom-nav a::before {
    and side are map data, in ui/map.css, keyed on data-pin (step 6, #38). */
 .map-placeholder > .map-pin {
   position: absolute;
+  visibility: var(--map-pins-ready, hidden);   /* hidden until design-system/map-data.css, loaded without blocking, gives them their places: no jump (2026-12-15) */
   z-index: var(--z-float);
   /* the label is centred on its dot unless that would put it past the map's side: then it slides along, stopping
      --space-2 inside the edge, and the dot and the leader stay on the coordinate (Lesson 10 step 4: Berlin, Chamonix and
@@ -875,13 +884,14 @@ body > .bottom-nav a::before {
 @media (hover: hover) { .map-credit a:is(:hover, .is-hover) { color: var(--text-hover); } }
 
 /* a phone and a tablet: the map runs on behind the floating tab bar, so the credit sits just above it (2026-12-14) */
-.phone-screen .map-credit { bottom: var(--tabbar-clear); border-bottom-left-radius: var(--radius-1); }
+.phone-screen .map-credit { right: auto; left: var(--space-2); bottom: calc(var(--tabbar-clear) + var(--space-2)); max-width: calc(100% - var(--target) - var(--space-2) - var(--space-2) - var(--space-2)); border-radius: var(--radius-1); }   /* over the map above the tab bar, rounded, clear of the zoom (2026-12-15) */
+.phone-screen .map-zoom { top: auto; bottom: calc(var(--tabbar-clear) + var(--space-2)); }   /* above the tab bar, clear of the floating header (2026-12-15: it sat under the header once the map ran under it) */
 
 /* a desktop (the same number as tokens.css's --bp-desktop): the map lies full bleed under the cards, so its zoom and
    credit keep to the window's right edge, clear of them */
 @media (min-width: 71.75rem) {
-  .split-view .map-credit { bottom: 0; border-bottom-left-radius: 0; }   /* no tab bar to clear */
-  .split-view .map-zoom { top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap)); right: var(--float-gap); }   /* the map runs under the top bar: the capsule starts below it, on the cards' line */
+  .split-view .map-credit { right: 0; left: auto; bottom: 0; max-width: none; border-radius: 0; border-top-left-radius: var(--radius-1); }   /* no tab bar to clear */
+  .split-view .map-zoom { top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap)); bottom: auto; right: var(--float-gap); }   /* the map runs under the top bar: the capsule starts below it, on the cards' line */
 }
 
 /* ---- design-system/components/static-map.css · order 0396 ---- */
@@ -896,11 +906,34 @@ body > .bottom-nav a::before {
 .phone-screen .map-area { padding: 0; }
 .phone-screen .map-placeholder { border-radius: 0; box-shadow: none; }
 html body > .phone-screen:where(:has(.map-area:not([hidden]))) { padding-bottom: 0; }   /* the map runs on under the tab bar: nothing to scroll clear of it */
-html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main:not(.screen-main) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
 html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main:not(.screen-main) { max-width: none; }   /* the map takes the window's width on a tablet too, not the column's (heavier than the column's cap, screen.css; a desktop's main is display: contents, so no width to undo) */
-.phone-screen:where(:has(.map-area:not([hidden]))) header:not(.top-bar) { padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the title and the search stay on the List view's column */
-.phone-screen:where(:has(.map-area:not([hidden]))) .controls { padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the bar's glass spans the screen, its controls on the column (as the action bar's) */
-.phone-screen:where(:has(.map-area:not([hidden]))) .map-area { grid-row: 3; grid-column: 1; }
+/* Bars over content (2026-12-15; HIG Layout: "controls and navigation components … appear on top of content rather than
+   on the same plane"; iOS 26 Liquid Glass): the map runs edge to edge under everything, the status bar, the header, the
+   tab bar and the home indicator, and the header floats over it as one glass panel (the desktop's floating card: its
+   corners, glass, rim and shadow), drawn by main's ::before across the title, the search and the controls, so there is
+   no band, no divider and no seam. Behind it the status bar's scroll edge effect (screen.css). */
+.phone-screen:where(:has(.map-area:not([hidden]))) > main::before {
+  content: "";
+  grid-row: 1 / 3;
+  grid-column: 1;
+  z-index: var(--z-float);
+  margin: calc(var(--safe-top) + var(--space-2)) max(var(--space-2), (100% - var(--container-max)) / 2) 0;
+  border-radius: var(--radius-float);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 var(--border) var(--glass-rim), var(--float-shadow);
+  pointer-events: none;
+}
+.phone-screen:where(:has(.map-area:not([hidden]))) header:not(.top-bar) { grid-row: 1; grid-column: 1; z-index: var(--z-float); padding-top: calc(var(--safe-top) + var(--space-2) + var(--space-3)); padding-inline: max(var(--space-2) + var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); }   /* the title and the search inside the panel, on the List view's column */
+.phone-screen:where(:has(.map-area:not([hidden]))) .controls { grid-row: 2; grid-column: 1; position: relative; top: auto; padding-inline: max(var(--space-2) + var(--space-4), (100% - var(--container-max)) / 2 + var(--space-4)); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; }   /* the panel's lower part: its glass is the panel's, no divider */
+.phone-screen:where(:has(.map-area:not([hidden]))) .map-area { grid-row: 1 / -1; grid-column: 1; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); background: var(--map-water); }   /* from the screen's top edge to its bottom edge, under the status bar and the home indicator */
+/* the live map, which a person can pan, runs under the header panel; the static map, its fallback, can't be moved, so its
+   picture starts below the panel and the count, and no pin can lie under the glass at any text size (the sea's ground
+   runs on above it, so there's no edge) */
+.phone-screen:where(:has(.map-area:not([hidden]))) .map-placeholder { grid-row: 3 / -1; grid-column: 1; }
+.phone-screen:where(:has(.map-area:not([hidden]))) .map-placeholder[data-live] { grid-row: 1 / -1; }
 .phone-screen:where(:has(.map-area:not([hidden]))) .results-row {   /* the count, a glass label over the map */
   grid-row: 3;
   grid-column: 1;
@@ -1019,7 +1052,7 @@ body:has(> .sheet > .phone-screen)::before {
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: linear-gradient(var(--scrim), var(--scrim)) var(--surface);
 }
-body > .sheet:has(> .phone-screen) { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 0; height: auto; margin-top: calc(var(--safe-top) + var(--sheet-gap-top)); padding: 0; overflow: hidden; transform: none; transition: none; }
+body > .sheet:has(> .phone-screen) { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 0; height: auto; margin-top: calc(var(--safe-top) + var(--sheet-gap-top)); padding: 0; overflow: hidden; opacity: 1; transform: none; transition: none; }   /* a sheet shown as its own page is always open: never --opacity-away, which is 0 under reduced motion (2026-12-15: Log result, Race picker and the gate's sheets were blank under Reduce Motion since 2026-12-07) */
 .sheet > .phone-screen { flex: 1; min-height: 0; height: auto; padding-bottom: 0; border-radius: inherit; }   /* its inside halo (screen.css) follows the sheet's corners */
 .sheet > .phone-screen > main { width: 100%; max-width: var(--container-max); margin-inline: auto; padding: var(--sheet-content-top) var(--space-4) calc(var(--sheet-content-bottom) + var(--safe-bottom)); }   /* the form capped at --container-max, centred, by max-width alone: on a tablet the sheet spans the window and its form doesn't (2026-11-20; a query until step 7) */   /* the sheet's spacing (2026-11-06): clear of the bar, the bottom safe area kept */
 .sheet, .phone-screen { scrollbar-color: var(--boundary) transparent; scrollbar-width: thin; }
@@ -2083,7 +2116,8 @@ body > .phone-screen > .action-bar { padding-inline: max(var(--space-4), (100% -
     overflow: hidden;
   }
   .split-view:has(.map-area) > .top-bar--large { display: none; }   /* the title is in the list card */
-  .split-view:has(.map-area) > main { display: contents; }   /* its parts are the cards' */
+  body > .phone-screen.split-view:has(.map-area) > main { display: contents; }   /* its parts are the cards' (heavier than the phone's map grid, static-map.css) */
+  .split-view:has(.map-area) > main::before { content: none; }   /* the phone's floating header panel (static-map.css): the list card is the desktop's */
   .split-view:has(.map-area)::before {   /* the list card's ground, behind its parts */
     content: "";
     grid-column: 1;

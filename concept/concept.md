@@ -1801,3 +1801,21 @@ The live check (`scripts/check_live_map.mjs`) now covers it at 390, 820, 1440 an
 - No `-ua-` page animation.
 
 Proven by removing the rule: the leave runs fail.
+
+### Bars over content (designer brief, 2026-12-15)
+
+**What was wrong.** The phone and tablet Map view used iOS bars as bands. The map started below the header (an opaque ground behind the large title, the search and the controls, with a divider under them). The viewer drew the status bar and the home strip as bands above and below the page. HIG [Layout](https://developer.apple.com/design/human-interface-guidelines/layout) asks for the opposite: "Extend content to fill the screen… controls and navigation components like sidebars and tab bars appear on top of content rather than on the same plane", and "instead of a background, use a scroll edge effect". iOS 26's [Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/liquid-glass) floats the tab bar and toolbars over content.
+
+**Changed.**
+- **The viewer** (`wireframes/index.html`): the phone and tablet page fills the device's screen, clipped to its corners, with the status bar and the home indicator laid over it, transparent. The page gets the device's insets through `theme.js` (`data-device` from the frame), and `tokens.css` gives `--safe-top` and `--safe-bottom` the device's values (`--safe-top-phone` …). The desktop keeps its window bar; the frozen Wireframe snapshot, which knows no insets, keeps its bars outside it.
+- **The scroll edge effect** (`screen.css`, every screen): the status bar's glass blur now fades out over the inset's lower half (a mask), where until now it was a band with a hard edge. It stays inside the inset, so the large title and a top bar's back link stay sharp.
+- **The Map view** (`static-map.css`): the map spans the screen from the top edge to the bottom edge, and the header is one floating glass panel (`main::before` across the header's two rows: `--radius-float`, `--glass-bar`, rim, float shadow; no divider). The grid that lays this out never applied until now: `.phone-screen :is(main, .screen-main)` outweighed it, so main had stayed a flex column. It is now `main:not(.screen-main)`, and the desktop's `display: contents` is weighted above it.
+- **The map's controls** (`interactive-map.css`): the count stays a glass label below the panel; Zoom in and out and the credit sit above the tab bar, rounded. `covers()` counts the header, the controls, the zoom, the credit and the tab bar by the half of the map they float in.
+- **The static fallback** draws below the panel (`.map-area` a subgrid), because it can't pan; at 320 with 200% text its pins lay under the panel.
+- **Found on the way:** a sheet shown as its own page (Log result, Race picker, the sign-in sheets) was invisible under Reduce Motion, since 2026-12-07. It took `.sheet`'s `--opacity-away`, which is 0 under reduced motion. It is now always opaque, and `check_motion_live` checks it.
+- **Also found:** on a desktop the static pins jumped into place when `map-data.css` (loaded without blocking) arrived after the fonts. It was a layout shift without input, which `check_motion_live` caught depending on timing. The pins are now hidden until that file gives them their places (`--map-pins-ready`).
+
+**Checked.**
+- `check_live_map` measures a page below the breakpoint with the device's insets. Every marker must be clear of the header panel, the controls, the count, the zoom, the credit, the tab bar, the status bar and the home indicator, and the map must run edge to edge in both directions.
+- Its phone pin tap starts from the fitted view: Zoom in can carry the races out from under the panel's edge, as any zoom near an edge does.
+- Before and after at 390 and 820, in the viewer and on the page: `ui/review-map.html`.

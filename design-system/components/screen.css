@@ -20,7 +20,12 @@ body:not(:has(> .bottom-nav:not(.bottom-nav--pushed))) > .phone-screen { padding
 .phone-screen header:not(.top-bar) { display: grid; gap: var(--space-3); padding: calc(var(--space-2) + var(--safe-top)) var(--space-4) var(--space-1); }  /* G6: below the top safe area (0 in the viewer, which draws the status bar above the page) */
 
 /* order 0330 */
-body:has(> .phone-screen)::before {   /* G6: the scroll edge under the status bar, glass; 0px tall inside the viewer */
+/* G6: the scroll edge effect under the status bar (iOS 26; HIG Layout: "instead of a background, use a scroll edge
+   effect"): the glass's blur under the status bar, fading out over its lower half, so content and the full-bleed map run
+   under it with no band and no straight edge where it ends, and the large title and a top bar's back link below it stay
+   sharp (2026-12-15; until then a glass band with a hard edge). 0px tall, so nothing, where there's no inset: a page on
+   its own in a desktop browser */
+body:has(> .phone-screen)::before {
   content: "";
   position: absolute;
   top: 0;
@@ -31,6 +36,9 @@ body:has(> .phone-screen)::before {   /* G6: the scroll edge under the status ba
   background: var(--glass-ground);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
+  -webkit-mask-image: linear-gradient(var(--page) 50%, transparent);
+  mask-image: linear-gradient(var(--page) 50%, transparent);
+  pointer-events: none;
 }
 
 /* order 0360 */

@@ -98,6 +98,12 @@ for (const reduce of [false, true]) {
         const u = await ua(); if (u.length) throw new Error('the browser\'s own page animation ran: ' + u.join(', '));
       });
     }
+    // a sheet shown as its own page is always there, under reduced motion too (2026-12-15: blank under Reduce Motion since 12-07)
+    for (const k of ['log-result.html', 'race-picker.html', 'sign-in-sign-up.html', 'reset-password.html', 'new-password.html']) await run(`${k}: shown`, async () => {
+      await open(k, 700);
+      const o = await ev(`(() => { const e = document.querySelector('body > .sheet:has(> .phone-screen)') || document.querySelector('body > .phone-screen'); return e ? getComputedStyle(e).opacity : 'none'; })()`);
+      if (o !== '1') throw new Error('the screen is invisible (opacity ' + o + ')');
+    });
     // ---------------------------------------------------------------- a leaving element takes no taps
     await run('Log result, Keep editing then Discard', async () => {
       await open('log-result.html?race_name=Berlin%20Marathon', 1200);

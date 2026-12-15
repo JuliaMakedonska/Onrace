@@ -221,7 +221,7 @@
   .device {
     --bezel: 11px;
     --status-h: 47px;
-    --home-h: 40px;
+    --home-h: 34px;   /* iOS's home indicator area; it lies over the page since 2026-12-15 (40 while it sat under it) */
     position: absolute;
     top: 0;
     left: 0;
@@ -271,6 +271,16 @@
     color: #fff;
   }
   .device-screen[data-theme="light"] { background: #fff; color: #000; }   /* the light stress test */
+  /* Bars over content (2026-12-15, HIG Layout, iOS 26): on the phone and the tablet the page fills the whole screen, as
+     on the device, and the status bar and the home indicator lie over it, transparent, so the page runs under both (a
+     full-bleed map edge to edge, a list scrolling under the status bar). The page gets the device's insets as
+     --safe-top and --safe-bottom (theme.js reads the frame's data-device). The screen's clip-path is the device's
+     corners, so the page's corners are the screen's. The desktop keeps its window bar above the page, and the frozen
+     Wireframe snapshot, which knows no insets, its bars above and below it. */
+  .device:not([data-width="desktop"], .is-snapshot) .device-screen { display: block; }
+  .device:not([data-width="desktop"], .is-snapshot) .device-screen iframe { position: absolute; inset: 0; height: 100%; }
+  .device:not([data-width="desktop"], .is-snapshot) .status-bar { position: absolute; top: 0; left: 0; right: 0; height: var(--status-h); z-index: 1; background: transparent !important; pointer-events: none; }
+  .device:not([data-width="desktop"], .is-snapshot) .home-indicator { position: absolute; left: 0; right: 0; bottom: 0; height: var(--home-h); margin: 0; z-index: 1; background: transparent !important; pointer-events: none; }
 
   /* status bar: time left, grayscale signal/Wi-Fi/battery right */
   .status-bar {
@@ -467,9 +477,9 @@
 <p><strong>Not picked:</strong></p>
 <ul><li><strong>Direction B, "Telemetry"</strong> (periwinkle <code>#A9B8FF</code> on blue-black, Saira + Sofia Sans, 4px). Its Results list read like a timing board. But its critique found Race browse "could belong to any dark fintech or fitness app": blue on dark drifts toward a generic tech look, and its energy depended on dimming everything that isn't data.</li><li><strong>Direction C, "Bib number"</strong> (orchid <code>#FF9BE6</code> on pine green, Mona Sans wide + Host Grotesk, 10px). It was the rich-color direction, with energy from the format chip. Under Hierarchy rule 2 the chips became neutral metadata, so its color and energy had nowhere left to go. Mona Sans is also flagged by the detector as an overused face, and pink risked reading as lifestyle, not race.</li></ul>
 <p><a class="btn" href="concept/directions.html">Open round 2 · directions.html →</a></p>
-</div></details><details class="fold"><summary>The stand, in numbers, and the color rules <span class=fold-sub>301 tokens, 169 contrast pairs today</span></summary><div class="fold-body">
+</div></details><details class="fold"><summary>The stand, in numbers, and the color rules <span class=fold-sub>306 tokens, 169 contrast pairs today</span></summary><div class="fold-body">
 <div class="stat-row">
-  <div class="stat"><span class="stat-n">301</span><span class="stat-l">tokens in <code>design-system/tokens/tokens.css</code>, <code>design-system/map-data.css</code> and the docs layer, every one signed on the stand with its reason</span></div>
+  <div class="stat"><span class="stat-n">306</span><span class="stat-l">tokens in <code>design-system/tokens/tokens.css</code>, <code>design-system/map-data.css</code> and the docs layer, every one signed on the stand with its reason</span></div>
   <div class="stat"><span class="stat-n">169</span><span class="stat-l">contrast pairs in the build, 165 of them held to WCAG AA (the rest are disabled or decorative)</span></div>
   <div class="stat"><span class="stat-n">3</span><span class="stat-l">color rules checked on every build; 1, 2 and 3a stop it</span></div>
 </div>

@@ -67,11 +67,12 @@
 @media (hover: hover) { .map-credit a:is(:hover, .is-hover) { color: var(--text-hover); } }
 
 /* a phone and a tablet: the map runs on behind the floating tab bar, so the credit sits just above it (2026-12-14) */
-.phone-screen .map-credit { bottom: var(--tabbar-clear); border-bottom-left-radius: var(--radius-1); }
+.phone-screen .map-credit { right: auto; left: var(--space-2); bottom: calc(var(--tabbar-clear) + var(--space-2)); max-width: calc(100% - var(--target) - var(--space-2) - var(--space-2) - var(--space-2)); border-radius: var(--radius-1); }   /* over the map above the tab bar, rounded, clear of the zoom (2026-12-15) */
+.phone-screen .map-zoom { top: auto; bottom: calc(var(--tabbar-clear) + var(--space-2)); }   /* above the tab bar, clear of the floating header (2026-12-15: it sat under the header once the map ran under it) */
 
 /* a desktop (the same number as tokens.css's --bp-desktop): the map lies full bleed under the cards, so its zoom and
    credit keep to the window's right edge, clear of them */
 @media (min-width: 71.75rem) {
-  .split-view .map-credit { bottom: 0; border-bottom-left-radius: 0; }   /* no tab bar to clear */
-  .split-view .map-zoom { top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap)); right: var(--float-gap); }   /* the map runs under the top bar: the capsule starts below it, on the cards' line */
+  .split-view .map-credit { right: 0; left: auto; bottom: 0; max-width: none; border-radius: 0; border-top-left-radius: var(--radius-1); }   /* no tab bar to clear */
+  .split-view .map-zoom { top: calc(var(--safe-top) + var(--topnav-h) + var(--float-gap)); bottom: auto; right: var(--float-gap); }   /* the map runs under the top bar: the capsule starts below it, on the cards' line */
 }

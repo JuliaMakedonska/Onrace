@@ -340,7 +340,7 @@
   .device {
     --bezel: 11px;
     --status-h: 47px;
-    --home-h: 40px;
+    --home-h: 34px;   /* iOS's home indicator area; it lies over the page since 2026-12-15 (40 while it sat under it) */
     position: absolute;
     top: 0;
     left: 0;
@@ -390,6 +390,16 @@
     color: #fff;
   }
   .device-screen[data-theme="light"] { background: #fff; color: #000; }   /* the light stress test */
+  /* Bars over content (2026-12-15, HIG Layout, iOS 26): on the phone and the tablet the page fills the whole screen, as
+     on the device, and the status bar and the home indicator lie over it, transparent, so the page runs under both (a
+     full-bleed map edge to edge, a list scrolling under the status bar). The page gets the device's insets as
+     --safe-top and --safe-bottom (theme.js reads the frame's data-device). The screen's clip-path is the device's
+     corners, so the page's corners are the screen's. The desktop keeps its window bar above the page, and the frozen
+     Wireframe snapshot, which knows no insets, its bars above and below it. */
+  .device:not([data-width="desktop"], .is-snapshot) .device-screen { display: block; }
+  .device:not([data-width="desktop"], .is-snapshot) .device-screen iframe { position: absolute; inset: 0; height: 100%; }
+  .device:not([data-width="desktop"], .is-snapshot) .status-bar { position: absolute; top: 0; left: 0; right: 0; height: var(--status-h); z-index: 1; background: transparent !important; pointer-events: none; }
+  .device:not([data-width="desktop"], .is-snapshot) .home-indicator { position: absolute; left: 0; right: 0; bottom: 0; height: var(--home-h); margin: 0; z-index: 1; background: transparent !important; pointer-events: none; }
 
   /* status bar: time left, grayscale signal/Wi-Fi/battery right */
   .status-bar {
@@ -1332,6 +1342,7 @@
     });
     layoutToolbar();
     document.getElementById('open-page').href = pageUrl(key, mode, true);
+    device.classList.toggle('is-snapshot', mode === 'wireframe');   // the frozen snapshot knows no insets: its bars stay above and below it
     Array.prototype.forEach.call(document.querySelectorAll('.mode-btn[data-mode]'), function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode));
     });
@@ -1486,11 +1497,17 @@
     document.getElementById('screen-edge').setAttribute('d', squircle(bezel - 0.5, bezel - 0.5, sw + 1, sh + 1, SCREEN_R + 0.5, SMOOTH));
     screen.style.clipPath = "path('" + squircle(0, 0, sw, sh, SCREEN_R, SMOOTH) + "')";
   }
+  function setDevice() {   // the page's insets follow the device (theme.js reads it as a page loads; a page already in the frame is told here)
+    var d = width === 'desktop' ? '' : width;
+    if (d) frame.setAttribute('data-device', d); else frame.removeAttribute('data-device');
+    try { var h = frame.contentDocument && frame.contentDocument.documentElement; if (h && h.querySelector('body')) { if (d) h.setAttribute('data-device', d); else h.removeAttribute('data-device'); } } catch (e) {}
+  }
   function applyWidth() {   // the device's size follows the width; the page inside picks its form by its own media queries
     var animate = animateNext && !reduceMotion.matches && device.hasAttribute('data-width');
     animateNext = false;
     device.classList.toggle('is-resizing', animate); slot.classList.toggle('is-resizing', animate);
     device.setAttribute('data-width', width);
+    setDevice();
     fit();
     if (!animate) { drawOutline(); return; }
     var end = performance.now() + RESIZE_MS + 60;   // the outline and the screen's clip follow the box every frame
