@@ -67,6 +67,15 @@
    browser without cross-document View Transitions changes the page at once, as before. */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(root) { animation: none; }   /* the browser's own 250ms ease of the group (its size and place) never runs: the root never resizes, and only our tokens move a page (2026-12-15, Lesson 11 final check) */
+/* A leaving element takes no taps (2026-12-15, Lesson 11 final check): a sheet and its scrim once they lose .open, an
+   alert, an action sheet, a note or a card marked data-leaving by motion.js, for the length of its leave. A second tap
+   during it does nothing (Keep editing, then Discard, can't throw the entry away). */
+[data-leaving], :is(.sheet--popover, .sheet--fit):not(.open) { pointer-events: none; }
+/* the scrim keeps catching taps while its sheet leaves (it already closes it, so a second tap does nothing), and a
+   modal dialog's backdrop stays: the page under either stays out of reach until the leave ends */
+@keyframes onrace-follow-in { from { opacity: var(--opacity-away); transform: translateX(calc(var(--move-pane) * -1)); } }   /* the controls following a card that opens beside them; under reduced motion a dissolve */
+@keyframes onrace-follow-out { to { opacity: var(--opacity-away); transform: translateX(calc(var(--move-pane) * -1)); } }   /* back, with the card leaving */
 html[data-vt="fade"]::view-transition-old(root) { animation: onrace-fade-out var(--dur-base) var(--ease-standard) both; }
 html[data-vt="fade"]::view-transition-new(root) { animation: onrace-fade-in var(--dur-base) var(--ease-standard) both; }
 html:is([data-vt="push"], [data-vt="pop"])::view-transition-old(root),

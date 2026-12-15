@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=39d65a34">
+<link rel="stylesheet" href="../design-system/index.css?v=fd9b11da">
 <script src="../design-system/tokens/theme.js"></script>
 <script src="../design-system/tokens/motion.js"></script>
 </head>
@@ -197,7 +197,7 @@
         <ul class="rows">
           <li><div class="row"><label for="add_url" class="visually-hidden">Official result link</label><input type="url" id="add_url" name="url" inputmode="url" placeholder="https://…" autocomplete="off" aria-describedby="add_url-hint"></div></li>
         </ul>
-          <p class="field-error" id="add_url-error" hidden>That isn’t a link. Paste the full address, starting with https://</p>
+          <p class="field-error" id="add_url-error" data-reserve hidden>That isn’t a link. Paste the full address, starting with https://</p>
         <p class="group-footer" id="add_url-hint">Paste the link to this result from the official timing site.</p>
       </div>
     </form>
@@ -293,6 +293,7 @@
   var savedStatus = document.querySelector('.saved-status');
   if (savedStatus && saved) {
     savedStatus.querySelector('[data-saved-name]').textContent = saved;
+    savedStatus.setAttribute('data-reserve', '');   // its line is kept from the first paint, so nothing shifts when it shows (2026-12-15)
     // revealed a moment after load, inside a live region that already exists, so screen readers announce it
     window.setTimeout(function () { savedStatus.hidden = false; }, 150);
   }

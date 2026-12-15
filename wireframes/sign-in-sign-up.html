@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=39d65a34">
+<link rel="stylesheet" href="../design-system/index.css?v=fd9b11da">
 <script src="../design-system/tokens/theme.js"></script>
 <script src="../design-system/tokens/motion.js"></script>
 </head>
@@ -167,6 +167,7 @@
     document.getElementById('password').setAttribute('autocomplete', m === 'signup' ? 'new-password' : 'current-password');
     // inside a live region that already exists, revealed a moment later, so screen readers announce it
     var rd = document.getElementById('reset-done');
+    rd.toggleAttribute('data-reserve', !!resetDone && m === 'signin');   // its line kept from the first paint, so the form doesn't shift when it shows (2026-12-15)
     if (resetDone && m === 'signin') window.setTimeout(function () { rd.hidden = false; }, 150); else rd.hidden = true;
     // The length hint describes the field only in Create account mode.
     if (m === 'signup') document.getElementById('password').setAttribute('aria-describedby', 'pw-hint');

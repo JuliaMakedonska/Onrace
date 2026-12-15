@@ -277,6 +277,7 @@
   --curve-decelerate: cubic-bezier(0.2, 0.8, 0.2, 1);   /* arrives moving and settles: a critically damped spring that starts with speed. Was --ease-out, same value */
   --curve-accelerate: cubic-bezier(0.4, 0, 1, 1);       /* leaves from rest and speeds away, close to iOS's ease-in (0.42, 0, 1, 1) */
   --distance-100: 100%;      /* the whole of the moving thing's own size: a sheet's height, a pushed screen's width (Lesson 11 step 3) */
+  --distance-pane: calc(var(--pane-w) + var(--float-gap));   /* a floating card's width and its gap: Race browse's controls beside the race card on a desktop (2026-12-15) */
   --distance-30: 30%;        /* the screen under a push: it moves a third of the way, as on iOS (Lesson 11 step 3) */
 
   /* ---------- the static map (its colors are semantic roles below; its masks and pins are in ui/map-data.css) ---------- */
@@ -375,6 +376,7 @@
   --move-own: var(--distance-100);         /* the moving thing's own size: a sheet or an action sheet rises its own height from the edge it belongs to (Lesson 11 step 3). 0 under reduced motion */
   --move-screen: var(--distance-100);      /* the push: a pushed screen comes in its full width, from the right edge (Lesson 11 step 3, designer: a full-width distance). 0 under reduced motion */
   --move-screen-under: var(--distance-30); /* the screen under a push moves a third of the way, the other way (iOS). 0 under reduced motion */
+  --move-pane: var(--distance-pane);   /* Race browse on a desktop: the Filters capsule and chips follow the race card as it opens and closes, the card's width and its gap (2026-12-15, Lesson 11 final check). 0 under reduced motion, where they dissolve in place */
   --opacity-away: var(--alpha-100);        /* what is out of its place: whole, since it moves out of sight (a sheet below the edge, a pushed screen beside it); 0 under reduced motion, where nothing moves and it dissolves in place instead, as iOS's Reduce Motion does (Lesson 11 follow-ups, designer) */
   --opacity-push-under: var(--alpha-85);   /* the screen under a push, dimmed as the new one covers it (iOS; designer, Lesson 11 follow-ups); 0 under reduced motion: the two screens dissolve */
   /* ---------- loops: status only; nothing else may repeat ---------- */
@@ -395,7 +397,7 @@
    spinner keeps turning, the skeletons stay, still (skeleton.css). Every move a component makes reads a --move-* role,
    so this block reaches all of them (scripts/build_components.py checks it) */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-slow: var(--duration-200); --move-sm: 0px; --move-md: 0px; --move-own: 0%; --move-screen: 0%; --move-screen-under: 0%; --opacity-away: 0; --opacity-push-under: 0; }
+  :root { --dur-slow: var(--duration-200); --move-sm: 0px; --move-md: 0px; --move-own: 0%; --move-screen: 0%; --move-screen-under: 0%; --move-pane: 0px; --opacity-away: 0; --opacity-push-under: 0; }
 }
 
 /* Reduce Transparency: every glass turns into the solid level it's tinted from (C1) */
@@ -689,6 +691,15 @@
    browser without cross-document View Transitions changes the page at once, as before. */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(root) { animation: none; }   /* the browser's own 250ms ease of the group (its size and place) never runs: the root never resizes, and only our tokens move a page (2026-12-15, Lesson 11 final check) */
+/* A leaving element takes no taps (2026-12-15, Lesson 11 final check): a sheet and its scrim once they lose .open, an
+   alert, an action sheet, a note or a card marked data-leaving by motion.js, for the length of its leave. A second tap
+   during it does nothing (Keep editing, then Discard, can't throw the entry away). */
+[data-leaving], :is(.sheet--popover, .sheet--fit):not(.open) { pointer-events: none; }
+/* the scrim keeps catching taps while its sheet leaves (it already closes it, so a second tap does nothing), and a
+   modal dialog's backdrop stays: the page under either stays out of reach until the leave ends */
+@keyframes onrace-follow-in { from { opacity: var(--opacity-away); transform: translateX(calc(var(--move-pane) * -1)); } }   /* the controls following a card that opens beside them; under reduced motion a dissolve */
+@keyframes onrace-follow-out { to { opacity: var(--opacity-away); transform: translateX(calc(var(--move-pane) * -1)); } }   /* back, with the card leaving */
 html[data-vt="fade"]::view-transition-old(root) { animation: onrace-fade-out var(--dur-base) var(--ease-standard) both; }
 html[data-vt="fade"]::view-transition-new(root) { animation: onrace-fade-in var(--dur-base) var(--ease-standard) both; }
 html:is([data-vt="push"], [data-vt="pop"])::view-transition-old(root),
@@ -762,7 +773,7 @@ html[data-vt="pop"]::view-transition-new(root) { animation: onrace-pop-under var
 }
 @keyframes onrace-spin { to { transform: rotate(1turn); } }
 :is(button, .submit-btn)[aria-busy="true"] { gap: var(--space-2); cursor: progress; }
-.row-note [data-saving]:not([hidden]) { display: inline-flex; align-items: center; gap: var(--space-2); }
+.row-note [data-saving]:not([hidden]) { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: top; }   /* the spinner sits in the line, not under it: Saving… is as tall as Saved and as the line kept for both (2026-12-15) */
 
 /* ---- design-system/components/format-chip.css · order 0060 ---- */
 /* ---------- format chip: metadata, neutral ---------- */
@@ -1570,6 +1581,12 @@ html body > .phone-screen:where(:has(.map-area:not([hidden]))) > main:not(.scree
 }
 .saved-status::before { content: ""; display: inline-block; vertical-align: text-bottom; margin-right: var(--space-2); width: var(--icon-m); height: var(--icon-m); background: var(--text-secondary); -webkit-mask: var(--icon-saved) center / contain no-repeat; mask: var(--icon-saved) center / contain no-repeat; }
 .saved-status[hidden] { display: none; }
+/* A line kept from the first paint (2026-12-15, Lesson 11 final check): a status that shows a moment after load or after
+   an action keeps its line while hidden, invisible, so nothing under it shifts when it appears; hidden keeps it out of
+   the accessibility tree, so the live region still announces it when it shows. Saved on Results list, Password changed
+   on Sign in, a Profile row's Saving… and Saved (the tallest of the two: the spinner's line) */
+:is(.saved-status, .reset-done, .row-note)[data-reserve][hidden] { display: block; visibility: hidden; }
+.row-note[data-reserve] { min-height: calc(max(1lh, var(--icon-m)) + var(--space-2)); }   /* its line and its bottom padding (border-box) */
 
 /* ---- design-system/components/skeleton.css · order 0430 ---- */
 /* loading: a skeleton result row (same shape and padding as .result-card .card-link) */
@@ -2143,6 +2160,10 @@ body:has(> .top-bar) > .phone-screen { padding-top: calc(var(--target) + var(--s
 /* ---- design-system/components/field-error.css · order 0860 ---- */
 .field-error { margin: var(--space-2) var(--space-4) 0; max-width: var(--measure); font-size: var(--size-proof); font-weight: var(--weight-regular); line-height: var(--leading-body); color: var(--error); }
 .field-error[hidden] { display: none; }
+.field-error[data-reserve][hidden] { display: block; visibility: hidden; }   /* a footnote kept from the start (2026-12-15): Add official result link's error shows without growing its sheet */
+/* it replaces its field's hint in place: the two share one cell, as tall as the taller, so neither shows nor goes with a shift */
+.group:has(> .field-error[data-reserve]) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.group > .field-error[data-reserve], .group > .field-error[data-reserve] ~ .group-footer { grid-row: 2; grid-column: 1; }
 .field-error::before { width: var(--icon-s); height: var(--icon-s); margin-right: var(--space-1); }
 .field-error a { margin-left: var(--space-1); font-weight: var(--weight-strong); }   /* Profile's Try again, after the line */
 /* Motion (Lesson 11 step 3): an error under its field fades in, --dur-fast, no move, never a shake. Only where it appears
@@ -2774,6 +2795,13 @@ body > .phone-screen > .action-bar { padding-inline: max(var(--space-4), (100% -
 /* Motion (Lesson 11 step 3): the chosen race or result arrives in its pane, a fade and --move-md at --dur-base
    (split-view.js marks it data-arrived on a choice; a choice that arrives with the page doesn't move) */
 .split-content[data-arrived] { animation: onrace-arrive var(--dur-base) var(--ease-enter); }
+/* the race card leaving (Close, Escape; 2026-12-15, Lesson 11 final check): the way it came, faster, at --dur-base on
+   --ease-exit, a dissolve under reduced motion; split-view.js marks it data-leaving through motion.js and clears the
+   choice when the leave ends. The Filters capsule and chips beside it follow by transform, never jump: in as the card
+   opens (--ease-enter), back with it as it leaves (--ease-exit); split-view.js marks the screen data-follow */
+.split-detail[data-leaving] { animation: onrace-leave var(--dur-base) var(--ease-exit) forwards; }
+.split-view[data-follow="in"] > main > .controls { animation: onrace-follow-in var(--dur-base) var(--ease-enter); }
+.split-view[data-follow="out"] > main > .controls { animation: onrace-follow-out var(--dur-base) var(--ease-exit) forwards; }
 
 /* ---- design-system/components/modal-sheet.css · order 1160 ---- */
 /* Form sheets (Lesson 10 step 6, 2026-11-18; HIG Sheets: "Prefer using the page or form sheet presentation styles in an

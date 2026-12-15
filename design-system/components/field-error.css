@@ -13,6 +13,10 @@
 /* order 0860 */
 .field-error { margin: var(--space-2) var(--space-4) 0; max-width: var(--measure); font-size: var(--size-proof); font-weight: var(--weight-regular); line-height: var(--leading-body); color: var(--error); }
 .field-error[hidden] { display: none; }
+.field-error[data-reserve][hidden] { display: block; visibility: hidden; }   /* a footnote kept from the start (2026-12-15): Add official result link's error shows without growing its sheet */
+/* it replaces its field's hint in place: the two share one cell, as tall as the taller, so neither shows nor goes with a shift */
+.group:has(> .field-error[data-reserve]) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.group > .field-error[data-reserve], .group > .field-error[data-reserve] ~ .group-footer { grid-row: 2; grid-column: 1; }
 .field-error::before { width: var(--icon-s); height: var(--icon-s); margin-right: var(--space-1); }
 .field-error a { margin-left: var(--space-1); font-weight: var(--weight-strong); }   /* Profile's Try again, after the line */
 /* Motion (Lesson 11 step 3): an error under its field fades in, --dur-fast, no move, never a shake. Only where it appears

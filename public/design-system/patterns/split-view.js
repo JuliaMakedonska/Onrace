@@ -149,7 +149,17 @@
       });
     });
   }
+  // the race card's leave (Close, Escape; 2026-12-15): the card leaves the way it came (split-view.css), the controls beside
+  // it go back with it, and the choice clears when the leave ends; elsewhere (no floating card) at once
+  function follow(way) { if (!root.querySelector('.map-area')) return; root.removeAttribute('data-follow'); void root.offsetWidth; root.setAttribute('data-follow', way); }   // a fresh start for the controls' move
+  function leave(then) {
+    var floating = root.querySelector('.map-area') && pane && getComputedStyle(pane).display !== 'none';
+    if (!floating || !window.onraceLeave) { go(null); if (then) then(); return; }
+    follow('out');
+    window.onraceLeave(pane, function () { root.removeAttribute('data-follow'); go(null); if (then) then(); });
+  }
   function go(key) {
+    if (key && !chosen()) follow('in'); else if (!key) root.removeAttribute('data-follow');   // a card opening beside the controls: they follow it in
     var u = new URLSearchParams(location.search);
     if (key) u.set(param, key); else u.delete(param);
     u.delete('fail');
@@ -167,7 +177,7 @@
       return;
     }
     var close = e.target.closest('[data-split-close]');
-    if (close) { e.preventDefault(); go(null); return; }
+    if (close) { e.preventDefault(); leave(); return; }
     var a = e.target.closest('.card-link, .map-pin');
     var key = a && keyOf(a);
     if (!key) return;
@@ -189,8 +199,8 @@
     if (e.key !== 'Escape' || e.defaultPrevented || !split() || !chosen() || !root.querySelector('[data-split-close]')) return;
     if (document.querySelector('.sheet.open, .sheet:not([hidden]), [role="alertdialog"]:not([hidden]), .action-sheet:not([hidden])')) return;
     var card = root.querySelector('.card-link[aria-current="page"]');
-    e.preventDefault(); go(null);
-    if (card) card.focus({ preventScroll: true });
+    e.preventDefault();
+    leave(function () { if (card) card.focus({ preventScroll: true }); });
   });
   var was = split();
   window.addEventListener('resize', function () { var now = split(); if (now !== was) { was = now; show(); } });

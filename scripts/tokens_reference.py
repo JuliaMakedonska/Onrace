@@ -153,6 +153,8 @@ def sample(name, value):
         v = subst(value).strip()
         if v.endswith('%'):   # a share of the moving thing's own size (Lesson 11 step 3): drawn as that share of a 64px screen
             return f'<span class="bar" style="width:{float(v[:-1]) * 64 / 100:g}px"></span> <span class="ref-note">of its own size</span>{reduced}'
+        if px(value) is None:   # a width read from other tokens (--distance-pane: a card's width and its gap): named, not drawn
+            return f'<span class="ref-note">{H.escape(value.strip())}</span>{reduced}' if 'H' in globals() else f'<span class="ref-note">{value.strip()}</span>{reduced}'
         return f'<span class="bar" style="width:{px(value):g}px"></span>{reduced}'
     if name.startswith('icon-') and value.startswith('url('):
         return f'<span class="glyph" style="-webkit-mask-image:{esc(value)};mask-image:{esc(value)}"></span>'

@@ -1769,3 +1769,35 @@ The live check (`scripts/check_live_map.mjs`) now covers it at 390, 820, 1440 an
 ### C7's exception: Log result in the desktop top bar (designer, 2026-12-14)
 
 **Decided.** Log result in the desktop top bar keeps a content button's 6px corners (`--radius-2`), a deliberate exception to C7 (capsules for every bar control). Why: the desktop is a web app, not iOS, and its top bar follows web convention, as Strava's and Komoot's headers do, with a rectangular primary; it also matches the race card's Register button below it. C7 stays for the phone's and tablet's bars. Recorded in `DESIGN.md` → Native iOS → C7 and → Shapes. Same day: the race card's Close now uses Solar's own Linear close glyph from the icon set (C2: one icon set), replacing the hand-drawn ×; `check_live_map.mjs` presses Escape (a real key) with a race card open, on the page and in the viewer, and checks that the card closes and the focus returns to that race in the list.
+
+### The final check: designer priorities (2026-12-15)
+
+**The check.** Every moment of `animations/motion-inventory.md`, plus the map's pointer moments, the race card's Close and Escape, Results' choice, the map loading and a filter, ran in headless Chrome at 390, 820 and 1440, normally and under reduced motion. Each run recorded every animation and transition, every layout shift, every map camera call, and whether a leaving element still took taps. `/impeccable audit` was also run on the motion. The designer set the priorities and what to do with each finding.
+
+| # | Finding | Decided | Done |
+|---|---|---|---|
+| 1 | Every page transition also ran the browser's own 250ms `ease` on `::view-transition-group(root)` (width, height, backdrop-filter), past our crossfade | Fix | `animation: none` on the group (`base.css`): the root never resizes. `build_components.py` fails any view-transition group not set to `animation: none`, or old and new images without our animation |
+| 2 | Log result → Keep editing: during the action sheet's leave, Discard still took a tap and threw the entry away | Fix | One rule for every leaving element (`base.css`): `[data-leaving]` and a popover or fit sheet without `.open` take no taps. The scrim keeps catching taps (it already closes), and a modal dialog keeps the page inert. `check_motion_live.mjs` taps the second button during the leave |
+| 3 | Profile → Sign out → Cancel: Sign out still took a tap during the fade | Fix | The same rule; checked the same way |
+| 4 | Filters and Add official result link closing: a tap during the leave | Fix | The same rule; the check taps a race card under the closing Filters sheet, and no Race detail opens |
+| 5 | Race card at 1440: the Filters capsule and chips jumped 406px as it opened and closed | Fix | They follow the card by transform (`onrace-follow-in` / `-out`, `--move-pane` = `--distance-pane`, the card's width and its gap) at `--dur-base`, `--ease-enter` in and `--ease-exit` back |
+| 6 | Race card Close and Escape: the card vanished at once | Fix | `onrace-leave` at `--dur-base` / `--ease-exit` (a dissolve under reduced motion); the choice clears when the leave ends (`split-view.js` `leave()`); inventory #46, #47 |
+| 7 | Results list: "Saved" pushed the list 54px | Fix | Its line is reserved from the first paint (`data-reserve`, hidden: still a live region) |
+| 8 | Sign in: "Password changed" pushed the form | Fix | The same |
+| 9 | Profile: "Saving…" then "Saved" shifted the rows | Fix | Every row note's line is reserved (`.row-note[data-reserve]`, as tall as its tallest state: the spinner's line). The header's name re-centring to the saved name is the person's own words, not motion |
+| 10 | Add official result link: the footnote grew the sheet 19px | Fix | The footnote and the hint it replaces share one grid cell, as tall as the taller |
+| 11 | Sign in ↔ Create account: the form's height changes at once | Accepted | The person changes the form, so the move is theirs (layout shift with input) |
+| 12 | The animated refit in place after a filter: unreachable, since every filter reloads Race browse through Loading | Remove | Gone from `interactive-map.js`: the map fits the filtered races at load only, and watches only `aria-current` |
+| 13 | Close under reduced motion seemed to reload and refit once | Reproduce | Not reproduced in 5 runs at 1440 under reduced motion (no reload, the zoom kept). The likely cause, the `hidden` watcher's refit, went with #12; the live check covers Close under reduced motion |
+| 14 | Back at 1440 skipped | Not a defect | The desktop has no back link: the detail lives in its pane |
+| 15 | Detector: 16 cramped-padding findings | Not motion | Known false positives |
+| 16 | `will-change: transform` on every map marker at rest | Keep | MapLibre moves every marker on each frame of a pan or a zoom, which is what the hint is for |
+| 17 | Glass with a backdrop blur moves with a transform (sheets, action sheet, alerts) | Lesson 12 | `design-system/backlog.md`: measure blur under motion on a real iPhone |
+
+**The live motion check** (`scripts/check_motion_live.mjs`, in the build): 76 runs at 390, 820 and 1440, in both modes, with a person's input through CDP. It checks four things:
+- No layout shift without input once the fonts are in (Saved, Password changed, a Profile row's note, the add-link footnote, five loading pages).
+- A second tap during a leave does nothing (Keep editing then Discard, Cancel then Sign out, Filters Cancel then a card, the race card's Close then Register).
+- The race card leaves by `onrace-leave` at 200ms, and its controls follow by transform; Escape does the same, with the focus back on the race.
+- No `-ua-` page animation.
+
+Proven by removing the rule: the leave runs fail.

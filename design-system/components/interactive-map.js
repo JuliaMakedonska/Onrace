@@ -240,24 +240,12 @@
         map.on('resize', function () { if (touched) return; clearTimeout(again); again = setTimeout(fit, 150); });   // a window resized or turned: frame the races again, until a person has moved the map
         map.on('idle', function () { draw(list); });   // once a new zoom's tiles are in, the clusters are that zoom's
         var watch = new MutationObserver(function (ms) {
-          var pins = ms.filter(function (m) { return m.target.classList.contains('map-pin'); });
-          if (pins.some(function (m) { return m.attributeName === 'hidden'; })) filtered();
-          if (pins.some(function (m) { return m.attributeName === 'aria-current'; })) chosen(list, true);
+          if (ms.some(function (m) { return m.target.classList.contains('map-pin'); })) chosen(list, true);
         });
-        frame.querySelectorAll('.map-pin').forEach(function (p) { watch.observe(p, { attributes: true, attributeFilter: ['aria-current', 'hidden'] }); });   // the static pins only: the markers' own marks never call back
-        /* the filters: the static pins are the result set (Race browse hides those that don't match), so when they change
-           the map shows only the matching races and frames them again, clear of the cards; with none left it keeps its
-           view (the list card says why). On this wireframe a filter change reloads the page through Loading, which fits on
-           load; this keeps the map right whatever changes the pins in place. */
-        function filtered() {
-          var now = races();
-          list.length = 0; Array.prototype.push.apply(list, now);
-          map.getSource('races').setData({ type: 'FeatureCollection', features: now.map(function (r) { return { type: 'Feature', properties: { slug: r.slug }, geometry: { type: 'Point', coordinates: [r.lng, r.lat] } }; }) });
-          if (!now.length) return;
-          half = measure(now); touched = false;
-          camera('fitBounds', { bounds: bounds(now), maxZoom: 6 });   // a change of the result set: the map moves to it, at --dur-slow (a jump under reduced motion)
-          touched = false;
-        }
+        frame.querySelectorAll('.map-pin').forEach(function (p) { watch.observe(p, { attributes: true, attributeFilter: ['aria-current'] }); });   // the static pins only: the markers' own marks never call back
+        /* the filters: the map fits the filtered races at load, and only there (2026-12-15, Lesson 11 final check). Every
+           filter change reloads Race browse through Loading, so the map is built for the new result set and frames it
+           without moving; an animated refit in place (2026-12-14) could never run in the product, so it went. */
       });
     });
   }

@@ -157,6 +157,19 @@ for f in files:
                     if re.search(r'var\(--move-(own|screen)', val) and not re.search(r'opacity\s*:\s*var\(--opacity-', body):
                         fails.append(f'{name} {part.strip()[:50]}: moves out of sight without --opacity-away (under reduced motion it must dissolve instead)')
 fails.extend(off_props)
+# The page transitions (2026-12-15, Lesson 11 final check): the browser animates every view-transition pseudo-element
+# by its own default (the group's 250ms ease of size and place, the old and new images' fade) unless the CSS sets it.
+# For every view-transition name in use (root, and any view-transition-name a component gives), the group must be
+# animation: none (nothing resizes) and the old and new images must be set, so only our roles move a page.
+VT_CSS = '\n'.join(re.sub(r'/\*.*?\*/', '', open(f).read(), flags=re.S) for f in files)
+VT_NAMES = {'root'} | set(re.findall(r'view-transition-name\s*:\s*([\w-]+)', VT_CSS)) - {'none', 'auto'}
+for vn in sorted(VT_NAMES):
+    grp = re.findall(r'([^{};]*::view-transition-group\(' + vn + r'\)[^{]*)\{([^}]*)\}', VT_CSS)
+    if not any(re.search(r'animation\s*:\s*none', b) for _, b in grp):
+        fails.append(f'::view-transition-group({vn}): not set to animation: none, so the browser\'s own animation (250ms, ease, its size and place) runs on every page change')
+    for part in ('old', 'new'):
+        if not re.search(r'::view-transition-' + part + r'\(' + vn + r'\)[^{]*\{[^}]*animation', VT_CSS):
+            fails.append(f'::view-transition-{part}({vn}): no animation set, so the browser\'s own fade runs (set none, or one that reads the roles)')
 print('build_components: motion · moving elements (a transition on transform): ' + ', '.join(sorted(MOVERS)))
 # page scripts: motion is the CSS's. A script marks a state (a class, a data attribute) and the components move; it never
 # animates or writes a transition, an animation, a transform or an opacity itself

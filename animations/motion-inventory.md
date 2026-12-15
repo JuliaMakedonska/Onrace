@@ -131,6 +131,8 @@ The map became MapLibre GL over OpenFreeMap's tiles (`concept/concept.md` → Fo
 | 43 | Race browse — a cluster tapped: the map fits its races | all | relationship | `--dur-slow` | Something arriving; under reduced motion it jumps | Interactive map (`fitBounds`) | animates |
 | 44 | Race browse — Zoom in, Zoom out | all | response | `--dur-base` | Response; under reduced motion it jumps | Interactive map (`zoomIn`, `zoomOut`) | animates |
 | 45 | Race browse — pan and zoom by touch, mouse, wheel and keyboard | all | response | the gesture's own (MapLibre's; its keyboard ease drops under reduced motion) | Response | Interactive map | follows the hand |
+| 46 | Race browse — the race card leaves (Close, Escape) | desktop | relationship | `--dur-base`, `--ease-exit` | Something leaving: the way it came, faster; under reduced motion a dissolve | Split view (`.split-detail[data-leaving]`, `onrace-leave`; `split-view.js` clears the choice when it ends, Escape puts the focus back on the race in the list) | animates (2026-12-15) |
+| 47 | Race browse — the Filters capsule and chips follow the race card as it opens and closes | desktop | relationship | `--dur-base`; in `--ease-enter`, back `--ease-exit` (with the card) | Something arriving inside the screen: `--move-pane`, by transform; under reduced motion a dissolve | Split view (`.split-view[data-follow]`, `onrace-follow-in`, `onrace-follow-out`) | animates (2026-12-15; until then a 406px jump) |
 
 Left out: no camera move for show (no fly-in on load, no drift, no rotation or pitch: both are off).
 
@@ -140,3 +142,15 @@ Left out: no camera move for show (no fly-in on load, no drift, no rotation or p
 - **The push dims the screen under it** (`--opacity-push-under`).
 - **History traversals skip the page transition** (#37, #38): the browser may have drawn its own slide (Safari's swipe back), and a page can't detect that on a cross-document navigation, so none is drawn on top.
 
+
+## 8. The final check (2026-12-15)
+
+Every moment above measured in headless Chrome at 390, 820 and 1440, normally and under reduced motion (animations, layout shifts, the camera, taps during a leave); the defects and the designer's priorities in `concept/concept.md` → Lesson 11 final check. What changed here:
+
+- **#46, #47 added:** the race card leaves as it came, and the controls beside it follow it by transform, never jump.
+- **#41:** the map fits the filtered races at load and only there. The animated refit in place (2026-12-14) is gone: every filter change reloads Race browse through Loading, so it could never run.
+- **Accepted (designer):** Sign in ↔ Create account (#23) changes the form's height at once as its fields fade: the person changed the form, so the move is theirs.
+- **Kept, with its reason:** `will-change: transform` on the live map's markers (`interactive-map.css`): MapLibre moves every marker on each frame of a pan or a zoom, which is what the hint is for.
+- **Nothing shifts without input:** Saved, Password changed, a Profile row's Saving… and Saved, and Add official result link's footnote keep their line from the first paint (`data-reserve`).
+- **A leaving element takes no taps** (`base.css`): a second tap during a leave does nothing.
+- **The page transitions:** `::view-transition-group(root)` is `animation: none`, so the browser's own 250ms ease never runs.

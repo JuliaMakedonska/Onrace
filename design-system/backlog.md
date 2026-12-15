@@ -11,6 +11,7 @@ The design hook's findings on two pages that aren't product screens, left open b
 
 The review pages (`ui/review-*.html` and their `public/` copies) are records, not product: the designer approved leaving them out of the hook (2026-11-22, `.impeccable/config.json` → ignoreFiles).
 
+- **Measure blur under motion on a real iPhone** (designer, 2026-12-15, Lesson 11 final check, `/impeccable audit` #17): the Filters sheet, the action sheet and the alerts carry the glass's backdrop blur while they rise or fade (`modal-sheet.css`, `action-sheet.css`, `confirm-alert.css`). If a real iPhone drops frames, move the blur onto a layer that doesn't move.
 - **Run `/impeccable audit` on the docs pages** (designer, 2026-12-14). Generated output is out of the hook since 2026-12-14 (`design-system/docs/components/**` and `public/**` in ignoreFiles; rebuilt on every run and covered by the build's own checks), and the docs' monospace stack for class names (`roboto`, `sfmono-regular`) is an ignored value under `design-system/docs/**`. The hook had shown 94 findings on 20 component pages (cramped padding, those two fonts); the audit decides which are real. Still open as well: the hook's cramped-padding on `.split-detail` (`design-system/patterns/split-view.html`), measured as a false positive (the card's blocks carry their own token inset; `concept/concept.md` → The Split view pattern, brought up to date), left for the designer to ignore or not.
 
 ## Lesson 11 (motion; found 2026-11-21, step 1; closed 2026-12-07, steps 3–4)

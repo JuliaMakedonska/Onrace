@@ -274,6 +274,7 @@
   --curve-decelerate: cubic-bezier(0.2, 0.8, 0.2, 1);   /* arrives moving and settles: a critically damped spring that starts with speed. Was --ease-out, same value */
   --curve-accelerate: cubic-bezier(0.4, 0, 1, 1);       /* leaves from rest and speeds away, close to iOS's ease-in (0.42, 0, 1, 1) */
   --distance-100: 100%;      /* the whole of the moving thing's own size: a sheet's height, a pushed screen's width (Lesson 11 step 3) */
+  --distance-pane: calc(var(--pane-w) + var(--float-gap));   /* a floating card's width and its gap: Race browse's controls beside the race card on a desktop (2026-12-15) */
   --distance-30: 30%;        /* the screen under a push: it moves a third of the way, as on iOS (Lesson 11 step 3) */
 
   /* ---------- the static map (its colors are semantic roles below; its masks and pins are in ui/map-data.css) ---------- */
@@ -372,6 +373,7 @@
   --move-own: var(--distance-100);         /* the moving thing's own size: a sheet or an action sheet rises its own height from the edge it belongs to (Lesson 11 step 3). 0 under reduced motion */
   --move-screen: var(--distance-100);      /* the push: a pushed screen comes in its full width, from the right edge (Lesson 11 step 3, designer: a full-width distance). 0 under reduced motion */
   --move-screen-under: var(--distance-30); /* the screen under a push moves a third of the way, the other way (iOS). 0 under reduced motion */
+  --move-pane: var(--distance-pane);   /* Race browse on a desktop: the Filters capsule and chips follow the race card as it opens and closes, the card's width and its gap (2026-12-15, Lesson 11 final check). 0 under reduced motion, where they dissolve in place */
   --opacity-away: var(--alpha-100);        /* what is out of its place: whole, since it moves out of sight (a sheet below the edge, a pushed screen beside it); 0 under reduced motion, where nothing moves and it dissolves in place instead, as iOS's Reduce Motion does (Lesson 11 follow-ups, designer) */
   --opacity-push-under: var(--alpha-85);   /* the screen under a push, dimmed as the new one covers it (iOS; designer, Lesson 11 follow-ups); 0 under reduced motion: the two screens dissolve */
   /* ---------- loops: status only; nothing else may repeat ---------- */
@@ -392,7 +394,7 @@
    spinner keeps turning, the skeletons stay, still (skeleton.css). Every move a component makes reads a --move-* role,
    so this block reaches all of them (scripts/build_components.py checks it) */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-slow: var(--duration-200); --move-sm: 0px; --move-md: 0px; --move-own: 0%; --move-screen: 0%; --move-screen-under: 0%; --opacity-away: 0; --opacity-push-under: 0; }
+  :root { --dur-slow: var(--duration-200); --move-sm: 0px; --move-md: 0px; --move-own: 0%; --move-screen: 0%; --move-screen-under: 0%; --move-pane: 0px; --opacity-away: 0; --opacity-push-under: 0; }
 }
 
 /* Reduce Transparency: every glass turns into the solid level it's tinted from (C1) */

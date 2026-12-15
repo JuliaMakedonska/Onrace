@@ -880,6 +880,7 @@ MOTION = [
     ('curve-decelerate', 'Primitive: arrives moving, settles', 'A critically damped spring that starts with speed', 'Attribute e: intense, not jittery · no overshoot'),
     ('curve-accelerate', 'Primitive: leaves from rest, speeds away', 'Close to iOS’s ease-in', 'DESIGN.md → Motion: what leaves doesn’t linger'),
     ('distance-100', 'Primitive: the whole of the moving thing’s own size', '100%: a sheet’s height, a pushed screen’s width', 'Lesson 11 step 3: a sheet rises from the edge it belongs to; the push is full width (designer)'),
+    ('distance-pane', 'Primitive: a floating card and its gap', '<code>--pane-w</code> + <code>--float-gap</code>: how far Race browse’s controls sit from the list card when the race card opens beside it', 'Lesson 11 final check (2026-12-15): the controls follow the card, never jump'),
     ('distance-30', 'Primitive: a third of the way', '30%: the screen under a push', 'Native iOS: the screen under a push moves part of the way, so the two read as a stack'),
     ('dur-fast', 'Role: a response to an action (hover, pressed, the collapsing title)', '= <code>--duration-120</code>; 0ms under reduced motion', 'Job 3: a response · WCAG 2.3.3: motion can be turned off'),
     ('dur-base', 'Role: a change inside a component, and something leaving (a crossfade in place, a detail arriving in its pane, a success settling, a sheet or an alert leaving)', '= <code>--duration-200</code>; 0ms under reduced motion', 'Job 1: a relationship between states · DESIGN.md → Motion: what leaves is faster than what arrives'),
@@ -893,6 +894,7 @@ MOTION = [
     ('opacity-push-under', 'Role: the screen under a push, dimmed', '= <code>--alpha-85</code>; 0 under reduced motion: the two screens dissolve', 'Lesson 11 follow-ups (designer): iOS dims the screen a push covers'),
     ('move-own', 'Role: the moving thing’s own size (a sheet or an action sheet rising from the bottom edge)', '= <code>--distance-100</code>; 0 under reduced motion', 'HIG Sheets: a sheet comes from the edge it belongs to'),
     ('move-screen', 'Role: the push, a pushed screen’s full width', '= <code>--distance-100</code>; 0 under reduced motion', 'Lesson 11 step 3 (designer): list → detail as an iOS push, a full-width distance'),
+    ('move-pane', 'Role: the controls following the race card', '= <code>--distance-pane</code>; 0 under reduced motion, where they dissolve in place', 'Lesson 11 final check (2026-12-15): a move by transform, never a layout jump'),
     ('move-screen-under', 'Role: the screen under a push, a third of the way the other way', '= <code>--distance-30</code>; 0 under reduced motion', 'Native iOS: the push’s parallax'),
     ('loop-spinner-turn', 'Loop: the busy spinner, one turn, linear', '= <code>--duration-800</code>; keeps turning under reduced motion (HIG: a still indicator reads as stalled)', 'Job 2: the status of a process · G26'),
     ('loop-skeleton-pulse', 'Loop: the skeleton pulse, an even repeat', '= <code>--duration-1600</code>; still under reduced motion', 'Job 2 · C6: a subtle pulse'),
@@ -1212,7 +1214,7 @@ print('pairs', len(PAIRS), 'min text ratio', min(cr(tok(f), tok(b)) for _, f, b,
 import subprocess
 subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/build_ui_overview.py')], check=True)
 # the Lesson 08 overview (scripts/build_tokens_overview.py), the workspace rail and every lesson bar: rebuilt with the kit
-for _s in ('scripts/build_tokens_overview.py', 'scripts/build_system_overview.py', 'scripts/build_responsive_overview.py', 'scripts/lessons_nav.py', 'scripts/build_voice_html.py', 'scripts/build_workspace.py'):
+for _s in ('scripts/build_tokens_overview.py', 'scripts/build_system_overview.py', 'scripts/build_responsive_overview.py', 'scripts/build_motion_overview.py', 'scripts/lessons_nav.py', 'scripts/build_voice_html.py', 'scripts/build_workspace.py'):
     subprocess.run([sys.executable, os.path.join(ROOT, _s)], check=True)
 # mirror to public/ (GitHub Pages serves public/). Before the overflow and link checks (Lesson 9 step 1 follow-up,
 # 2026-11-04): both read public/, so a path change must never leave them reading stale pages
@@ -1351,6 +1353,12 @@ else:
     if _m.returncode == 1: sys.exit('check_live_map failed (the live map, its markers, names or keyboard): the build stops')
     if _m.returncode == 2: _skipped.append('check_live_map (no Chrome)')
     if _m.returncode == 3: print('check_live_map: the live map couldn\'t load twice (network: jsdelivr or OpenFreeMap unreachable): the build stops, exit 3'); sys.exit(3)
+    # the motion, live (Lesson 11 final check, 2026-12-15): nothing shifts without input, a leaving element takes no taps,
+    # the race card leaves and its controls follow by transform, no page transition runs the browser's own animation
+    _mo = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_motion_live.mjs'), '--quiet'], capture_output=True, text=True)
+    print(_mo.stdout.strip() or _mo.stderr.strip())
+    if _mo.returncode == 1: sys.exit('check_motion_live failed (a shift without input, a tap taken during a leave, or a move that jumps): the build stops')
+    if _mo.returncode == 2: _skipped.append('check_motion_live (no Chrome)')
 # every page links only files that exist (Lesson 8 step 4): a page still linking a deleted file stops the build
 _l = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/check_links.py')], capture_output=True, text=True)
 print(_l.stdout.strip())

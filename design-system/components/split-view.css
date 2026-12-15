@@ -182,3 +182,10 @@
 /* Motion (Lesson 11 step 3): the chosen race or result arrives in its pane, a fade and --move-md at --dur-base
    (split-view.js marks it data-arrived on a choice; a choice that arrives with the page doesn't move) */
 .split-content[data-arrived] { animation: onrace-arrive var(--dur-base) var(--ease-enter); }
+/* the race card leaving (Close, Escape; 2026-12-15, Lesson 11 final check): the way it came, faster, at --dur-base on
+   --ease-exit, a dissolve under reduced motion; split-view.js marks it data-leaving through motion.js and clears the
+   choice when the leave ends. The Filters capsule and chips beside it follow by transform, never jump: in as the card
+   opens (--ease-enter), back with it as it leaves (--ease-exit); split-view.js marks the screen data-follow */
+.split-detail[data-leaving] { animation: onrace-leave var(--dur-base) var(--ease-exit) forwards; }
+.split-view[data-follow="in"] > main > .controls { animation: onrace-follow-in var(--dur-base) var(--ease-enter); }
+.split-view[data-follow="out"] > main > .controls { animation: onrace-follow-out var(--dur-base) var(--ease-exit) forwards; }

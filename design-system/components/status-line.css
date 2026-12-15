@@ -14,6 +14,12 @@
 }
 .saved-status::before { content: ""; display: inline-block; vertical-align: text-bottom; margin-right: var(--space-2); width: var(--icon-m); height: var(--icon-m); background: var(--text-secondary); -webkit-mask: var(--icon-saved) center / contain no-repeat; mask: var(--icon-saved) center / contain no-repeat; }
 .saved-status[hidden] { display: none; }
+/* A line kept from the first paint (2026-12-15, Lesson 11 final check): a status that shows a moment after load or after
+   an action keeps its line while hidden, invisible, so nothing under it shifts when it appears; hidden keeps it out of
+   the accessibility tree, so the live region still announces it when it shows. Saved on Results list, Password changed
+   on Sign in, a Profile row's Saving… and Saved (the tallest of the two: the spinner's line) */
+:is(.saved-status, .reset-done, .row-note)[data-reserve][hidden] { display: block; visibility: hidden; }
+.row-note[data-reserve] { min-height: calc(max(1lh, var(--icon-m)) + var(--space-2)); }   /* its line and its bottom padding (border-box) */
 
 /* order 0700 */
 .row-note a, .field-error a { padding-block: calc((var(--target) - var(--size-proof)) / 2); }

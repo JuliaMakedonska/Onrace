@@ -41,7 +41,7 @@
 }
 @keyframes onrace-spin { to { transform: rotate(1turn); } }
 :is(button, .submit-btn)[aria-busy="true"] { gap: var(--space-2); cursor: progress; }
-.row-note [data-saving]:not([hidden]) { display: inline-flex; align-items: center; gap: var(--space-2); }
+.row-note [data-saving]:not([hidden]) { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: top; }   /* the spinner sits in the line, not under it: Saving… is as tall as Saved and as the line kept for both (2026-12-15) */
 
 /* order 0770 */
 .register-btn, .open-btn, .submit-btn {   /* the screen's one primary */
