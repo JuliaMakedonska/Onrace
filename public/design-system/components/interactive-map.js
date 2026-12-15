@@ -154,7 +154,7 @@
         el = button('map-marker', r.label, r.name);
         el.setAttribute('data-race', r.slug);
         if (r.pin.getAttribute('aria-current') === 'page') el.setAttribute('aria-current', 'page');
-        el.addEventListener('click', function () { r.pin.click(); });   // the pin's own way: Race detail on a phone, the pane on a desktop
+        el.addEventListener('click', function () { el.focus({ preventScroll: true }); r.pin.click(); });   // the pin's own way: Race detail on a phone, the pane on a desktop; the marker takes the focus a clicked button takes (MapLibre stops the mousedown that would give it, so inside the viewer's frame the page never had the keyboard and Escape went to the viewer; 2026-12-14)
       }
       shown[key] = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: offset() }).setLngLat(at).addTo(map);
     });

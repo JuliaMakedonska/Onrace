@@ -109,7 +109,7 @@ body > .bottom-nav--pushed { display: none; }   /* a pushed screen: the top bar 
     align-items: center;
     min-height: var(--target);
     padding: 0 var(--space-4);
-    border-radius: var(--radius-2);   /* a normal button (designer, 2026-11-20), the primary button's corners, not an oversized pill */
+    border-radius: var(--radius-2);   /* a normal button (designer, 2026-11-20), the primary button's corners, not an oversized pill; a deliberate exception to C7 (designer, 2026-12-14): the desktop is a web app and its top bar follows web convention */
     background: var(--accent-fill);
     color: var(--on-accent-fill);
     font-weight: var(--weight-strong);

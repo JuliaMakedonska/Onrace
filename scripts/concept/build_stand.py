@@ -940,7 +940,7 @@ ICON_PLAN = [  # where, Solar name, token (None: inline on the stand or not buil
     ('Filters sheet · checkbox', 'check', 'icon-check', 'The tick in a checked sport type, on Text 1 (neutral, never the accent).', 'in use'),
     ('Interactive map · Zoom in', 'plus-linear', 'icon-plus', 'The live map’s zoom capsule (Lesson 11, 2026-12-07). Drawn for it in Solar Linear’s stroke (1.5 on 24, round ends), not taken from the Solar set [?].', 'in use'),
     ('Interactive map · Zoom out', 'minus-linear', 'icon-minus', 'The same capsule’s second button.', 'in use'),
-    ('Race card · Close', 'close-linear', 'icon-close-linear', 'The desktop race card’s Close, on a 30px glass disc (2026-12-14). Drawn in Solar Linear’s stroke (1.5 on 24, round ends) [?]: the bold close-circle read as a grey dot.', 'in use'),
+    ('Race card · Close', 'close-linear', 'icon-close-linear', 'The desktop race card’s Close, on a 30px glass disc (2026-12-14). Solar’s own close, Linear (C2: one icon set; until the same day a hand-drawn ×): the bold close-circle read as a grey dot.', 'in use'),
     ('Filter chip · remove', 'close-circle', 'icon-close', 'Drawn by CSS over the chip’s text "×" (step 7); the text stays in the markup, aria-hidden, until Lesson 7.', 'in use'),
     ('State · empty, Race browse', 'magnifer', 'icon-search', 'On top of the empty state (“No races match…”), 48px, Text 2: iOS’s own search-unavailable pattern (designer, 2026-10-19: ContentUnavailableView).', 'in use'),
     ('Race browse · Sort', 'sort-vertical', 'icon-sort', 'After the current order on the Sort button (“Soonest first”), which flips it (G21; markup pass, 2026-10-23).', 'in use'),

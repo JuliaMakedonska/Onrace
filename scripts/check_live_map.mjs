@@ -20,7 +20,8 @@
      Zoom out changes the zoom by a step each way; the wheel (a two-finger scroll) and a ctrl+wheel (a trackpad's pinch)
      zoom in; a double-click zooms in; a click on a cluster parts it; a click on a pin opens its race card, marks its card
      and its marker Selected and scrolls the card into view in the list card; applying a filter through the Filters card
-     (real clicks) leaves only the matching races' markers, every one of them in view. On a phone a tap on a pin opens
+     (real clicks) leaves only the matching races' markers, every one of them in view; Escape (a real key press) closes
+     the race card and puts the focus back on that race in the list. On a phone a tap on a pin opens
      Race detail.
    With --shots <dir>, each width's map is saved there (shots.json and a WebP per shot) for ui/review-map.html
    (scripts/build_review_map.py).
@@ -215,6 +216,13 @@ async function drive(viewer) {
     if (!r.inView) f.push(`the chosen card (${slug}) isn't scrolled into view in the list card`);
     const pl = await ev(`(() => { ${IN(viewer)} const m = D.querySelector('.map-live .map-marker[aria-current="page"]'); if (!m) return null; const a = m.getBoundingClientRect(), o = D.querySelector('.split-detail').getBoundingClientRect(); return a.left >= o.right; })()`);
     if (pl === false) f.push(`after the fly the chosen marker (${slug}) lies under the race card`);
+    // Escape, a real key press: the race card closes and the focus goes back to that race in the list (2026-12-14)
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sl(900);
+    const es = await ev(`(() => { ${IN(viewer)} const det = D.querySelector('.split-detail'), a = D.activeElement;
+      return { open: !!det && getComputedStyle(det).display !== 'none', chosen: !!D.querySelector('.card-link[aria-current="page"]'), url: W.location.search, focus: a && a.classList.contains('card-link') ? new URLSearchParams(a.search).get('race') : (a && a.tagName.toLowerCase() + '.' + a.className) }; })()`);
+    if (es.open || es.chosen || /[?&]race=/.test(es.url)) f.push(`Escape didn't close ${slug}'s race card (open ${es.open}, chosen ${es.chosen}, ${es.url || 'no query'})`);
+    if (es.focus !== slug) f.push(`after Escape the focus is on ${es.focus}, not on ${slug} in the list`);
   }
   // a filter, applied by a person: Filters, a sport, Done; only the matching races' markers remain, all in view
   await click(...await at(viewer, '.filters-trigger')); await sl(900);
@@ -248,7 +256,7 @@ for (const viewer of [false, true]) {
   if (r.network) { if (!QUIET) console.log(`check_live_map: pointer (${viewer ? 'viewer' : 'page'}): the map didn't load (network?), retrying once`); r = await drive(viewer); }
   if (r.network) { net = true; out.push(`pointer (${viewer ? 'the viewer' : 'the page'}): the live map didn't load twice; the static map stood in, as designed`); continue; }
   if (r.f.length) out.push(`pointer, ${r.where}:\n    ` + r.f.join('\n    '));
-  else if (!QUIET) console.log(`check_live_map: pointer, ${r.where} ok · real clicks on Zoom in and out, the wheel, ctrl+wheel and a double-click zoom; a cluster parts; a pin selects its race; a filter leaves only its races`);
+  else if (!QUIET) console.log(`check_live_map: pointer, ${r.where} ok · real clicks on Zoom in and out, the wheel, ctrl+wheel and a double-click zoom; a cluster parts; a pin selects its race, Escape closes its card; a filter leaves only its races`);
 }
 // a phone: a real tap on a pin opens Race detail
 {

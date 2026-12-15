@@ -22,7 +22,7 @@
    so it doesn't stand beside the large title at the same size (Lesson 10 step 7) */
 .split-content .race > h2 { margin: 0 0 var(--space-4); font-family: var(--font-display); font-size: var(--size-title-1); font-weight: var(--weight-display); line-height: var(--leading-tight); letter-spacing: var(--tracking-display); }
 .split-content .result > h2 { margin-bottom: var(--space-5); }
-/* the race card's Close (desktop, the web app; designer 2026-11-19; redrawn 2026-12-14): a Solar Linear × (--icon-close-linear,
+/* the race card's Close (desktop, the web app; designer 2026-11-19; redrawn 2026-12-14): Solar's Linear close glyph (--icon-close-linear,
    --icon-m) on a glass disc (--close-disc, the bars' glass with its rim and the float shadow, so it reads over any photo),
    centred in a 44pt target that takes the tap; its name, "Close", is visually hidden (microcopy row 599). Until
    2026-12-14 the bold close-circle on a faint ground read as a small grey dot. Hover and pressed fill the disc as the
