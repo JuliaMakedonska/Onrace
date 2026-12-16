@@ -15,6 +15,8 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 - **The name "wireframes".** The current, painted screens live in a folder called `wireframes/`, and the viewer's mode for them is "Design". "Wireframe" is the frozen Lesson 5 snapshot in `wireframes/_wireframe/`. Without the history, the folder name says the opposite of what it holds.
 - **Which entry point.** There are at least four: the Pages root (scaffold), `workspace.html` (the lessons), `wireframes/index.html` (the screen viewer) and `design-system/docs/` (the system). The README links all four and doesn't rank them.
 
+**Since step 5 (2026-12-16):** the README says where the product starts, the screen viewer, and no longer links the Vite scaffold as the "Live app".
+
 ## 2. Which deploy is the product?
 
 **What I found.** Two hosts serve the site:
@@ -22,6 +24,8 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 - **Vercel** (`onrace-five.vercel.app`). The README uses it for the workspace and every lesson overview, and `scripts/build_review_*.py` hard-code it (`LIVE = 'https://onrace-five.vercel.app/wireframes/'`). There's no `vercel.json` and no `.vercel/` in the repo, and no document says what deploys it, from which branch or with which settings.
 
 **Unclear:** which host is canonical; who owns the Vercel project; whether `ship.sh`, which waits only for the GitHub Pages run, ever confirms the Vercel deploy; and why the README mixes links to both hosts (the Lesson 10 and 11 overviews point at Vercel, the Lesson 7 to 9 overviews at Pages).
+
+**Since step 5 (2026-12-16, designer):** GitHub Pages is canonical and Vercel is a mirror. Vercel's GitHub integration (`vercel[bot]`) deploys the same Vite build on every push to `main`, visible as a "Production" deployment and a Vercel commit status on GitHub. `ship.sh` still waits only for Pages. The README links Pages only. Still open: the review scripts' hard-coded Vercel URL (`scripts/build_review_*.py`), and who owns the Vercel project.
 
 ## 3. How do I run it, and its checks, from a clean clone?
 

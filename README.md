@@ -1,166 +1,65 @@
 # Onrace
 
-An interactive map of races for hybrid athletes, plus a personal archive of official race results with links to source.
+An interactive map of races for hybrid athletes, plus a personal archive of official race results with links to source. The product brief, the scope and every rule: [`CLAUDE.md`](./CLAUDE.md).
 
-Full product brief: [`CLAUDE.md`](./CLAUDE.md). Live app: https://juliamakedonska.github.io/Onrace/
+This page is an index: one section per question, each pointing to where the answer lives. Keep it short; update a link when a file moves.
 
-## Sources of truth
+## The live product
 
-| What | Where | Changed by |
-|---|---|---|
-| **Look** (values and components) | [`design-system/`](./design-system/README.md): [`tokens/tokens.css`](./design-system/tokens/tokens.css) (values: primitives and semantic color roles) + [`components/`](./design-system/components/README.md) (one file per component), bundled into `design-system/index.css`, the one file the pages link; shown in [`ui/kit.html`](https://juliamakedonska.github.io/Onrace/ui/kit.html) | the "keep it" rule and [`design-system/CONTRIBUTING.md`](./design-system/CONTRIBUTING.md) |
-| **Words** (every product line) | [`microcopy.md`](./microcopy.md), rendered in [`voice.html`](https://juliamakedonska.github.io/Onrace/voice.html) | `microcopy.md` first, then `scripts/build_voice_html.py` |
-| **Structure** (screens and states) | [`wireframes/*.html`](./wireframes/) | the page itself, carried to every screen that shares the component |
-| **Decisions** (and why) | [`concept/concept.md`](./concept/concept.md) | a dated entry per decision |
+The product is still a prototype: 10 screens and 35 states as static pages in [`wireframes/`](./wireframes/). [`src/`](./src/) is the untouched Vite scaffold, so the site's root page isn't the product. Open the product in the **[screen viewer](https://juliamakedonska.github.io/Onrace/wireframes/)**, with Phone / Tablet / Desktop and its states. The design system's docs, a page per component, are at **[`design-system/docs/`](https://juliamakedonska.github.io/Onrace/design-system/docs/)**.
 
-## Contributing
+**GitHub Pages is canonical** (`juliamakedonska.github.io/Onrace/`): `.github/workflows/deploy.yml` builds `public/` with Vite on every push to `main`, and `scripts/ship.sh` waits for that run. **Vercel is a mirror** (`onrace-five.vercel.app`): its GitHub integration deploys the same build on the same push. Nothing in the repo configures it, and `ship.sh` doesn't wait for it ([`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md) → 2).
 
-Anything new appears first in `design-system/`, then on a screen, never the other way round. The checklist: [`design-system/CONTRIBUTING.md`](./design-system/CONTRIBUTING.md). Everything ships through `scripts/ship.sh`.
+## Run it and its checks
 
-## Start here: the workspace
+You need Python 3 (standard library only), Node 18+, Google Chrome (the checks drive it headless; there's no Playwright), network access for the fonts and the map's tiles, and `gh` signed in. Run `git config core.hooksPath scripts/hooks` once. To view the pages, serve the repo root with any static server and open `wireframes/index.html`. `python3 scripts/concept/build_stand.py` runs the whole build and every check without shipping.
 
-**[`workspace.html`](https://onrace-five.vercel.app/workspace.html)** is the project's entry point: one page with a rail of every lesson, showing each lesson's own page beside it. Each lesson and section has its own link:
+Changes leave the machine only through `scripts/ship.sh "message"`: it builds, commits, pushes and waits for the deploy. A commit is refused when its tree isn't the one the last passing build stamped in `.build-ok`. So a failed build, a skipped check or an edit made after the build means no commit; the hooks enforce this, with no `--no-verify`. Setup details and exit codes: [`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md) → 3 and 11, and [`CLAUDE.md`](./CLAUDE.md) → Shipping.
 
-- [00 · Start, the 01–02 overview](https://onrace-five.vercel.app/workspace.html)
-- [01 · Research](https://onrace-five.vercel.app/workspace.html#01)
-- [02 · Personas & JTBD](https://onrace-five.vercel.app/workspace.html#02)
-- [03 · IA](https://onrace-five.vercel.app/workspace.html#03)
-- [04 · Wireframes](https://onrace-five.vercel.app/workspace.html#04)
-- [05 · Voice](https://onrace-five.vercel.app/workspace.html#05)
-- [06 · Concept](https://onrace-five.vercel.app/workspace.html#06)
-- [07 · UI assembly](https://onrace-five.vercel.app/workspace.html#07)
-- [08 · Design tokens](https://onrace-five.vercel.app/workspace.html#08)
-- [09 · Design system](https://onrace-five.vercel.app/workspace.html#09)
-- [10 · Responsive](https://onrace-five.vercel.app/workspace.html#10)
-- [11 · Animation & micro-interactions](https://onrace-five.vercel.app/workspace.html#11)
-- Not started yet: 12 · Handoff
+## The design system
 
-Each lesson is still its own file and opens on its own too (`public/research.html`, `public/personas.html`, `public/ia.html`, `public/wireframes/index.html`, `public/voice.html`, `public/concept-overview.html`, `public/ui-overview.html`, `public/tokens-overview.html`, `public/system-overview.html`). The shell is generated by `scripts/build_workspace.py` from the lesson list in `scripts/lessons_nav.py`.
+Everything a screen shows comes from [`design-system/`](./design-system/README.md):
+- [`tokens/`](./design-system/tokens/README.md): the values, as primitives and semantic roles.
+- [`components/`](./design-system/components/README.md): one CSS file per component, built into `index.css`, the one file a page links.
+- [`patterns/`](./design-system/patterns/README.md): compositions that stand on three or more screens.
+- [`examples/`](./design-system/examples/README.md): screens the product doesn't have, built to test the system.
 
-## UI
+Anything new goes into the system first, then onto a screen: [`CONTRIBUTING.md`](./design-system/CONTRIBUTING.md). What the system is, documented from the code: [`DESIGN.md`](./DESIGN.md). The decisions behind it, dated: [`concept/concept.md`](./concept/concept.md).
 
-Lesson 7 assembled every screen from one kit, in native iOS.
+## Building it: the handoff
 
-- **[Lesson 07 overview](https://onrace-five.vercel.app/workspace.html#07)** (`public/ui-overview.html`, also [on its own](https://juliamakedonska.github.io/Onrace/ui-overview.html)): the design system from the code, the inventory, the kit, the native iOS decisions, the visuals, the assembly, the markup passes, the critique and the final check, every review page, and what's still open.
-- **[Design system docs](https://juliamakedonska.github.io/Onrace/design-system/docs/)** (`design-system/docs/`): see Design system below. `ui/kit.html` redirects to the specimens.
-- **[Screen viewer](https://juliamakedonska.github.io/Onrace/wireframes/)** (`wireframes/index.html`): all 10 screens and 35 states in an iPhone frame, with zone notes; a Wireframe / Design toggle shows the frozen Lesson 5 wireframes beside the current screens.
-- **Sources:** [`DESIGN.md`](./DESIGN.md) (the design system, documented from the code), [`ui/`](./ui/inventory.md) (the shell, the showcase, the inventory), [`visuals/`](./visuals/README.md) (the race photos and how they were made), [`concept/concept.md`](./concept/concept.md) → Native iOS (every step and decision).
+Start at [`handoff/README.md`](./handoff/README.md):
+- [`handoff/spec/`](./handoff/spec/README.md): what each flow does, step by step, including what a static screen can't show.
+- [`handoff/map.md`](./handoff/map.md): what each screen is built from, element by element, and which screens and components move when a token changes. It's generated, and the build stops if it drifts.
+- [`handoff/a11y.md`](./handoff/a11y.md): the accessibility already built, and how to check it.
 
-## Tokens
+## The words
 
-Lesson 8 put the kit's values into two levels of design tokens and moved every page onto them.
+[`voice.md`](./voice.md) is how Onrace speaks: what's forbidden, the Dictionary, the rules per element type, the principles. [`microcopy.md`](./microcopy.md) holds every product line with a stable key, and the key is what specs and code cite. Both are rendered, searchable, in [`voice.html`](https://juliamakedonska.github.io/Onrace/voice.html). Change `microcopy.md` first, then run `scripts/build_voice_html.py`.
 
-- **[Lesson 08 overview](https://onrace-five.vercel.app/workspace.html#08)** (`public/tokens-overview.html`, also [on its own](https://juliamakedonska.github.io/Onrace/tokens-overview.html)): primitive → role → component, the light-theme stress test on a live screen, the key decisions and what's left for after the lesson.
-- **[`design-system/tokens/tokens.css`](./design-system/tokens/tokens.css):** the primitives (colors named by hue and L*) and the semantic color roles, the overrides, the light stress-test block, and the contrast of every role pair in both themes. [`design-system/tokens/README.md`](./design-system/tokens/README.md).
-- **[`design-system/components/`](./design-system/components/README.md):** one file per component, reading only roles for color; bundled into [`components/index.css`](./design-system/components/index.css) and, after the tokens, into [`design-system/index.css`](./design-system/index.css), the one file the pages link ([`design-system/README.md`](./design-system/README.md)). Map data: [`design-system/map-data.css`](./design-system/map-data.css). Theme switch: [`design-system/tokens/theme.js`](./design-system/tokens/theme.js).
-- **[`design-system/tokens/tokens-audit.md`](./design-system/tokens/tokens-audit.md):** the audit, the old → new mapping, and the record of every step: the switch, the light-theme stress test, the final check, and "After the lesson".
-- **Review pages:** [both themes, every state](https://juliamakedonska.github.io/Onrace/ui/review-theme.html).
-- **The light theme is a proof only:** Onrace stays dark-only. Try it in the [viewer](https://juliamakedonska.github.io/Onrace/wireframes/#race-browse?theme=light) with its Light / Dark switch.
+## Responsive and motion
 
-## Design system
+[`DESIGN.md`](./DESIGN.md) → Width and → Motion are the spec. Width: one breakpoint, `--bp-desktop`; below it every width is the phone's, and from it the product is a web app. Motion: animation only where it has a job, under reduced motion too. The per-screen decisions behind them: [`responsive/width-audit.md`](./responsive/width-audit.md) and [`animations/motion-inventory.md`](./animations/motion-inventory.md).
 
-Lesson 9 made the kit one design system: one folder, one file the product links, documented from that same file, checked against the screens, and tested with a screen the product doesn't have.
+## The research trail
 
-- **[The docs, live](https://juliamakedonska.github.io/Onrace/design-system/docs/)**: Getting started (Overview, [why it looks like this](https://juliamakedonska.github.io/Onrace/design-system/docs/why.html)), Foundations (color, typography, spacing and layout, shape, motion, icons, photos), [every component](https://juliamakedonska.github.io/Onrace/design-system/docs/components.html) on its own page under HIG's categories (example, usage, variants, states, technical details), [patterns](https://juliamakedonska.github.io/Onrace/design-system/docs/patterns.html), and Reference (contributing, the backlog, every specimen).
-- **[Lesson 09 overview](https://onrace-five.vercel.app/workspace.html#09)** (`public/system-overview.html`, also [on its own](https://juliamakedonska.github.io/Onrace/system-overview.html)): the docs live, the key decisions, the backlog, and the final check.
-- **What's in [`design-system/`](./design-system/README.md):**
-  - `index.css`: the one file every page links, generated from `tokens/tokens.css` and `components/` (never edited by hand);
-  - [`tokens/`](./design-system/tokens/README.md): the values, primitives and semantic roles, in both themes;
-  - [`components/`](./design-system/components/README.md): one CSS file per component, reading only tokens;
-  - `map-data.css`: the static map's generated data;
-  - [`patterns/`](./design-system/patterns/README.md): compositions that stand on three or more screens;
-  - [`examples/`](./design-system/examples/README.md): screens the product doesn't have, built only from the system ([Saved races](https://juliamakedonska.github.io/Onrace/design-system/examples/saved-races.html));
-  - `docs/`: the living documentation, mostly generated;
-  - [`CONTRIBUTING.md`](./design-system/CONTRIBUTING.md): anything new appears here first, then on a screen;
-  - [`backlog.md`](./design-system/backlog.md): what's known to be open, by the lesson that takes it.
-- **Checked on every build** (`python3 scripts/concept/build_stand.py`, through `scripts/ship.sh`): contrast in both themes, signed tokens, no raw values in components, every docs stage identical to its specimen, overflow and keyboard focus on every screen state, and docs that name only tokens, classes and files that exist.
+Why the product is what it is, in the order it was worked out:
+1. [`research/research.md`](./research/research.md): competitors and findings.
+2. [`research/personas.md`](./research/personas.md) and [`research/jtbd.md`](./research/jtbd.md): who it's for and their jobs. Much of this is still a `[?]` hypothesis.
+3. [`sitemap.md`](./sitemap.md) and [`flows.md`](./flows.md): the IA, rendered in [`ia.html`](https://juliamakedonska.github.io/Onrace/ia.html).
+4. [`wireframes/`](./wireframes/README.md): the screens, with their rules in `_conventions.md` and `_screens.md`.
 
-## Responsive
+## History, not product
 
-Lesson 10 made every screen work at every width, from one breakpoint.
+These record how the work was done; don't build from them:
+- The [workspace](https://juliamakedonska.github.io/Onrace/workspace.html), with one overview page per lesson (`public/*-overview.html`, built by `scripts/build_*_overview.py`).
+- The before/after review pages (`ui/review-*.html`).
+- The concept stand (`concept/concept.html`).
+- The frozen Lesson 5 wireframes ([`wireframes/_wireframe/`](./wireframes/_wireframe/README.md)), never edited.
+- `design-system/tokens/tokens-audit.md`.
 
-- **[Lesson 10 overview](https://onrace-five.vercel.app/workspace.html#10)** (`public/responsive-overview.html`, also [on its own](https://onrace-five.vercel.app/responsive-overview.html)): the decisions and their references, the breakpoint, the viewer's width switch, before and after, the deviations, the final check.
-- **One breakpoint, `--bp-desktop` (1148px)**, set by behavior: where Race browse's two floating cards fit beside the map at its narrowest, so a 1280 laptop gets the desktop. A deliberate deviation from the lesson's two: once the tablet became the phone's, the tablet breakpoint changed nothing, and a breakpoint that changes nothing is redundant.
-- **Below it, the phone's layout**, a tablet included: the column capped at `--container-max`, running text at `--measure`, all by `max-width` alone. **From it, a web app**: a top bar on every page, Race browse a full-bleed map with floating cards, Results list a list and a result card, sign-in a split page, sheets as form sheets over the dimmed screen.
-- **Where it lives:** the breakpoint and the widths in `design-system/tokens/tokens.css`; every media query in `design-system/components/` (min-width at the breakpoint only; container queries at `--stack-w`); the list-with-detail in `design-system/patterns/split-view.*`; `design-system/tokens/desktop.js` for what a query can't do; photos' `sizes` from `scripts/build_sizes.py`.
-- **Checked on every build:** one breakpoint (`build_components.py`); no overflow at 320, 390, 820, 1148 and 1440 and at 200% text (`check_overflow.mjs`); whole focus halos (`check_focus.mjs`); every `sizes` from the tokens (`check_kit.py`). The final check: [`ui/review-layout.html`](https://onrace-five.vercel.app/ui/review-layout.html).
-- **[See it in the viewer](https://onrace-five.vercel.app/wireframes/#race-browse?width=desktop)**: Phone 390, Tablet 820, Desktop 1440.
+When one of these disagrees with the files above, the files win.
 
-## Motion
+## Open debt
 
-Lesson 11 added motion, only where it has a job.
-
-- **[Lesson 11 overview](https://onrace-five.vercel.app/workspace.html#11)** (`public/motion-overview.html`, also [on its own](https://onrace-five.vercel.app/motion-overview.html)): the tokens, every moment, the live map and its references, frames, the decisions.
-- **Three jobs, or no animation:** relating two states, showing that a process is running, answering an action. The tone follows `voice.md`: an error short, a success small, nothing celebrates.
-- **The token roles** (`design-system/tokens/tokens.css`), the only motion a component reads: `--dur-fast` 120, `--dur-base` 200, `--dur-slow` 320; `--ease-standard`, `--ease-enter`, `--ease-exit`; the moves `--move-sm`, `--move-md`, `--move-own`, `--move-screen`, `--move-screen-under`, `--move-pane`; the loops `--loop-spinner-turn`, `--loop-skeleton-pulse`.
-- **Transform and opacity only.** No spring, bounce or scale; hover and pressed are instant; the focus ring appears at once; the only loops are status (the spinner, the skeleton pulse).
-- **Reduced motion:** every move goes to zero and what would slide dissolves in place (at most 200ms); status stays visible.
-- **The named exception:** the live map's camera (MapLibre's flyTo and fitBounds), run only through `camera()` in `design-system/components/interactive-map.js`, from the tokens, jumping under reduced motion.
-- **The checks:** `scripts/build_components.py` (every animation reads a duration and a curve role, only transform and opacity, every move a role zeroed under reduced motion, no page script animates, the page transitions' group `animation: none`); `scripts/check_motion_live.mjs` (no layout shift without input, no tap taken by a leaving element, the race card's leave and follow, no browser page animation); `scripts/check_live_map.mjs` (the live map under real input). Frames: [`ui/review-motion.html`](https://onrace-five.vercel.app/ui/review-motion.html).
-
-## Repo structure
-
-This is a living index — update it as folders fill up or their purpose shifts.
-
-| Path | Purpose | Status |
-|---|---|---|
-| [`research/`](./research/research.md) | Discovery notes: competitor/reference audit, findings → decisions | Drafted |
-| ↳ People | [`personas.md`](./research/personas.md) (3 personas) + [`jtbd.md`](./research/jtbd.md) (jobs to be done, JTBD × persona matrix) | Drafted from desktop research; primary interviews not started |
-| `research/screens/` | Reference screenshots gathered during research | Empty |
-| [`sitemap.md`](./sitemap.md) | Information architecture: entities, screens (tagged by job), navigation, job-traceability matrix | Drafted |
-| [`flows.md`](./flows.md) | User flows (Mermaid): three job flows (Discovery, Log Result, Retrieve Proof) and three infrastructure flows (Sign up with email confirmation, Profile and sign out, Password reset), with every decision/state/endpoint reasoned out | Drafted |
-| ↳ Rendered view | [`ia.html`](./ia.html) — the sitemap tree, all six flow diagrams (three job flows, three infrastructure), and the traceability matrix as one page | Drafted |
-| [`voice.md`](./voice.md) | Voice: principles, Dictionary, Forbidden list, Microcopy rules | Done, applied to every screen |
-| [`microcopy.md`](./microcopy.md) | Every interface line from the wireframes in one table (screen, zone, line, type), with inconsistencies flagged, becoming the source of truth for product copy | Done: Before / After for every line, matches the pages |
-| [`wireframes/`](./wireframes/README.md) | Low-fidelity, grayscale, iOS-structured wireframes for every sitemap screen and state, linked along the flows | Done: 10 screens, 35 pages ([live](https://juliamakedonska.github.io/Onrace/wireframes/)) |
-| [`concept/`](./concept/README.md) | Visual concept: the chosen direction (Podium), its rules, tokens, components and stand | Done for Lesson 6: two screens in Podium ([stand](https://juliamakedonska.github.io/Onrace/concept/concept.html)) |
-| [`ui/`](./ui/inventory.md) | The UI kit's pages: `shell.html`, `inventory.md` (with the docs' Docs map), the review pages, and `kit.html`, now a redirect to the showcase in `design-system/docs/` | Done for Lesson 7: all 10 screens on the kit ([showcase](https://juliamakedonska.github.io/Onrace/ui/kit.html)) |
-| [`visuals/`](./visuals/README.md) | Onrace's own race photos, pre-cropped and exported for the web | Done: 7 photos |
-| [`design-system/`](./design-system/README.md) | The design system: `tokens/` (two levels of tokens, the theme switch, the Lesson 8 audit), `components/` (one file each), the map data, and `index.css`, the one generated file every page links; `docs/`, the living documentation (the showcase, a page per component, why.html); `patterns/`, `examples/` still empty | Lesson 9, steps 1–2: one folder, one entry point, the docs (2026-11-03 to 2026-11-04) |
-| [`handoff/`](./handoff/README.md) | Dev-ready specs/assets for implementation | Empty |
-| `src/` | App source code (currently the unmodified Vite scaffold) | Placeholder |
-| `.github/workflows/` | CI: auto-deploys `main` to GitHub Pages | Working |
-
-Intended flow: `research/` → `sitemap.md`/`flows.md` (IA) → `wireframes/` → `concept/` → `design-system/` (tokens, components) → `handoff/` → implementation in `src/`.
-
-## Wireframes
-
-[`wireframes/`](./wireframes/README.md) holds the full low-fidelity set: 10 screens, 35 pages, one per real state. Browse them live at https://juliamakedonska.github.io/Onrace/wireframes/: an iPhone frame, the screen tree on the left, and zone notes on the right.
-
-| File | What it is |
-|---|---|
-| [`index.html`](./wireframes/index.html) | The browsing shell: device frame, screen tree, zone notes |
-| [`_conventions.md`](./wireframes/_conventions.md) | The contract every page follows: fidelity, tokens, iOS chrome, linking, states, test switches |
-| [`_screens.md`](./wireframes/_screens.md) | Per-screen state scoping (✓ or — with reasons) and shared sample data |
-| [`_critique.md`](./wireframes/_critique.md) | The 2026-09-25 review: defects found and fixed, and what was checked clean |
-| [`_wireframe/`](./wireframes/_wireframe/README.md) | The frozen snapshot: all 35 pages as they were at the end of Lesson 5 (commit `7347c27`), shown by the viewer's **Wireframe** mode |
-
-The viewer has a **Wireframe / Design** toggle beside "Open as a page". **Design** (the default) shows the working screens in `wireframes/`, which Lessons 6 and 7 update in place. **Wireframe** shows the frozen Lesson 5 snapshot. The mode is in the URL (`#race-browse?mode=wireframe`, also through the workspace: `workspace.html#04/race-browse?mode=wireframe`) and survives switching screens and states. The snapshot is frozen history, not a copy to maintain.
-
-The pages are wired along `flows.md`'s six flows (sign-in gate, catalog link, email confirmation, sign-out, password reset), so every path can be clicked through. Color, brand type and content icons are deferred to `concept/`.
-
-## Voice
-
-| File | What it is |
-|---|---|
-| [`voice.md`](./voice.md) | How Onrace speaks: 5 principles (each tied to the research and the competitor copy scan), the Dictionary (one concept, one word), the Forbidden list, and Microcopy rules per element type |
-| [`voice.html`](./voice.html) | Rendered view of both, [live](https://juliamakedonska.github.io/Onrace/voice.html): principles, Dictionary, Forbidden and Microcopy rules, plus all 534 lines, searchable and grouped by screen. Generated by `scripts/build_voice_html.py`; re-run it after editing either file |
-| [`microcopy.md`](./microcopy.md) | Every interface line on every wireframe (534 rows: Before / After / Why), with our copy separated from catalog data and user-written text. The source of truth that every product line is checked against |
-
-Applied to all 10 screens (35 pages) on 2026-09-30. The latest audit found three small defects and fixed them. The pages and `microcopy.md` now match line for line. One known gap is open: accessible names for short buttons, left for a markup pass.
-
-## Concept
-
-The visual concept is **Podium**: graphite ground, one scarce sodium-amber accent, Schibsted Grotesk for the title and key numbers, Hanken Grotesk for everything else, small radii, Solar bold icons and black-and-white race photos. Every value lives in a token, and every token is signed on the stand with its reason.
-
-- **Stand:** [`concept/concept.html`](https://juliamakedonska.github.io/Onrace/concept/concept.html): color, type, shape, photos, icons and components, the color rules checked by the build, and every contrast pair.
-- **Screens in Podium:** [Race browse](https://juliamakedonska.github.io/Onrace/wireframes/race-browse.html) and [Results list](https://juliamakedonska.github.io/Onrace/wireframes/results-list.html), with all their states. The other 8 screens stay grayscale until Lesson 7.
-- **Rules and decisions:** [`concept/concept.md`](./concept/concept.md). References and photo sources: [`concept/references.md`](./concept/references.md).
-
-## Tech stack
-
-React + Vite · Supabase (Postgres + Auth) · Leaflet + OpenStreetMap · deployed to GitHub Pages via GitHub Actions.
-
-## Status
-
-Pre-implementation. IA, wireframes and the visual concept are done; product code hasn't started. See [`CLAUDE.md`](./CLAUDE.md) for the full brief, scope, and open gaps.
+What isn't clear yet, the behavior the prototype doesn't define, and the known debt (flaky checks, accessibility never tried on a device, the backlog): [`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md). The design system's own open items: [`design-system/backlog.md`](./design-system/backlog.md).
