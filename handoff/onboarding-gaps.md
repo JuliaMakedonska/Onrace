@@ -39,6 +39,20 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 - **How to view the pages locally.** The checks serve the repo root over their own HTTP server, `npm run dev` serves the scaffold, and nothing says "open `wireframes/index.html` through a static server at the repo root".
 - **Whether the build runs off macOS.** Linux Chrome paths exist, but CI never runs the checks. The GitHub workflow only runs `vite build`, so the checks guard only this one machine.
 
+**Fixed since step 1 (2026-12-16): the browser checks no longer leave Chrome running or hang the build.**
+- **What happened:**
+  - A headless Chrome from `check_focus.mjs` ran for two days, and one from an old `check_motion_live.mjs` for 19 hours. Each script closed its Chrome only on its normal path, so an error, Ctrl-C, a timeout or a kill left it running.
+  - About a hundred throwaway profile folders were left in the temp folder. Each was deleted while its Chrome was still exiting, so it was written again.
+  - Then the step 2 build stalled for 3 h 46 min in `check_docs_stages.mjs`: it waited for an answer from Chrome that never came, with no timeout.
+- **Chrome is closed on any exit.** `scripts/chrome_guard.mjs` → `guardChrome()` closes the Chrome a script launched on every kind of exit: a normal end, `process.exit`, a thrown error or rejected promise, and SIGINT, SIGTERM or SIGHUP. It waits until no Chrome process still uses the profile, then deletes the profile. A SIGKILL of node can't be caught, so each run first sweeps what an earlier run left: a headless Chrome on an `onrace-…` profile whose parent is gone, and `onrace-…` profile folders that nothing uses and that are older than ten minutes.
+- **Every command to Chrome has a timeout.** `guardSocket()` gives every DevTools command 30 s to be answered. `check_docs_stages` allows 75 s for its in-page measurement, which has its own 60 s limit. A command the script has since moved on from is dropped. On a timeout, the script prints the command and the page, then exits 3, which the build passes on and `ship.sh` retries once.
+- **Each browser check has a time limit.** `build_stand.py` runs each browser check with a 20-minute limit. One that runs over is sent SIGTERM, so its Chrome closes, and the build stops, naming the check. There is no retry.
+- **Every exit code is read.** Until now, an exit 3 from `check_motion_live`, or any unexpected exit code from `check_docs_stages` or `check_live_map` (a signal's 143, say), counted as a pass. Now 3 means retry and any other non-zero code fails the build.
+- **Enforced:** `build_stand.py` stops the build if a script calls `spawn(CHROME, …)` without `guardChrome()` on the same line, opens a DevTools socket without `guardSocket()`, or names its profile folder without the `onrace-` prefix. This applies to all 13 scripts that launch Chrome: the five checks and the review-shot scripts.
+- **Still open:**
+  - What made Chrome stop answering in `check_docs_stages` isn't known. It may be the in-page wait for two animation frames added in `fffc990`, which can stall in a page that isn't being drawn. The timeout turns a recurrence into a named exit 3 and one retry, not a hang.
+  - The Python checks have no time limit; none has stalled so far.
+
 ## 4. Source and copy: which file do I edit?
 
 **What I found.** Most published pages exist twice: a source folder (`wireframes/`, `ui/`, `concept/`, `design-system/docs/`, `ia.html`, `voice.html`) and a copy in `public/` (what Pages serves). `public/` is 146 MB, the size of `.git`. `build_stand.py` copies most folders: the docs, the examples, each review page listed by hand, `wireframes/*.md`, the viewer and `ia.html`. **It doesn't copy the screens** (`wireframes/*.html` → `public/wireframes/`). `wireframes/README.md` says "keep it in sync", by hand. The overflow, focus and motion checks serve the repo root and test `wireframes/`, not `public/wireframes/`. Today the two are identical, but nothing enforces it.

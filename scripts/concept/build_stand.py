@@ -1327,44 +1327,72 @@ print('mirrored to public/')
 # filters (scripts/check_overflow.mjs, headless Chrome, over local HTTP with the real fonts; since 2026-10-25 it also
 # fails on a wrapped one-line control or a font that didn't load). The build stops on any overflow; it is skipped, with a
 # message, only when Node or Chrome is missing.
+# Chrome is closed on any exit (Lesson 12, designer, 2026-12-16): every script that launches Chrome hands it to
+# guardChrome() (scripts/chrome_guard.mjs) on the same line, so an error, Ctrl-C, a timeout or a kill never leaves a
+# headless Chrome running, and its profile is a temp folder named onrace-…, which the guard's sweep recognises.
+_unguarded = []
+for _p in sorted(p for p in glob.glob(os.path.join(ROOT, 'scripts', '*.mjs')) if not p.endswith('chrome_guard.mjs')):   # the guard itself names spawn(CHROME …) in its comment
+    for _n, _line in enumerate(open(_p).read().split('\n'), 1):
+        if 'spawn(CHROME' in _line and 'guardChrome(' not in _line: _unguarded.append(f'{os.path.relpath(_p, ROOT)}:{_n}')
+        if 'new WebSocket(' in _line and 'guardSocket(' not in _line: _unguarded.append(f'{os.path.relpath(_p, ROOT)}:{_n} (its DevTools socket without guardSocket())')
+    if 'spawn(CHROME' in open(_p).read() and not re.search(r"mkdtempSync\(join\(tmpdir\(\), 'onrace-", open(_p).read()): _unguarded.append(os.path.relpath(_p, ROOT) + ' (its profile folder must start with onrace-)')
+if _unguarded: sys.exit('A script launches Chrome or opens its socket without guardChrome() / guardSocket() on the same line (scripts/chrome_guard.mjs): the build stops\n  ' + '\n  '.join(_unguarded))
+print('chrome guard: every script that launches Chrome closes it on any exit, and every command it sends Chrome is answered in 30 s')
 import subprocess, shutil
 _node = shutil.which('node')
+def _check(args, name):
+    # A browser check stopped after 20 minutes (designer, 2026-12-16: the build stalled 3 h 46 min in one). SIGTERM, so
+    # the check's guard (scripts/chrome_guard.mjs) closes its Chrome; then the build stops, reporting which check stalled.
+    _p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try: _o, _e = _p.communicate(timeout=CHECK_LIMIT_S)
+    except subprocess.TimeoutExpired:
+        _p.terminate()
+        try: _o, _e = _p.communicate(timeout=30)
+        except subprocess.TimeoutExpired: _p.kill(); _o, _e = _p.communicate()
+        print((_o or '').strip()[-2000:])
+        sys.exit(f'{name}: STOPPED after {CHECK_LIMIT_S // 60} minutes, stalled; nothing it measured counts: the build stops')
+    return subprocess.CompletedProcess(args, _p.returncode, _o, _e)
+CHECK_LIMIT_S = 20 * 60
 _skipped = []   # a skipped check is a missing guarantee: the build then writes no .build-ok, so nothing can ship
 if not _node:
     print('check_overflow: SKIPPED, node not found'); _skipped.append('check_overflow, check_docs_stages (no node)')
 else:
     # ONRACE_BLOCK_FONTS=1 blocks the font files (a test of scripts/ship.sh's retry: Google Fonts unreachable)
-    _r = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_overflow.mjs'), '--quiet'] + (['--block-fonts'] if os.environ.get('ONRACE_BLOCK_FONTS') else []), capture_output=True, text=True)
+    _r = _check([_node, os.path.join(ROOT, 'scripts/check_overflow.mjs'), '--quiet'] + (['--block-fonts'] if os.environ.get('ONRACE_BLOCK_FONTS') else []), 'check_overflow')
     print(_r.stdout.strip() or _r.stderr.strip())
     if _r.returncode == 2: print('check_overflow: SKIPPED, Chrome not available'); _skipped.append('check_overflow (no Chrome)')
-    elif _r.returncode == 3: print('check_overflow failed only on fonts that did not load (Google Fonts unreachable): the build stops, exit 3'); sys.exit(3)
+    elif _r.returncode == 3: print('check_overflow failed only on fonts that did not load (Google Fonts unreachable) or Chrome stopped answering a command: the build stops, exit 3'); sys.exit(3)
     elif _r.returncode != 0: sys.exit('check_overflow failed (overflow, a wrapped one-line control, or a font not loaded): the build stops')
     # the focus halo and the sheet bar (designer, 2026-11-08): every screen state at 320 and at 390 with 200% text, Tab
     # through every focusable element: each halo whole, every sheet bar's capsules apart and its title truncating
-    _f = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_focus.mjs'), '--quiet'], capture_output=True, text=True)
+    _f = _check([_node, os.path.join(ROOT, 'scripts/check_focus.mjs'), '--quiet'], 'check_focus')
     print(_f.stdout.strip() or _f.stderr.strip())
     if _f.returncode == 2: print('check_focus: SKIPPED, Chrome not available'); _skipped.append('check_focus (no Chrome)')
-    elif _f.returncode == 3: print('check_focus: the fonts did not load (Google Fonts unreachable): the build stops, exit 3'); sys.exit(3)
+    elif _f.returncode == 3: print('check_focus: the fonts did not load (Google Fonts unreachable) or Chrome stopped answering a command: the build stops, exit 3'); sys.exit(3)
     elif _f.returncode != 0: sys.exit('check_focus failed (a focus halo cut, or a sheet bar that collides or doesn\'t truncate): the build stops')
     # the docs can't lie (Lesson 9, 2026-11-05): every stage on a family page computes as the same stage on specimens.html
-    _d = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_docs_stages.mjs'), '--quiet'], capture_output=True, text=True)
+    _d = _check([_node, os.path.join(ROOT, 'scripts/check_docs_stages.mjs'), '--quiet'], 'check_docs_stages')
     print(_d.stdout.strip() or _d.stderr.strip())
     if _d.returncode == 1: sys.exit('check_docs_stages failed (the docs\' CSS reached a specimen): the build stops')
     if _d.returncode == 2: _skipped.append('check_docs_stages (no Chrome)')
-    if _d.returncode == 3: print('check_docs_stages: a page never settled (fonts or frames didn\'t load), not measured: the build stops, exit 3'); sys.exit(3)
+    if _d.returncode == 3: print('check_docs_stages: a page never settled (fonts or frames didn\'t load) or Chrome stopped answering a command, not measured: the build stops, exit 3'); sys.exit(3)
+    if _d.returncode not in (0, 1, 2, 3): sys.exit(f'check_docs_stages ended with exit {_d.returncode} (an error or a signal), so it proved nothing: the build stops')
     # the live map (Lesson 11, 2026-12-07): the one check with the map's network on; every other browser check measures the
     # static map, its fallback. A load that fails twice for the network exits 3, as the fonts do (ship.sh builds once more)
-    _m = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_live_map.mjs'), '--quiet'], capture_output=True, text=True)
+    _m = _check([_node, os.path.join(ROOT, 'scripts/check_live_map.mjs'), '--quiet'], 'check_live_map')
     print(_m.stdout.strip() or _m.stderr.strip())
     if _m.returncode == 1: sys.exit('check_live_map failed (the live map, its markers, names or keyboard): the build stops')
     if _m.returncode == 2: _skipped.append('check_live_map (no Chrome)')
-    if _m.returncode == 3: print('check_live_map: the live map couldn\'t load twice (network: jsdelivr or OpenFreeMap unreachable): the build stops, exit 3'); sys.exit(3)
+    if _m.returncode == 3: print('check_live_map: the live map couldn\'t load twice (network: jsdelivr or OpenFreeMap unreachable) or Chrome stopped answering a command: the build stops, exit 3'); sys.exit(3)
+    if _m.returncode not in (0, 1, 2, 3): sys.exit(f'check_live_map ended with exit {_m.returncode} (an error or a signal), so it proved nothing: the build stops')
     # the motion, live (Lesson 11 final check, 2026-12-15): nothing shifts without input, a leaving element takes no taps,
     # the race card leaves and its controls follow by transform, no page transition runs the browser's own animation
-    _mo = subprocess.run([_node, os.path.join(ROOT, 'scripts/check_motion_live.mjs'), '--quiet'], capture_output=True, text=True)
+    _mo = _check([_node, os.path.join(ROOT, 'scripts/check_motion_live.mjs'), '--quiet'], 'check_motion_live')
     print(_mo.stdout.strip() or _mo.stderr.strip())
     if _mo.returncode == 1: sys.exit('check_motion_live failed (a shift without input, a tap taken during a leave, or a move that jumps): the build stops')
     if _mo.returncode == 2: _skipped.append('check_motion_live (no Chrome)')
+    if _mo.returncode == 3: print('check_motion_live: Chrome stopped answering a command: the build stops, exit 3'); sys.exit(3)
+    if _mo.returncode not in (0, 1, 2, 3): sys.exit(f'check_motion_live ended with exit {_mo.returncode} (an error or a signal), so it proved nothing: the build stops')
 # every page links only files that exist (Lesson 8 step 4): a page still linking a deleted file stops the build
 _l = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/check_links.py')], capture_output=True, text=True)
 print(_l.stdout.strip())

@@ -326,6 +326,12 @@ Lesson 11 (2026-12-07): Race browse's map is live on a phone, a tablet and a des
 A failed build never commits or deploys. Changes leave this machine only through `scripts/ship.sh "message"`: the build (`scripts/concept/build_stand.py`, every check), then `git add -A` and commit, then push to `main` (which deploys), then it waits for the GitHub Pages run. Each step runs only if the one before it exited 0.
 - **Fonts:** if the build fails only because Google Fonts couldn't be reached (`check_overflow` exit 3: on every failing state no font loaded at all), it is retried once; a second failure stops everything, and the designer is told. A weight no face provides while the others loaded is a page bug: exit 1, no retry. The same for `check_docs_stages` (exit 3 when a page never settled: its fonts or frames didn't load after three loads).
 - **The stamp:** the build writes `.build-ok` (git-ignored), the tree hash of the working copy, only when every check passed and none was skipped.
+- **Chrome and stalls (2026-12-16):** every script that launches Chrome hands it to `scripts/chrome_guard.mjs`:
+  - `guardChrome()` closes Chrome and deletes its `onrace-…` profile on any exit, and sweeps what a killed run left.
+  - `guardSocket()` gives every DevTools command 30 s to be answered, or exits 3, which `ship.sh` retries once.
+  - The build runs each browser check with a 20-minute limit, then stops it and fails, naming the check.
+  - Any exit code other than 0–3 from a browser check fails the build.
+  - `build_stand.py` stops the build if a script launches Chrome without the guard. Record: `handoff/onboarding-gaps.md` → 3.
 - **The hooks** (`scripts/hooks/`, installed with `git config core.hooksPath scripts/hooks`): `pre-commit` refuses any commit whose tree isn't the stamped one, `pre-push` any push whose HEAD isn't. No `--no-verify`.
 
 ## Contributing to the system

@@ -26,6 +26,7 @@
    3 if the only failures are fonts that didn't load (Google Fonts unreachable; scripts/ship.sh retries the build once).
    --block-fonts blocks the font files, to prove the font check fails without them.
    build_stand.py runs it on every build. */
+import { guardChrome, guardSocket } from './chrome_guard.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
@@ -159,7 +160,7 @@ const BASE = `http://127.0.0.1:${server.address().port}/wireframes/`;
 
 // ---------------------------------------------------------------- Chrome over the DevTools protocol
 const profile = mkdtempSync(join(tmpdir(), 'onrace-overflow-'));
-const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' }); guardChrome(chrome, profile);   // closed on any exit (scripts/chrome_guard.mjs)
 const cleanup = () => { server.close(); try { chrome.kill(); } catch {} try { rmSync(profile, { recursive: true, force: true }); } catch {} };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let port = null;
@@ -169,7 +170,7 @@ for (let i = 0; i < 100 && !port; i++) {
 }
 if (!port) { console.error('check_overflow: Chrome did not start'); cleanup(); process.exit(2); }
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl); guardSocket(ws, 'check_overflow');   // every command answered in 30 s (scripts/chrome_guard.mjs)
 await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let seq = 0; const pending = new Map(); const waiters = []; const pageErrors = [];
 ws.addEventListener('message', ev => {

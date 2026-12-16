@@ -2,12 +2,13 @@
 # Build, commit, deploy: the only way changes leave this machine (2026-11-05).
 #   scripts/ship.sh "commit message"
 # Each step runs only if the one before it exited 0; the first failure stops everything after it.
-#   1. the build (scripts/concept/build_stand.py, every check). If it fails only because Google Fonts couldn't be
-#      reached (exit 3 from check_overflow), it runs once more; a second failure of any kind stops here.
+#   1. the build (scripts/concept/build_stand.py, every check). If it fails with exit 3 (Google Fonts or the map's
+#      network unreachable, or Chrome not answering a command within 30 s: scripts/chrome_guard.mjs), it runs once more;
+#      a second failure of any kind stops here. A browser check that runs over 20 minutes is stopped: exit 1, no retry.
 #   2. git add -A, then git commit. scripts/hooks/pre-commit refuses unless the tree is the one the build stamped.
 #   3. git push to origin/main, which deploys. scripts/hooks/pre-push refuses unless HEAD is the stamped tree.
 #   4. waits for the GitHub Pages deploy and fails if it does.
-# Exit codes: 0 shipped; 1 the build failed; 3 the build failed twice on fonts only; 4 nothing to commit;
+# Exit codes: 0 shipped; 1 the build failed; 3 the build failed twice with exit 3; 4 nothing to commit;
 # 5 the hooks aren't installed; 6 commit or push refused; 7 the deploy failed.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -30,10 +31,10 @@ build() {   # the build's exit code, its output kept in .build.log (git-ignored 
 echo "ship: building"
 rc=0; build || rc=$?
 if [ "$rc" -eq 3 ]; then
-  echo "ship: the build failed only on fonts that didn't load (Google Fonts unreachable); retrying once"
+  echo "ship: the build failed with exit 3 (fonts or the map's network unreachable, or Chrome not answering); retrying once"
   rc=0; build || rc=$?
   if [ "$rc" -eq 3 ]; then
-    echo "ship: STOPPED. The build failed on fonts twice; nothing was committed or pushed. Full log: .build.log" >&2
+    echo "ship: STOPPED. The build failed with exit 3 twice (fonts, network or Chrome); nothing was committed or pushed. Full log: .build.log" >&2
     exit 3
   fi
 fi

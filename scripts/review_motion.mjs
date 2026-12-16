@@ -6,6 +6,7 @@
    transition, the kind motion.js named (html[data-vt]). A last pass shoots some moments under reduced motion, where no
    frame falls between before and after.
    Usage: node scripts/review_motion.mjs [out-dir, default ui/review-motion]   then   python3 scripts/build_review_motion.py */
+import { guardChrome, guardSocket } from './chrome_guard.mjs';
 import { spawn } from 'node:child_process'; import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os';
 import { join, normalize, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -16,12 +17,12 @@ const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', 
 const srv = createServer((q, res) => { const p = normalize(join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname))); try { const b = readFileSync(p); res.writeHead(200, { 'content-type': T[extname(p)] || 'application/octet-stream' }).end(b); } catch { res.writeHead(404).end(); } });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${srv.address().port}/wireframes/`;
-const prof = mkdtempSync(join(tmpdir(), 'rvmo-'));
-const ch = spawn(CHROME, ['--headless=new', '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+const prof = mkdtempSync(join(tmpdir(), 'onrace-review-motion-'));
+const ch = spawn(CHROME, ['--headless=new', '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' }); guardChrome(ch, prof);   // closed on any exit (scripts/chrome_guard.mjs)
 const sl = ms => new Promise(r => setTimeout(r, ms));
 let port; for (let i = 0; i < 100 && !port; i++) { await sl(100); try { port = readFileSync(join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
 const tg = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-const ws = new WebSocket(tg.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
+const ws = new WebSocket(tg.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r, { once: true })); guardSocket(ws, 'review_motion');   // every command answered in 30 s (scripts/chrome_guard.mjs)
 let id = 0; const pend = new Map(); const errors = [];
 ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });

@@ -14,6 +14,7 @@
    The map's network is blocked (scripts/map_offline.mjs): Race browse is measured on its static map.
    Exit 0 pass, 1 a failure, 2 no Chrome.
    Usage: node scripts/check_motion_live.mjs [--quiet] */
+import { guardChrome, guardSocket } from './chrome_guard.mjs';
 import { spawn } from 'node:child_process'; import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os';
 import { join, normalize, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -29,14 +30,14 @@ const srv = createServer((q, res) => { const p = normalize(join(ROOT, decodeURIC
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${srv.address().port}/wireframes/`;
 const prof = mkdtempSync(join(tmpdir(), 'onrace-motion-'));
-const ch = spawn(CHROME, ['--headless=new', '--hide-scrollbars', '--no-first-run', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+const ch = spawn(CHROME, ['--headless=new', '--hide-scrollbars', '--no-first-run', '--remote-debugging-port=0', '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' }); guardChrome(ch, prof);   // closed on any exit (scripts/chrome_guard.mjs)
 const sl = ms => new Promise(r => setTimeout(r, ms));
 let ws;
 const done = code => { try { ws.close(); } catch {} srv.close(); try { ch.kill(); } catch {} try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); };
 let port; for (let i = 0; i < 100 && !port; i++) { await sl(100); try { port = readFileSync(join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
 if (!port) { console.error('check_motion_live: Chrome did not start'); srv.close(); process.exit(2); }
 const tg = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-ws = new WebSocket(tg.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
+ws = new WebSocket(tg.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r, { once: true })); guardSocket(ws, 'check_motion_live');   // every command answered in 30 s (scripts/chrome_guard.mjs)
 let id = 0; const pend = new Map(); const errors = [];
 ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
   if (m.method === 'Runtime.exceptionThrown' && (m.params.exceptionDetails.url || '').startsWith('http://127.0.0.1')) errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });

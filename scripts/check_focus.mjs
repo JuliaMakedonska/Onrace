@@ -12,6 +12,7 @@
    so a pin whose halo is cut is a failure, no longer reported apart.
    Usage: node scripts/check_focus.mjs [--quiet] [--only race-browse,profile]. build_stand.py runs it; exit 1 on a
    failure, 2 if Chrome can't start, 3 if the fonts didn't load (Google Fonts unreachable: scripts/ship.sh retries). */
+import { guardChrome, guardSocket } from './chrome_guard.mjs';
 import { MAP_HOSTS } from './map_offline.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -124,14 +125,14 @@ const server = createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/wireframes/`;
 const profile = mkdtempSync(join(tmpdir(), 'onrace-focus-'));
-const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' }); guardChrome(chrome, profile);   // closed on any exit (scripts/chrome_guard.mjs)
 const cleanup = () => { server.close(); try { chrome.kill(); } catch {} try { rmSync(profile, { recursive: true, force: true }); } catch {} };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let port = null;
 for (let i = 0; i < 100 && !port; i++) { await sleep(100); try { port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
 if (!port) { console.error('check_focus: Chrome did not start'); cleanup(); process.exit(2); }
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl); guardSocket(ws, 'check_focus');   // every command answered in 30 s (scripts/chrome_guard.mjs)
 await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let seq = 0; const pending = new Map(), waiters = [];
 ws.addEventListener('message', ev => {
