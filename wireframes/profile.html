@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="../design-system/index.css?v=b09f9069">
+<link rel="stylesheet" href="../design-system/index.css?v=3dc1ce52">
 <script src="../design-system/tokens/theme.js"></script>
 <script src="../design-system/tokens/motion.js"></script>
 </head>
@@ -70,7 +70,6 @@
                 <label for="name">Name</label>
                 <input type="text" id="name" name="name" value="Maya Rossi" autocomplete="name">
               </div>
-              <p class="row-note" data-reserve id="name-status" aria-live="polite" hidden><span data-saving hidden>Saving…</span><span data-saved hidden>Saved</span></p>
             </li>
             <li>
               <div class="row">
@@ -90,7 +89,6 @@
                   <option>United States</option>
                 </select>
               </div>
-              <p class="row-note" data-reserve id="country-status" aria-live="polite" hidden><span data-saving hidden>Saving…</span><span data-saved hidden>Saved</span></p>
             </li>
             <li>
               <div class="row">
@@ -103,7 +101,6 @@
                   <option>Italiano</option>
                 </select>
               </div>
-              <p class="row-note" data-reserve id="language-status" aria-live="polite" hidden><span data-saving hidden>Saving…</span><span data-saved hidden>Saved</span></p>
             </li>
             <li>
               <div class="row">
@@ -112,6 +109,7 @@
               </div>
             </li>
           </ul>
+          <p class="row-note" data-reserve id="account-status" aria-live="polite" hidden><span data-saving hidden>Saving…</span><span data-saved hidden>Saved</span></p>
         </form>
         <p class="group-footer">Changes save as you make them. Your email is the one you sign in with, so it can’t be changed here.</p>
       </section>
@@ -255,12 +253,13 @@
 
   function save(f) {
     var el = document.getElementById(f);
-    var note = document.getElementById(f + '-status');
+    var note = document.getElementById('account-status');   // one note under the group, for whichever field saves (2026-12-15)
     var saving = note.querySelector('[data-saving]');
     var done = note.querySelector('[data-saved]');
     var errNote = document.getElementById(f + '-error');
     if (errNote) errNote.hidden = true; // a new attempt replaces the old error
     window.clearTimeout(timers[f]);
+    window.clearTimeout(timers.note); note.removeAttribute('data-leaving');   // the note is shared: a new save keeps it, even mid-fade
     saving.hidden = false; done.hidden = true; note.hidden = false;
     timers[f] = window.setTimeout(function () {
       if (connectionFails()) {
@@ -271,7 +270,7 @@
       saved[f] = el.value;
       if (f === 'name') showIdentity(el.value);
       saving.hidden = true; done.hidden = false;
-      timers[f] = window.setTimeout(function () { window.onraceLeave(note, function () { note.hidden = true; }); }, 2000);   // leaves by opacity (Lesson 11 step 3)
+      timers.note = window.setTimeout(function () { window.onraceLeave(note, function () { if (saving.hidden) note.hidden = true; }); }, 2000);   // leaves by opacity (Lesson 11 step 3); not while another field is saving
     }, 700);
   }
   FIELDS.forEach(function (f) {

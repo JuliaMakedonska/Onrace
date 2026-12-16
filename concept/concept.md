@@ -1819,3 +1819,9 @@ Proven by removing the rule: the leave runs fail.
 - `check_live_map` measures a page below the breakpoint with the device's insets. Every marker must be clear of the header panel, the controls, the count, the zoom, the credit, the tab bar, the status bar and the home indicator, and the map must run edge to edge in both directions.
 - Its phone pin tap starts from the fitted view: Zoom in can carry the races out from under the panel's edge, as any zoom near an edge does.
 - Before and after at 390 and 820, in the viewer and on the page: `ui/review-map.html`.
+
+### Profile's note under the group (designer, 2026-12-15)
+
+**What was wrong.** The no-shift fix of the final check kept a "Saving… / Saved" line inside each editable row (Name, Country, Language). Those rows grew to about 79px, while Email stayed at 52.
+
+**Changed.** Every grouped row stays at `--grouped-row-min` (52px). Profile has one note, `#account-status` (`.row-note`, `aria-live="polite"`), as a footnote under the Account group, on the footnotes' line. Its one line is kept from the first paint (`data-reserve`), so "Saving…" and "Saved" appear in place without a shift, and the live region still announces them. The three fields share it: a new save keeps it showing, and it leaves only when no field is saving. The specimen (`#status-line`) shows the group with its note. `check_motion_live` still measures a Profile save with no shift without input.

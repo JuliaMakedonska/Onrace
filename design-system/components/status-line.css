@@ -19,7 +19,7 @@
    the accessibility tree, so the live region still announces it when it shows. Saved on Results list, Password changed
    on Sign in, a Profile row's Saving… and Saved (the tallest of the two: the spinner's line) */
 :is(.saved-status, .reset-done, .row-note)[data-reserve][hidden] { display: block; visibility: hidden; }
-.row-note[data-reserve] { min-height: calc(max(1lh, var(--icon-m)) + var(--space-2)); }   /* its line and its bottom padding (border-box) */
+.row-note[data-reserve] { min-height: max(1lh, var(--icon-m)); }   /* its one line, as tall as Saving… with its spinner, kept from the first paint */
 
 /* order 0700 */
 .row-note a, .field-error a { padding-block: calc((var(--target) - var(--size-proof)) / 2); }
@@ -35,7 +35,7 @@
 }
 
 /* order 1020 */
-.row-note { margin: 0; padding: 0 var(--space-4) var(--space-2); text-align: right; font-size: var(--size-proof); color: var(--text-secondary); }
+.row-note { margin: var(--space-2) var(--space-4) 0; text-align: start; font-size: var(--size-proof); color: var(--text-secondary); }   /* a footnote under the group, on the footnotes' line (2026-12-15; until then a note inside each editable row, which made those rows taller than Email) */
 .row-note[hidden] { display: none; }
 /* Motion (Lesson 11 step 3): a success settles into place, --move-sm, at --dur-base (voice.md → Success: the fact, no
    celebration): Saved on Results list, Password changed on Sign in, Saved in a Profile row. A Profile note leaves faster,
