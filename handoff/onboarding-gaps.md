@@ -289,3 +289,14 @@ Every line is addressed by its row number (`| 600 |`). The docs and records cite
 - A future React app, a translation file or Figma has no key to bind a string to.
 
 The copy needs stable keys (for example `race-browse.filters.clear-all`) that the docs, the screens and the code can reference, and a check that every key referenced exists.
+
+### Accessibility (from `a11y.md`, Lesson 12 step 4, 2026-12-16)
+
+What the checklist found only partly done, or never tried on a device. Listed, not fixed.
+- **Never on a device:** VoiceOver (iPhone and Mac), Full Keyboard Access, Larger Text (Dynamic Type through `-apple-system-body`, and the sizes above 200%), Reduce Transparency and Reduce Motion have each been tried only in headless Chrome, or not at all.
+- **Screen readers, no check:** nothing confirms that an accessible name starts with its visible label, that a failed field gets `aria-invalid` and `aria-describedby`, or that a status is announced. The reading order of the desktop's two panes and the map's floating cards was never listened to.
+- **Touch targets, no check:** the 44pt minimum is a token (`--target`) and a design rule; no build check measures a control.
+- **Reduce Transparency is never rendered:** the solid glass is checked as arithmetic, never drawn in a browser with the preference on.
+- **The map under reduced motion:** no check runs the live map with the preference on, so the camera's jump is checked only by reading `camera()`.
+- **1148:** the breakpoint's own width has no focus pass and no 200% text pass.
+- **Contrast pairs are listed by hand,** so a new ground is unchecked until its pair is added. Two old pairs named "Focus ring against the page" and "against a card" still measure `--text-primary`, from before the ring became amber (C4).
