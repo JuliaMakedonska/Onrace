@@ -389,6 +389,11 @@ if _k.returncode: sys.exit('check_kit failed: the build stops')
 _n = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/check_names.py')], capture_output=True, text=True)
 print(_n.stdout.strip())
 if _n.returncode: sys.exit('check_names failed (a renamed or deleted token, class or file is still named): the build stops')
+# the correspondence map (Lesson 12 step 3, 2026-12-16): handoff/map.md is what the screens, components, tokens and
+# microcopy.md give now; after a change, python3 scripts/build_handoff_map.py writes it again
+_h = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/build_handoff_map.py'), '--check'], capture_output=True, text=True)
+print((_h.stdout + _h.stderr).strip())
+if _h.returncode: sys.exit('check_handoff_map failed (handoff/map.md drifted from the code): the build stops')
 
 # ---------------------------------------------------------------- color rules (concept.md → Color rules)
 import math

@@ -227,7 +227,7 @@ Found while writing the behavior spec (step 2, [`spec/`](spec/README.md)). The p
 - Whether the list refetches on Back.
 - How long the Saved line lasts.
 - The desktop selects the saved result by its name, not its id.
-- `ui/inventory.md` → Inline error still lists the registration and link errors "in the action bar", but both pages use a Confirm alert.
+- ~~`ui/inventory.md` → Inline error still lists the registration and link errors "in the action bar", but both pages use a Confirm alert.~~ Closed in Lesson 12 step 3 (2026-12-16): Inline error lists only the sign-in screens; Sticky action bar and Confirm alert say the link errors are Confirm alerts.
 
 **Sign in, Sign up, Reset password, New password** ([`spec/auth.md`](spec/auth.md)):
 - Cancel on the gate always goes to Race browse (also `design-system/backlog.md`).

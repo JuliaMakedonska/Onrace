@@ -11,6 +11,8 @@ Lesson 12, step 2 (2026-12-16). What the prototype in `wireframes/` does, flow b
 | Sign in, Sign up, Reset password, New password | [`auth.md`](auth.md) | Sign in / Sign up, Reset password, New password | Flows 2–6 (the gate), 4, 6 |
 | Profile | [`profile.md`](profile.md) | Profile | Flow 5 |
 
+What each screen is built from, element by element, and which token moves what: [`../map.md`](../map.md). The words: [`../../voice.md`](../../voice.md) and [`../../microcopy.md`](../../microcopy.md).
+
 ## How to read a spec
 
 Every file has the same sections, in this order: Steps, States, Edge cases, Validation, Phone, tablet and desktop, What a static screen can't show, Open questions.
