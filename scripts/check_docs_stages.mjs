@@ -7,7 +7,9 @@
    children, the product; a stage cropped to its component keeps its full width inside the crop window, so widths and
    heights are compared too, except in the States cells ([data-nogeo]), whose width is the cell's. Any difference means the documentation's own CSS reached a specimen, and fails. It caught three such leaks while the docs were built (doc.css → Lesson 9 in concept.md).
    Run from the repo root: node scripts/check_docs_stages.mjs [--quiet]. build_stand.py runs it; exit 1 on a difference,
-   2 if Chrome isn't there, 3 if a page never settled (fonts or frames didn't load: not measured, so scripts/ship.sh retries). */
+   2 if Chrome isn't there, 3 if a page never settled (fonts or frames didn't load: not measured, so scripts/ship.sh retries).
+   Settled also means every stylesheet in (map-data.css, deferred, too) and no fade or other finite animation still
+   running anywhere on the page (2026-12-16), so the same tree always reads the same. */
 import { MAP_HOSTS } from './map_offline.mjs';
 import { spawn } from 'node:child_process'; import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, normalize, extname } from 'node:path';
@@ -44,8 +46,20 @@ const COLLECT = (geometry) => `(async () => { await document.fonts.ready;
   }
   // settled: every face loaded here and in every frame, and every frame styled (an unstyled frame reads Times)
   const docs = [document, ...[...document.querySelectorAll('iframe')].map(f => f.contentDocument).filter(Boolean)];
-  const settled = !paneLate && docs.every(d => faces.every(x => d.fonts.check(x)) && (d === document || d.defaultView.getComputedStyle(d.body).fontFamily.includes('Hanken')));
-  await new Promise(r => setTimeout(r, 300));
+  /* late files and fades (2026-12-16: a Saved line and a field error read mid-fade, opacity 0 against 1, once in a few
+     builds): every stylesheet in, the deferred ones included (map-data.css comes as a preload that turns into a
+     stylesheet when it arrives), and no finite animation or transition still running, here or in a frame. Loops (the
+     spinner, the skeleton's pulse) never end and are left out. A page that doesn't get there in 10s isn't settled: it's
+     loaded again, as a page whose fonts didn't come is */
+  const sheetsIn = () => docs.every(d => !d.querySelector('link[rel="preload"][as="style"]') && [...d.querySelectorAll('link[rel="stylesheet"]')].every(l => l.sheet));
+  const moving = () => docs.flatMap(d => d.getAnimations ? d.getAnimations() : []).filter(a => a.playState === 'running' || a.playState === 'pending').filter(a => { const t = a.effect && a.effect.getComputedTiming(); return t && isFinite(t.endTime); });
+  let still = false;
+  for (let i = 0; i < 200 && !still; i++) {
+    const m = moving();
+    if (sheetsIn() && !m.length) { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); still = sheetsIn() && !moving().length; }   // two frames with nothing moving: what a fade's end starts has started too
+    else await Promise.race([Promise.all(m.map(a => a.finished.catch(() => null))), new Promise(r => setTimeout(r, 50))]);
+  }
+  const settled = still && !paneLate && docs.every(d => faces.every(x => d.fonts.check(x)) && (d === document || d.defaultView.getComputedStyle(d.body).fontFamily.includes('Hanken')));
   const out = {};
   for (const st of document.querySelectorAll('.kit-state')) {
     const lab = st.getAttribute('data-label') || st.querySelector('.kit-label')?.textContent.trim(); const fr = st.querySelector('.kit-frame'); if (!fr || !lab || st.closest('[hidden]')) continue;
@@ -68,7 +82,7 @@ async function load(u, geometry) {
     if (r && r.settled) return r.out;
     await sl(1000);
   }
-  console.log(`check_docs_stages: ${u.split('/').pop()} never settled (fonts or frames didn't load): not measured, exit 3`);
+  console.log(`check_docs_stages: ${u.split('/').pop()} never settled (fonts, frames or stylesheets didn't load, or an animation never ended): not measured, exit 3`);
   ws.close(); srv.close(); ch.kill(); process.exit(3);
 }
 let pages = 0, stages = 0; const bad = [];

@@ -1839,3 +1839,13 @@ Proven by removing the rule: the leave runs fail.
 - **Named pins and count capsules.** A cluster is the number alone in a capsule, centred on its races ("2", named "2 races, zoom in"; row 607). It no longer looks like a pin with a leader and a dot.
 
 A desktop opened with `?view=map` changes nothing (`split-view.css` undoes the phone's rules). `check_live_map` now checks, at 390 and 820, that the largest region's races are all in view on load, and that the credit is closed on load, opens in view on a tap on the "i" and closes again. The specimen `#live-map` shows the "i" closed and open.
+
+### Stable checks before Lesson 12 (designer, 2026-12-16)
+
+**What was wrong.** Two checks failed now and then on a tree that otherwise passed. `check_motion_live` once counted a 0.0001 shift of Sign in's bar button: `document.fonts.ready` can resolve before a face the page uses has been asked for, so a late font swap counted as a shift "after the fonts". `check_docs_stages` twice read a Saved line and a field error mid-fade (opacity 0 against 1): it read the stages 300ms after the fonts and frames settled, whatever was still running.
+
+**Changed, with nothing loosened:**
+- `check_docs_stages` now treats a page as settled only when every stylesheet is in and no finite animation or transition is running, on the page or in any frame. That includes the deferred `map-data.css`, which arrives as a preload and becomes a stylesheet. It then waits two frames with nothing moving. Loops (the spinner, the skeleton's pulse) are left out. A page that doesn't settle is loaded again, as before, and one that never does exits 3. Every property is still compared on every stage.
+- `check_motion_live` still counts every shift without input from the moment the fonts are declared in. A run that found a shift while a font face finished after that point measured the font swap, not motion, so it runs again, up to three times. A shift that motion makes comes back in every clean run and fails. Three runs each spoiled by a late font fail too. A late stylesheet is not excused: a shift it makes, like the pins' jump when `map-data.css` came late (2026-12-15), still fails at once.
+
+**Proof:** each check ran five times in a row on the same tree, with no failure (motion 5/5, about 4 minutes each; docs stages 5/5, 2,400 stage-passes each).

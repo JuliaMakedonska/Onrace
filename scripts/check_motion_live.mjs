@@ -2,7 +2,8 @@
    headless Chrome with a person's input (CDP mouse and keys), at 390, 820 and 1440, normally and under reduced motion.
    - Nothing shifts without input: a status that shows a moment after load or after an action (Saved on Results list,
      Password changed on Sign in, a Profile row's Saving… and Saved, Add official result link's footnote) and every
-     loading → content page: no layout-shift entry without recent input once the fonts are in.
+     loading → content page: no layout-shift entry without recent input once the fonts are in. A run in which a font
+     face arrived after that found its shift in the font swap, not the motion: it's run again, up to three times.
    - A leaving element takes no taps: a second tap during the leave does nothing. Log result: Keep editing, then a tap
      where Discard was (the entry stays); Profile: Cancel, then a tap where Sign out was (still signed in); Race browse:
      Filters, Cancel, then a tap on the card under the sheet (no Race detail); on a desktop, the race card's Close, then a
@@ -47,6 +48,12 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { sessionStor
   try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__ls.push({ v: e.value, at: e.startTime, input: e.hadRecentInput,
     src: (e.sources || []).map(s => { const n = s.node; return (n && n.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\\s+/)[0] : '') : 'text') + ' ' + Math.round(s.previousRect.y) + '→' + Math.round(s.currentRect.y); }) }))).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
   document.fonts.ready.then(() => { window.__fonts = performance.now(); });
+  // a font face that finishes after the fonts were declared in (fonts.ready can resolve before a face the page uses was
+  // asked for): a shift in a run where one did is the font swap's, not motion's, and the run is done again (run() below).
+  // A stylesheet that arrives late is not excused: a shift it makes (the pins' jump when map-data.css came late,
+  // 2026-12-15) is a defect, and counts
+  window.__late = [];
+  document.fonts.addEventListener('loadingdone', () => window.__late.push(performance.now()));
   const loop = () => { try { for (const a of document.getAnimations()) window.__anims.add(a.animationName || a.transitionProperty || ''); } catch (e) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop);` });
 
 const fails = [];
@@ -70,7 +77,22 @@ for (const reduce of [false, true]) {
   for (const w of [390, 820, 1440]) {
     await size(w);
     const at = where(reduce);
-    const run = async (name, fn) => { runs++; errors.length = 0; try { await fn(); } catch (e) { fails.push(`${name} (${at}): ${e.message}`); } if (errors.length) fails.push(`${name} (${at}): a script threw: ${errors[0]}`); };
+    /* A run that found a shift while a font face arrived after the fonts were declared in (2026-12-16: a 0.0001 shift
+       of Sign in's bar button as a face swapped in, once in a few builds) measured the font swap, not the motion: it's
+       run again, up to three times. A shift that motion makes comes back in every clean run and fails; nothing else is
+       retried, and three runs each spoiled by a late font fail too. */
+    const run = async (name, fn) => {
+      runs++;
+      for (let t = 1; ; t++) {
+        errors.length = 0; let err = null;
+        try { await fn(); } catch (e) { err = e; }
+        const late = err && /shifted/.test(err.message) && await ev(`window.__late.some(x => x > window.__fonts)`);
+        if (late && t < 3) continue;
+        if (err) fails.push(`${name} (${at}): ${err.message}${late ? ' (a font arrived late in each of 3 runs)' : ''}`);
+        if (errors.length) fails.push(`${name} (${at}): a script threw: ${errors[0]}`);
+        return;
+      }
+    };
     // ---------------------------------------------------------------- nothing shifts without input
     await run('Results list, Saved', async () => { await open('results-list.html?saved=Berlin%20Marathon', 900); const s = await shifts(); if (s.length) throw new Error('"Saved" shifted the screen: ' + s.join(' | ')); });
     await run('Sign in, Password changed', async () => { await open('sign-in-sign-up.html?reset=done', 900); const s = await shifts(); if (s.length) throw new Error('"Password changed" shifted the form: ' + s.join(' | ')); });
