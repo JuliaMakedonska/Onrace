@@ -1,0 +1,184 @@
+# Onboarding gaps
+
+Lesson 12, step 1 (2026-12-16). I read this repository as a new developer who attended none of the lessons: from `README.md` to `CLAUDE.md`, `design-system/`, `wireframes/`, `scripts/` and the deploy. Below is every question I couldn't answer from the repo without someone explaining it out loud. **Nothing here is fixed.** This list sets the order of the handoff: each gap names what I found, what's unclear and where a newcomer goes wrong. The debt carried in from earlier lessons is listed at the end. It is recorded here, not fixed.
+
+The order runs from what blocks the first hour (what is the product, how do I run it) to what blocks the first change (how do I add a screen, a token or a word).
+
+---
+
+## 1. What is the product, and where does it start?
+
+**What I found.** `README.md` says "Live app: https://juliamakedonska.github.io/Onrace/". That URL serves the Vite scaffold (`index.html` → `src/main.js`, `counter.js`, the template's title "onrace"), not Onrace. The screens live in `wireframes/*.html` (10 screens, 35 state pages), with `wireframes/index.html` as their viewer. `CLAUDE.md` → Status says "Pre-implementation … `src/` is still the Vite scaffold". The README calls `workspace.html` "the project's entry point" and links it on `onrace-five.vercel.app`, not on GitHub Pages.
+
+**Unclear:**
+- **Which thing is "the product".** The `wireframes/` pages are full HTML/CSS/JS screens with sample data, live flows and a design system. Are they the product, a prototype to port into React (`CLAUDE.md` → Tech stack), or the spec for it? A developer needs to know whether to write React components that read `design-system/index.css`, or to keep extending the static pages.
+- **The name "wireframes".** The current, painted screens live in a folder called `wireframes/`, and the viewer's mode for them is "Design". "Wireframe" is the frozen Lesson 5 snapshot in `wireframes/_wireframe/`. Without the history, the folder name says the opposite of what it holds.
+- **Which entry point.** There are at least four: the Pages root (scaffold), `workspace.html` (the lessons), `wireframes/index.html` (the screen viewer) and `design-system/docs/` (the system). The README links all four and doesn't rank them.
+
+## 2. Which deploy is the product?
+
+**What I found.** Two hosts serve the site:
+- **GitHub Pages** (`juliamakedonska.github.io/Onrace/`), deployed by `.github/workflows/deploy.yml` on every push to `main`. It runs `npm ci && npm run build`, and Vite copies `public/` into `dist/` under `base: '/Onrace/'`.
+- **Vercel** (`onrace-five.vercel.app`). The README uses it for the workspace and every lesson overview, and `scripts/build_review_*.py` hard-code it (`LIVE = 'https://onrace-five.vercel.app/wireframes/'`). There's no `vercel.json` and no `.vercel/` in the repo, and no document says what deploys it, from which branch or with which settings.
+
+**Unclear:** which host is canonical; who owns the Vercel project; whether `ship.sh`, which waits only for the GitHub Pages run, ever confirms the Vercel deploy; and why the README mixes links to both hosts (the Lesson 10 and 11 overviews point at Vercel, the Lesson 7 to 9 overviews at Pages).
+
+## 3. How do I run it, and its checks, from a clean clone?
+
+**What I found.** There is no setup section anywhere. What I worked out from the scripts:
+- **Python 3**, standard library only (no `requirements.txt`; `colorlib` is local, in `scripts/concept/`). It runs on 3.9.6 here. The minimum version isn't stated.
+- **Node 18+** for the `.mjs` checks (they use the built-in `fetch` and `WebSocket`; stated only in a comment in `check_overflow.mjs`). Node 24 here. `package.json` lists only Vite, which none of the checks need.
+- **No Playwright.** The checks start the installed **Google Chrome** headless and drive it over the DevTools protocol. Chrome is looked for at four fixed paths (`/Applications/Google Chrome.app/…`, `/usr/bin/google-chrome`, `/usr/bin/chromium`, `/usr/bin/chromium-browser`). If it isn't there, the check exits 2, the build reports "SKIPPED" and writes no `.build-ok`, so nothing can be committed. The `.playwright-mcp/` folder (git-ignored) belongs to an editor tool, not the build. A newcomer who installs Playwright will have installed the wrong thing.
+- **Network access** to Google Fonts, jsdelivr (MapLibre) and OpenFreeMap (tiles). Without it the build fails with exit 3. `ship.sh` retries a font-only failure once.
+- **`gh`, signed in**, for `ship.sh`'s last step (`gh run list`, `gh run watch`).
+- **`git config core.hooksPath scripts/hooks`**, or `ship.sh` exits 5. It's documented in `CLAUDE.md` → Shipping, not in the README.
+
+**Unclear:**
+- **The one command to run the checks without shipping.** It is `python3 scripts/concept/build_stand.py`. The name says "stand" (the Lesson 6 concept page), but the script runs the whole build and every check.
+- **How long the build takes**, and that it rewrites many generated files (`design-system/index.css`, docs pages, review pages, `public/` mirrors). A clean clone shows a dirty tree after the first build only if something drifted, and nothing says whether that is expected.
+- **How to view the pages locally.** The checks serve the repo root over their own HTTP server, `npm run dev` serves the scaffold, and nothing says "open `wireframes/index.html` through a static server at the repo root".
+- **Whether the build runs off macOS.** Linux Chrome paths exist, but CI never runs the checks. The GitHub workflow only runs `vite build`, so the checks guard only this one machine.
+
+## 4. Source and copy: which file do I edit?
+
+**What I found.** Most published pages exist twice: a source folder (`wireframes/`, `ui/`, `concept/`, `design-system/docs/`, `ia.html`, `voice.html`) and a copy in `public/` (what Pages serves). `public/` is 146 MB, the size of `.git`. `build_stand.py` copies most folders: the docs, the examples, each review page listed by hand, `wireframes/*.md`, the viewer and `ia.html`. **It doesn't copy the screens** (`wireframes/*.html` → `public/wireframes/`). `wireframes/README.md` says "keep it in sync", by hand. The overflow, focus and motion checks serve the repo root and test `wireframes/`, not `public/wireframes/`. Today the two are identical, but nothing enforces it.
+
+**Unclear:** which side is the source for each folder (`ia.html`'s comment says "the published copy is always the source", yet the build copies the root file over it); which copies are made by the build and which by hand; and what happens if a newcomer edits `public/` directly. Today a screen edit can ship untested to `public/wireframes/`, or tested and not shipped.
+
+## 5. Where do I start reading?
+
+**What I found.** `CLAUDE.md` is the product brief and also the full lesson record: 346 lines, most of them a dated history (from "until Lesson 8 step 4…" to "since 2026-11-06…"). `concept/concept.md` is 1,853 lines, `DESIGN.md` 746, `microcopy.md` 688. The README's sources-of-truth table still says the look is "shown in `ui/kit.html`", which is now a redirect to `design-system/docs/specimens.html`. `handoff/README.md` says "Empty for now".
+
+**Unclear:** a reading order and the current state, without the history; which rules are in force and which are records (every "revised", "superseded", "retired" is inline); and why the build checks in `CLAUDE.md` are numbered 1–15, 17–23, then 16.
+
+## 6. How do I add a screen?
+
+**What I found.** `design-system/CONTRIBUTING.md` → A screen change gives part of the list. Following the scripts, a new screen touches at least:
+1. `wireframes/<screen>.html` plus a page per state (`-empty`, `-error`, `-loading`, `-check-inbox`), linking `design-system/index.css`, `theme.js`, `motion.js` (and `desktop.js`?) in the right order, with no style of its own.
+2. `wireframes/_screens.md` (its states and the job it closes), `sitemap.md` (entities and the traceability matrix), `flows.md`.
+3. `python3 scripts/build_wireframes_viewer.py`, which reads `_screens.md`, `sitemap.md` and `research/jtbd.md` for the viewer's tree. The viewer's zone notes are hand-written in `wireframes/index.html`.
+4. `scripts/screen_states.mjs` → `CAUSES`, for every URL switch the overflow and focus checks should walk.
+5. `microcopy.md` for every word, then `scripts/build_voice_html.py`.
+6. Its desktop home, if it's a detail or a form sheet (`design-system/tokens/desktop.js`).
+7. A hand copy to `public/wireframes/`.
+8. If it carries a pattern's classes, `ui/inventory.md` → Patterns map, or check 20 fails.
+
+**Unclear:** whether that list is complete; which `<head>` a screen needs (there's no template, though `design-system/patterns/tab-screen.html` and `pushed-screen` come close); how sample data and the "fetch" work (`window.RACE_CATALOG` in a screen's `<head>`, the reviewer switches `&fail=1`, `&empty=1`) and where they will be replaced by Supabase; and whether a new screen is a new screen or a Lesson-12 "example" (`design-system/examples/`) until the IA takes it.
+
+## 7. Where does a token come from, and where do I change one?
+
+**What I found.** `design-system/tokens/tokens.css` holds two levels: primitives (colors named by hue and CIE L*, such as `--amber-78`, and everything else by scale) and semantic roles (`--accent-fill`, `--dur-base`). Components read roles only. `design-system/index.css` is generated (tokens + `components/index.css`) and must never be edited. `DESIGN.md`'s frontmatter and `.impeccable/design.json` are also generated from `tokens.css`. Every token must be "signed on the stand", which means a reason row inside `scripts/concept/build_stand.py` (the Lesson 6 stand page). Counts must be named primitives (check 16).
+
+**Unclear:**
+- How L* names are computed, and what to name a new color (`colorlib.py`, but nothing says "run this").
+- Where exactly "signing" happens in `build_stand.py`, a 1,391-line script.
+- Which generated files appear in a diff after a token change, and whether to commit them (yes, as far as I can tell, but nothing says so).
+- How a token reaches a future React app: imported CSS, or the "common namespaces" for Figma that `CLAUDE.md` leaves undecided for Lesson 12.
+
+## 8. Why two themes, and which is the product?
+
+**What I found.** The product is **dark only** (decision C5). The light block (`:root[data-theme="light"]`, `?theme=light`, `theme.js`) is a **stress test from Lesson 8**: it proves that no component bypasses the roles. The build checks contrast and state ladders in both themes, and the viewer and the docs have a Light / Dark switch. "The light theme is a proof only … won't be polished."
+
+**Unclear without that history:**
+- Whether a new role needs a light value. It does (check 15), so every change costs two themes for a theme no user sees.
+- Whether light could ever ship.
+- Why the docs offer users a theme switch for a dark-only product.
+- What `color-scheme` the React app should declare.
+
+## 9. Component, pattern, example: where is the line?
+
+**What I found:**
+- A **component** is one CSS file in `design-system/components/`, a specimen in `docs/specimens.html`, rows in `ui/inventory.md` (Showcase map, Docs map, States map, Instances map, Docs navigation) and a generated page in `docs/components/`.
+- A **pattern** is an HTML page in `design-system/patterns/`, a composition that already stands on three or more screens, with no style of its own. The **exception** is Split view, which stands on two screens "by the designer's exception" and owns `split-view.css` and `split-view.js`.
+- An **example** is a screen the product doesn't have (`design-system/examples/`, Saved races), built only to test the system. It is held to a pattern's rules and kept out of the viewer and the flows.
+- Behavior lives in several places: `design-system/components/interactive-map.js`, `design-system/patterns/split-view.js` and `design-system/tokens/desktop.js`, `motion.js` and `theme.js`. Scripts sit inside `tokens/`.
+
+**Unclear:**
+- Where a new piece of behavior (JS) belongs.
+- Why the page scripts are inline in each screen.
+- Whether "pattern" means a composition (HTML) or a layout component (Split view has both).
+- What happens to an example when the product takes the screen.
+- That a "variant" (different look) and an "instance" (different words) are recorded in different maps. That rule is in `CONTRIBUTING.md` only.
+
+## 10. Product or history: what are all these pages?
+
+**What I found:**
+- **Review pages:** `ui/review-*.html`, 35 of them, most with a shot folder, mirrored to `public/ui/`. Before/after records of one change each. Several are **rebuilt on every build** by `scripts/build_review_*.py` (some from live shots), so a record can change after the fact. They're out of the design hook as "records, not product".
+- **The frozen wireframes:** `wireframes/_wireframe/`, the 35 pages byte for byte at commit `7347c27`. History: never edit them, never link them to the kit, never check them. The viewer still shows them in the "Wireframe" mode.
+- **The lesson overviews:** `public/*-overview.html`, `workspace.html`, `start.html`, `research.html`, `personas.html`, generated by `scripts/build_*_overview.py`, `lesson_page.py` and `lessons_nav.py`. Course material.
+- **The stand:** `concept/concept.html` and `concept/specimens.css`, `concept/stand.css`, `concept/first-screen.css`. The Lesson 6 concept page, still built, and the place where tokens are signed.
+- **Research:** `research/`, and the screenshots in `public/screens/` (45 competitor screenshots, which aren't screens of Onrace).
+
+**Unclear:**
+- Which of these a developer may delete, must keep building, or can ignore.
+- Whether the review pages and overviews belong in the product's deploy at all: they make up most of `public/`'s 146 MB and most of the build's work.
+- Whether "history" pages that the build regenerates are really history.
+- Which pages a handoff should hand off.
+
+## 11. What does `ship.sh` do, and why can a commit be refused?
+
+**What I found.** `scripts/ship.sh "message"` is the only way changes leave the machine:
+1. It checks that the hooks are installed (exit 5).
+2. It runs the full build. It retries once on a font-only failure (exit 3), stops on any other failure (exit 1), and stops if a check was skipped and so no `.build-ok` was written.
+3. It runs `git add -A` (everything in the tree, so stray files ship too) and commits (exit 4 if there's nothing to commit).
+4. It pushes to `main`. There are no branches or PRs.
+5. It waits for the Pages run (exit 7).
+
+`.build-ok` holds the tree hash of the working copy at the moment of a passing build. The `pre-commit` hook refuses any commit whose staged tree differs, and `pre-push` refuses any push whose HEAD differs.
+
+**Unclear without explanation:**
+- **Why a commit is refused.** Editing any file after the build, even a typo or a log, changes the tree, so the commit is refused. A missing Chrome skips a check, so the commit is refused. The message says "Run scripts/ship.sh", not which file changed.
+- **That `git commit` by hand never works**, and that `--no-verify` is forbidden but would still be stopped by `pre-push`.
+- **How to work on a branch** or open a PR. `ship.sh` pushes straight to `main`, and `main` deploys.
+- **That CI doesn't repeat the checks.** A push from another machine with the hooks off deploys unchecked.
+- **Where to read a failure:** `.build.log`, and `ship.sh` prints only a filtered summary.
+
+## 12. Where do the words come from, and how do I write new ones?
+
+**What I found:**
+- **`voice.md`** is the rulebook, in precedence order: Forbidden > Dictionary > Microcopy > Principles.
+- **`microcopy.md`** is a Markdown table of 609 numbered rows: row number, screen, zone, Before, After, Why, type, states, source, flags. It is rendered into `voice.html` by `scripts/build_voice_html.py`.
+- **The rule** is `microcopy.md` first, then the screen. The build checks that every word on a specimen, pattern, example and docs page is in `microcopy.md` (checks 11, 17, 20).
+
+**Unclear:**
+- **How to add a row.** The next number, which columns are required, what "Before" is for a new line, and how a script-only string or an accessible name is recorded. The "How it was built" section describes the 2026-09-26 extraction, not how to add to it.
+- **Whether screens are checked against `microcopy.md` at all.** The checks name specimens, patterns, examples and docs pages, and "zero mismatches" was last verified by hand on 2026-09-30.
+- **How copy reaches a future React app:** a string table, i18n keys, or copying from the table. Profile stores a language "[?]" with "no localization planned".
+- **Who approves a new word.** Decisions are recorded as "designer, date", but the process isn't written down.
+- **The missing keys** (debt, below).
+
+## 13. Product and data questions a developer will ask on day one
+
+- **Supabase:** "not yet created". There's no schema file, no RLS policies, no seed SQL and no environment variables, and the race catalog is a JS array in a page's `<head>`. Where should the schema live, and who seeds races "via SQL"?
+- **Timeline:** `CLAUDE.md` gives the MVP date as 2026-11-01, already past. Status: "Pre-implementation". Is there a new date, and is the handoff for building it?
+- **Platform:** the screens follow native iOS (HIG) metrics and conflicts C1–C7, but the stack is a responsive web app. Is a native app ever planned ("web-only for now")? And how literally should a web developer take the HIG rules?
+- **External services:** OpenFreeMap is free and as-is ("may be discontinued without notice"), MapLibre loads from jsdelivr at a fixed version (5.24.1), and the fonts come from Google Fonts. Who watches them, and is there a plan to self-host?
+- **Many `[?]` values** (glass and sheet radii, the 8-character password minimum, `--stack-w`, the `[?]`-flagged research). Is there one list of what's still unconfirmed?
+
+---
+
+## Debt: listed, not fixed
+
+### `design-system/backlog.md` → Lesson 12
+
+1. **`public/ia.html`, 102 design-hook findings:** undersized UI text ×30, side-tab accent borders ×14, gray text on a colored ground ×14, colors outside the system ×13, font sizes outside the scale ×8, skipped heading levels ×7, a kicker above a heading ×5, low contrast ×4, cramped padding ×2, radii outside the scale ×2, and one each of a font outside the system, an em-dash run and an aphoristic cadence.
+2. **`public/wireframes/index.html` (the viewer), 19 findings:** font sizes outside the scale ×5, cramped padding ×3, colors outside the system ×3, radii outside the scale ×3, fonts outside the system ×2, and one each of a kicker above a heading, low contrast and undersized UI text.
+3. **Measure blur under motion on a real iPhone:** the Filters sheet, the action sheet and the alerts carry backdrop blur while they move (`modal-sheet.css`, `action-sheet.css`, `confirm-alert.css`). If frames drop, move the blur onto a layer that doesn't move.
+4. **Run `/impeccable audit` on the docs pages:** the 94 hook findings on 20 component pages (cramped padding, the docs' monospace stack), and the cramped-padding finding on `.split-detail` (measured as a false positive) for the designer to ignore or not.
+
+### Known flaky checks (`check_motion_live.mjs`, non-blocking with one retry since 2026-12-16)
+
+1. **Race detail, loading → content at 1440. May be a real layout shift.** In about one full run in two, a sideways shift without input after the page has settled: once the Filters capsule and chips (`div.controls`, 0.0085), once those plus **two static pins moving** (0.0163, `a.map-pin` 467→463 and 400→389). The pins are hidden until `map-data.css` applies, so this isn't a late stylesheet. It is probably the race card's arrival changing the map's or the controls' layout box. If so, a person would see it. It needs a look before it's excused for good. At 390 and 820 the scenario is steady.
+2. **Sign in, Password changed at 390.** A 0.0001 shift of `button.bar-action`, seen once in a full build with no late font. It passed in 90 runs alone, so it depends on the order of scenarios or a cold start.
+3. **Race browse, the race card at 1440 under reduced motion.** Once, after Close and then Register during the leave, the card was still shown, or `race=` was still in the URL, 900 ms later. The likely cause was a second tap landing after the 200 ms leave, on a pin beneath. The check now taps only while a leave runs, so this may be fixed, but it stays non-blocking until full runs confirm it.
+
+The backlog's other open items (Lesson 11: Safari's swipe back, the map labels in Noto Sans, Firefox View Transitions; Lesson 10 step 6: focus after Filters closes, Race picker's ground, the alert at 200% text, Cancel on the sign-in gate; Examples: the Saved races gaps; `ui/review-layout.html` → Still open) are not part of the Lesson 12 list, but a newcomer will find them in the same file without an owner.
+
+### `microcopy.md` has row numbers, not stable keys
+
+Every line is addressed by its row number (`| 600 |`). The docs and records cite rows by number: `ui/inventory.md` "rows 99, 203, 370, 459", `CLAUDE.md` "rows 535–545", commit messages "rows 607–609". A number is a position in a table, not an identity:
+- A row inserted, deleted or renumbered silently changes what every reference means.
+- Nothing checks that a cited row still says what the citation assumes.
+- A future React app, a translation file or Figma has no key to bind a string to.
+
+The copy needs stable keys (for example `race-browse.filters.clear-all`) that the docs, the screens and the code can reference, and a check that every key referenced exists.
