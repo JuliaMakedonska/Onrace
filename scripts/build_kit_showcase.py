@@ -297,6 +297,7 @@ open(P, 'w').write(page)
 # ================================================================ the component pages (Lesson 9, step 2, 2026-11-04)
 DESIGN = open(os.path.join(ROOT, 'DESIGN.md')).read()
 MC = open(os.path.join(ROOT, 'microcopy.md')).read()
+MC = re.sub(r' `[a-z0-9.-]+` \|$', '', MC, flags=re.M)   # the rows' stable keys (2026-12-16) aren't product words
 def section(md, title):
     m = re.search(r'^## ' + re.escape(title) + r'\n(.*?)(?=^## |\Z)', md, flags=re.M | re.S)
     return m.group(1) if m else ''

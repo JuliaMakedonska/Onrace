@@ -97,10 +97,14 @@ for p in mparts[1:]:
     t,b=p.split('\n',1); msecs[t.strip()]=b
 rows=[]
 for l in M.split('\n'):
-    m=re.match(r'^\| (\d+) \|([^|]+)\|((?:[^|\\]|\\\|)*)\|(.*?)\|(.*?)\|(.*?)\|([^|]+)\|([^|]*)\|([^|]+)\|([^|]*)\|$',l)
+    m=re.match(r'^\| (\d+) \|([^|]+)\|((?:[^|\\]|\\\|)*)\|(.*?)\|(.*?)\|(.*?)\|([^|]+)\|([^|]*)\|([^|]+)\|([^|]*)\| `([a-z0-9.-]+)` \|$',l)
     if m:
-        n,scr,zone,b,a,why,typ,st,src,fl=[x.strip().replace('\\|','|') for x in m.groups()]
-        rows.append(dict(n=int(n),screen=scr,zone=zone,before=b,after=a,why=why,type=typ,states=st,source=src,flags=fl))
+        n,scr,zone,b,a,why,typ,st,src,fl,key=[x.strip().replace('\\|','|') for x in m.groups()]
+        rows.append(dict(n=int(n),screen=scr,zone=zone,before=b,after=a,why=why,type=typ,states=st,source=src,flags=fl,key=key))
+_numbered=[l for l in M.split('\n') if re.match(r'^\| \d+ \|',l)]
+_keys=[r['key'] for r in rows]
+assert len(rows)==len(_numbered), f'microcopy.md: {len(_numbered)-len(rows)} numbered rows without the 11 cells and a key in backticks (2026-12-16: every row has a stable key)'
+assert len(set(_keys))==len(_keys), 'microcopy.md: a key is used twice: ' + ', '.join(sorted({k for k in _keys if _keys.count(k)>1}))
 screens=list(dict.fromkeys(r['screen'] for r in rows))
 changed=sum(1 for r in rows if r['after'] not in ('unchanged','') )
 nprin=len(re.findall(r'^### \d+\.',secs['Principles'],re.M))
@@ -287,7 +291,7 @@ var SCREENS = {json.dumps(screens, ensure_ascii=False)};
         if (so === 'ours' && !ours(r)) return false;
         if (so === 'theirs' && ours(r)) return false;
         if (onlyCh && !isChanged(r)) return false;
-        if (t && (r.before + ' ' + r.after + ' ' + r.why + ' ' + r.zone + ' ' + r.type).toLowerCase().indexOf(t) === -1) return false;
+        if (t && (r.before + ' ' + r.after + ' ' + r.why + ' ' + r.zone + ' ' + r.type + ' ' + r.key).toLowerCase().indexOf(t) === -1) return false;
         return true;
       }});
       if (!rs.length) return;
@@ -304,7 +308,7 @@ var SCREENS = {json.dumps(screens, ensure_ascii=False)};
         else {{ at = 'unchanged'; }}
         var srcTag = ours(r) ? '' : '<br><span class="src theirs">' + e(r.source) + '</span>';
         var flags = r.flags ? '<br>' + r.flags.split(/\\s+/).filter(Boolean).map(function (f) {{ return '<span class="flag">' + e(f) + '</span>'; }}).join('') : '';
-        html += '<tr><td class="c-zone">' + hl(e(r.zone), term) + '</td><td>' + hl(mdi(r.before), term) + srcTag + flags + '</td><td class="c-after ' + cls + '">' + hl(at, term) + '</td><td class="c-why">' + hl(mdi(r.why), term) + '</td><td class="c-type">' + e(r.type) + '<br>' + e(r.states) + '</td></tr>';
+        html += '<tr><td class="c-zone">' + hl(e(r.zone), term) + '<br><code>' + hl(e(r.key), term) + '</code></td><td>' + hl(mdi(r.before), term) + srcTag + flags + '</td><td class="c-after ' + cls + '">' + hl(at, term) + '</td><td class="c-why">' + hl(mdi(r.why), term) + '</td><td class="c-type">' + e(r.type) + '<br>' + e(r.states) + '</td></tr>';
       }});
       html += '</tbody></table></div></details>';
     }});

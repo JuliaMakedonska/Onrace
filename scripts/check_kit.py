@@ -30,6 +30,7 @@ INV = open(os.path.join(ROOT, 'ui/inventory.md')).read()
 KIT_PATH = os.path.join(ROOT, 'design-system/docs/specimens.html')   # the hand-written specimens (index.html until the family restructure)
 KIT = open(KIT_PATH).read()
 MC = open(os.path.join(ROOT, 'microcopy.md')).read()
+MC = re.sub(r' `[a-z0-9.-]+` \|$', '', MC, flags=re.M)   # the rows' stable keys (2026-12-16) aren't product words
 fails = []
 
 def section(md, title):

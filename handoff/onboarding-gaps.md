@@ -137,7 +137,7 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 
 **What I found:**
 - **`voice.md`** is the rulebook, in precedence order: Forbidden > Dictionary > Microcopy > Principles.
-- **`microcopy.md`** is a Markdown table of 609 numbered rows: row number, screen, zone, Before, After, Why, type, states, source, flags. It is rendered into `voice.html` by `scripts/build_voice_html.py`.
+- **`microcopy.md`** is a Markdown table of 609 numbered rows: row number, screen, zone, Before, After, Why, type, states, source, flags and, since step 2, a stable key. It is rendered into `voice.html` by `scripts/build_voice_html.py`.
 - **The rule** is `microcopy.md` first, then the screen. The build checks that every word on a specimen, pattern, example and docs page is in `microcopy.md` (checks 11, 17, 20).
 
 **Unclear:**
@@ -145,7 +145,7 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 - **Whether screens are checked against `microcopy.md` at all.** The checks name specimens, patterns, examples and docs pages, and "zero mismatches" was last verified by hand on 2026-09-30.
 - **How copy reaches a future React app:** a string table, i18n keys, or copying from the table. Profile stores a language "[?]" with "no localization planned".
 - **Who approves a new word.** Decisions are recorded as "designer, date", but the process isn't written down.
-- **The missing keys** (debt, below).
+- **Lines with a slot.** A line that carries a value (a count, a domain, a race name) has one key per sample instance, not one key for the line with its slot. Examples: `results.list.row.self-reported-via-*`, `result.actions.button.open-official-result-*`, `browse.controls.button.filters-*`. Which key does the code use, and how are plurals written? (Found in step 2: [`spec/README.md`](spec/README.md).)
 
 ## 13. Product and data questions a developer will ask on day one
 
@@ -154,6 +154,94 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 - **Platform:** the screens follow native iOS (HIG) metrics and conflicts C1–C7, but the stack is a responsive web app. Is a native app ever planned ("web-only for now")? And how literally should a web developer take the HIG rules?
 - **External services:** OpenFreeMap is free and as-is ("may be discontinued without notice"), MapLibre loads from jsdelivr at a fixed version (5.24.1), and the fonts come from Google Fonts. Who watches them, and is there a plan to self-host?
 - **Many `[?]` values** (glass and sheet radii, the 8-character password minimum, `--stack-w`, the `[?]`-flagged research). Is there one list of what's still unconfirmed?
+
+## 14. Behavior the prototype doesn't define
+
+Found while writing the behavior spec (step 2, [`spec/`](spec/README.md)). The prototype is silent on each of these, so the spec leaves each one open rather than inventing an answer. Each flow's file lists them in full, with where it looked.
+
+**Across every flow:**
+- **Real failures.** Every error state stands for "the connection fails" (`navigator.onLine` or `&fail=1`). Which real failures map to which state (a timeout, a server or RLS rejection, a 5xx), and which line does each show? Is there a timeout, and is any retry automatic?
+- **Losing the connection after a page has loaded**, or in the middle of a request: nothing is defined.
+- **The session.** The prototype keeps one tab-scoped `sessionStorage` flag, checked only when a gated link is clicked. Where does the real session live? What happens when it expires on an owner-only screen or during a save? Should an owner-only page guard itself (a direct URL, Back after Sign out), and should a signed-in person be sent on from the gate?
+- **Focus and announcements in a single-page app.** Every state change is a page load in the prototype, and no page moves focus after an error. Where should focus go, and is a `role="alert"` present at page load enough?
+- **The rules that differ between flows** ([`spec/README.md`](spec/README.md) → Where the flows differ): when a field error clears, whether Save is disabled until the form is filled (motion moment #25 says yes for Log result and New password, and their pages say no), focus after an error, and Escape. Which is the rule?
+- **`http:` links.** Both link fields accept `http:`, while both errors ask for `https://`.
+- **The desktop cards don't check external links.** On a desktop, Register in the race card and Open official result in the result card have no link check and no alert (`split-view.js` loads the detail's markup, not its script).
+- **The gate on pushed screens.** In the desktop top bar on Race detail and Result detail, the Results and Profile tabs and Log result aren't `data-requires-auth`.
+- **Unknown, removed or someone else's race or result** (`?race=`, `?result=`, `?catalog=`): the prototype falls back to a sample, or its loading page never moves on.
+
+**Discover** ([`spec/discover.md`](spec/discover.md)):
+- Cancel on the Filters sheet doesn't revert its edits; a later search or chip removal applies them.
+- Dates are not checked: "from" after "to", or a cleared date, silently gives the empty state.
+- "Upcoming" is a fixed date range, not "from today".
+- The live map falls back to the static map with no message.
+- Sort isn't kept across reloads or filter changes.
+- The real search: matching, diacritics, live or on submit, and the chip's length.
+- Focus after Close on the desktop race card.
+- Whether a filter change announces its new count.
+- The registration alert says "Tap" on a pointer device.
+- Rows whose screen no longer shows them: `browse.pane-bar.button.map`, `browse.pane.heading.no-race-selected`.
+
+**Log a result** ([`spec/log-result.md`](spec/log-result.md)):
+- Duplicate results: warn, block or allow?
+- Required fields `[?]`, the finish time's format, a future race date, server-side validation.
+- Cancel while saving: the comment allows it, the markup doesn't. What happens to a save in flight?
+- Escape, or a click on the dimmed screen, over the Log result sheet.
+- What counts as a past race for Race picker (time zone, today).
+- The picker's search scope and paging.
+- Where the saved result appears on Results list.
+- Length limits for the race name and the link.
+- Stale "‹ My Results" comments in `log-result*.html`.
+
+**Add official result link** ([`spec/add-official-link.md`](spec/add-official-link.md)):
+- Its save has no busy state and no failure state. Is the typed link kept after a failed save?
+- The same link on two results.
+- A result that gained a link elsewhere while the sheet was open.
+- Focus after Cancel. The script's comment and its code disagree.
+- Back after Save reopens the sheet.
+- A tap on the scrim, and a focus trap.
+- No confirmation on Result detail after Save.
+- Refetching so the new link shows on both screens.
+
+**Results and result detail** ([`spec/results.md`](spec/results.md)):
+- The order: "newest first" by race date or by date logged, and the tie-break.
+- Paging.
+- The count line's key records four results where the list shows five (`results.card.text.4-results-newest-first`).
+- Copy link shows "copied" even when the copy failed.
+- Dismiss on the link error leaves `?cause=link` in the URL.
+- No way to deselect a result on a desktop.
+- Whether the list refetches on Back.
+- How long the Saved line lasts.
+- The desktop selects the saved result by its name, not its id.
+- `ui/inventory.md` → Inline error still lists the registration and link errors "in the action bar", but both pages use a Confirm alert.
+
+**Sign in, Sign up, Reset password, New password** ([`spec/auth.md`](spec/auth.md)):
+- Cancel on the gate always goes to Race browse (also `design-system/backlog.md`).
+- New password's Save is never disabled.
+- Sign up shows the 8-character hint but doesn't check it on the client; New password does. Is the minimum 8 `[?]`?
+- How long confirmation links, reset links and the recovery session last.
+- The sign-up resend has no failure, rate-limit or cooldown branch.
+- No rate limit on sign-in or sign-up.
+- An already-registered email: Supabase may answer as if the sign-up succeeded.
+- Cancel during a request.
+- A link opened on another device, where there is no `next`.
+- No Escape on the Check inbox pages or the expired-confirmation error.
+- New password's field errors don't clear on input.
+- Wrong credentials and a dropped connection share one message.
+- No product error for a malformed email; only the browser's bubble.
+- No transition between auth pages besides the push.
+
+**Profile** ([`spec/profile.md`](spec/profile.md)):
+- Name rules: empty, whitespace, length.
+- The initials rule: one word, three words, non-Latin names.
+- A new account's empty profile.
+- When one field's save fails, another field's save in flight, and responses arriving out of order.
+- Sign out during a save.
+- A long name in the Identity block.
+- Tab labels in the desktop top bar of Race detail and Result detail have no microcopy rows.
+- Changing the email.
+- The real country and language lists, and what is stored.
+- Account deletion: out of scope, or missing?
 
 ---
 
@@ -174,7 +262,12 @@ The order runs from what blocks the first hour (what is the product, how do I ru
 
 The backlog's other open items (Lesson 11: Safari's swipe back, the map labels in Noto Sans, Firefox View Transitions; Lesson 10 step 6: focus after Filters closes, Race picker's ground, the alert at 200% text, Cancel on the sign-in gate; Examples: the Saved races gaps; `ui/review-layout.html` → Still open) are not part of the Lesson 12 list, but a newcomer will find them in the same file without an owner.
 
-### `microcopy.md` has row numbers, not stable keys
+### `microcopy.md` has row numbers, not stable keys (closed in step 2, 2026-12-16)
+
+**Closed:** every row now has a stable key in its last column, and from now on the key is the reference (`microcopy.md` → Keys). The row numbers stay, so the citations below still resolve. Still open: nothing checks that a key cited in a doc or a spec exists, and lines with a slot have per-instance keys (section 12).
+
+As found in step 1:
+
 
 Every line is addressed by its row number (`| 600 |`). The docs and records cite rows by number: `ui/inventory.md` "rows 99, 203, 370, 459", `CLAUDE.md` "rows 535–545", commit messages "rows 607–609". A number is a position in a table, not an identity:
 - A row inserted, deleted or renumbered silently changes what every reference means.

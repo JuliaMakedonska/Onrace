@@ -8,7 +8,7 @@ A screen (`wireframes/*.html`) only assembles what the system already has. If a 
 
 - **Read the sources of truth** (`CLAUDE.md` → Sources of truth): the look is `design-system/`, the words are `microcopy.md`, the structure is `wireframes/`, the decisions are `concept/concept.md`.
 - **A decision is recorded before it's built:** a dated entry in `concept/concept.md` with what was decided, by whom and why. If a question is still open there, answer it there first.
-- **Words first:** every product line goes into `microcopy.md` first, then `python3 scripts/build_voice_html.py`. No word reaches a screen, a specimen or a pattern without a row there (build checks 11 and 20).
+- **Words first:** every product line goes into `microcopy.md` first, then `python3 scripts/build_voice_html.py`. No word reaches a screen, a specimen or a pattern without a row there (build checks 11 and 20). A new row gets a new stable key in its last column, and from now on a line is cited by its key, not its row number (`microcopy.md` → Keys; `build_voice_html.py` stops on a row without a key or a key used twice).
 
 ## Which kind of change is it?
 
