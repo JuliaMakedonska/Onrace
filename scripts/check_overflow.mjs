@@ -60,12 +60,15 @@ const ONE_LINE = '.sort-toggle, .filters-trigger, .controls .view-btn, .chips-ro
 const FONTS = ['Schibsted Grotesk', 'Hanken Grotesk'];   // the kit's two families (fonts load from each page's <head>)
 const CHECK = `(async () => {
   await document.fonts.ready;
+  // visually hidden by a component's CSS, not by the class (Race browse's title and count in a Map view, 2026-12-16): the
+  // same clipped box, kept for assistive tech, so skipped as .visually-hidden is
+  document.querySelectorAll('body *').forEach(e => { if (getComputedStyle(e).clipPath === 'inset(50%)') e.setAttribute('data-vh', ''); });
   const W = innerWidth, bad = [];
   const name = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].join('.') : '');
   // fonts: every (family, weight) the page renders text in needs a loaded face
   const used = new Map();
   for (const el of document.querySelectorAll('body *')) {
-    if (!el.getClientRects().length || el.closest('.visually-hidden') || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (!el.getClientRects().length || el.closest('.visually-hidden, [data-vh]') || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
     const cs = getComputedStyle(el), fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
     if (${JSON.stringify(FONTS)}.includes(fam) && !used.has(fam + ' ' + cs.fontWeight)) used.set(fam + ' ' + cs.fontWeight, el);
   }
@@ -80,7 +83,7 @@ const CHECK = `(async () => {
     const rects = [];   // the line boxes of its visible text (a font-size 0 mark, like the chips' "×", isn't text on screen)
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let t; (t = walk.nextNode());) {
-      if (!t.textContent.trim() || parseFloat(getComputedStyle(t.parentElement).fontSize) === 0 || t.parentElement.closest('.visually-hidden')) continue;
+      if (!t.textContent.trim() || parseFloat(getComputedStyle(t.parentElement).fontSize) === 0 || t.parentElement.closest('.visually-hidden, [data-vh]')) continue;
       const r = document.createRange(); r.selectNodeContents(t); rects.push(...[...r.getClientRects()].filter(x => x.width > 0));
     }
     const firstBottom = Math.min(...rects.map(x => x.bottom));
@@ -93,7 +96,7 @@ const CHECK = `(async () => {
     if (cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
     if (r.width <= 1 && r.height <= 1) continue;                     // visually hidden text
-    if (el.closest('.visually-hidden')) continue;                     // clipped to 1px with it (a busy button's hidden label)
+    if (el.closest('.visually-hidden, [data-vh]')) continue;                     // clipped to 1px with it (a busy button's hidden label)
     if (el.closest('.sheet:not(.open)') || el.closest('dialog:not([open])')) continue;   // off-screen until opened
     if (el.closest('.an-window.is-cropped')) continue;   // the docs' crop window hides the rest of a stage on purpose (its own whole stage is measured on specimens.html)
     if (el.parentElement && el.parentElement.closest('.bar-title')) continue;   // a top bar's title truncates with its "…" (Lesson 10 step 4): the words past it are cut on purpose
@@ -112,7 +115,7 @@ const CHECK = `(async () => {
       if (!b.getClientRects().length || getComputedStyle(b).visibility === 'hidden') continue;
       const words = [];   // the button's visible words (its screen-reader-only part is 1px, off to the side)
       for (const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); w.nextNode();) {
-        if (!w.currentNode.textContent.trim() || w.currentNode.parentElement.closest('.visually-hidden')) continue;
+        if (!w.currentNode.textContent.trim() || w.currentNode.parentElement.closest('.visually-hidden, [data-vh]')) continue;
         const br = document.createRange(); br.selectNodeContents(w.currentNode); words.push(...[...br.getClientRects()].filter(x => x.width > 0));
       }
       if (tr.some(x => words.some(y => x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5))) bad.push('the top bar title "' + t.textContent.trim() + '" runs under "' + b.textContent.trim().replace(/\\s+/g, ' ') + '"');
@@ -123,7 +126,7 @@ const CHECK = `(async () => {
   for (const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), _ = 0; ;) {
     const tn = walk.nextNode(); if (!tn) break;
     const p = tn.parentElement;
-    if (!tn.textContent.trim() || !p || !p.getClientRects().length || p.closest('.visually-hidden, .sheet:not(.open), dialog:not([open]), [hidden], .an-window.is-cropped, script, style, noscript') || getComputedStyle(p).visibility === 'hidden') continue;
+    if (!tn.textContent.trim() || !p || !p.getClientRects().length || p.closest('.visually-hidden, [data-vh], .sheet:not(.open), dialog:not([open]), [hidden], .an-window.is-cropped, script, style, noscript') || getComputedStyle(p).visibility === 'hidden') continue;
     if (parseFloat(getComputedStyle(p).fontSize) === 0) continue;
     const rr = document.createRange(); rr.selectNodeContents(tn);
     const lines = [...rr.getClientRects()].filter(x => x.width > 0);

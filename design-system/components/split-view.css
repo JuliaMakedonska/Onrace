@@ -95,7 +95,22 @@
   }
   .split-view:has(.map-area) > .top-bar--large { display: none; }   /* the title is in the list card */
   body > .phone-screen.split-view:has(.map-area) > main { display: contents; }   /* its parts are the cards' (heavier than the phone's map grid, static-map.css) */
-  .split-view:has(.map-area) > main::before { content: none; }   /* the phone's floating header panel (static-map.css): the list card is the desktop's */
+  /* what a phone's and a tablet's Map view changes (static-map.css, 2026-12-16) undone: a desktop shows the list and the map
+     at once, so a ?view=map in the URL changes nothing here. The title and the count are the list card's, drawn; the
+     search, Filters and the chips keep their own grounds (Filters and the chips float with their shadow, below) */
+  .split-view:has(.map-area) > main > header h1, .split-view:has(.map-area) > main > .results-row { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+  .split-view:has(.map-area) > main > :is(header, .controls) { pointer-events: auto; }
+  .split-view:has(.map-area) > main > header .race-search input { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 var(--border) var(--boundary); }
+  .split-view:has(.map-area) > main > header .race-search input:is(:active, .is-pressed) { box-shadow: inset 0 0 0 var(--border) var(--boundary-pressed); }
+  .split-view:has(.map-area) > main > header .race-search input:is(:focus-visible, .is-focus) { box-shadow: none; }
+  .split-view:has(.map-area) > main > .controls :is(.filters-trigger, .chips-row .chip) { background: var(--raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .split-view:has(.map-area) > main > .controls :is(.filters-trigger, .chips-row .chip):is(:active, .is-pressed) { background: var(--raised-pressed); }
+  .split-view:has(.map-area) > main > .controls .filters-trigger[aria-expanded="true"] { background: var(--selected); }
+  .split-view:has(.map-area) > main > .controls .clear-all { padding: 0 var(--space-1); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  @media (hover: hover) {
+    .split-view:has(.map-area) > main > header .race-search input:is(:hover, .is-hover) { box-shadow: inset 0 0 0 var(--border) var(--boundary-hover); }
+    .split-view:has(.map-area) > main > .controls :is(.filters-trigger, .chips-row .chip):is(:hover, .is-hover) { background: var(--raised-hover); }
+  }
   .split-view:has(.map-area)::before {   /* the list card's ground, behind its parts */
     content: "";
     grid-column: 1;

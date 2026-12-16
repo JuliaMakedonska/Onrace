@@ -4,7 +4,9 @@
    (scripts/map_offline.mjs). Race browse at 390 and 820 (Map chosen) and at 1440, dark, in headless Chrome over local HTTP:
    - the map loads: the frame is marked data-live, the static pins step aside;
    - every race the filters keep is on the map, as a marker or in a cluster, and every marker and cluster is a button
-     whose name starts with its visible label (WCAG 2.5.3); the zoom buttons are named;
+     whose name starts with its visible label (WCAG 2.5.3); the zoom buttons are named; on a phone and a tablet
+     (2026-12-16) the races framed on load are those of the region with the most races (chained within REGION_KM, as
+     interactive-map.js), all of them in view, and the credit is behind the "i" (Map data credits), which opens it in view;
    - MapLibre's classes and inline styles sit inside .map-live, the map's container, and nowhere else on the page;
    - the keyboard reaches them: Tab from the map goes to a marker;
    - a cluster, tapped, parts into its races (as many single markers as it held);
@@ -69,7 +71,7 @@ const shoot = async (key, w, h, title) => {
 // every marker whole, inside the map, under nothing that floats over it, and hit where its label stands
 const PLACE = `(() => {
   const m = document.querySelector('.map-live').getBoundingClientRect(), f = [];
-  const over = [...document.querySelectorAll('body > .bottom-nav, body > .phone-screen > main > header:not(.top-bar), .controls, .results-row, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-credit, .split-view:has(.map-area) > main > header, .split-view:has(.map-area) .list-area, .split-detail')]
+  const over = [...document.querySelectorAll('body > .bottom-nav, body > .phone-screen > .top-bar--large, body > .phone-screen > main > header:not(.top-bar), .controls, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-info, .map-live .map-credit, .split-view:has(.map-area) > main > header, .split-view:has(.map-area) .list-area, .split-detail')]
     .map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && getComputedStyle(e).visibility !== 'hidden');
   // the device's bars, which the map runs under on a phone and a tablet (2026-12-15): the status bar and the home indicator
   const css = n => { const p = document.createElement('div'); p.style.height = 'var(' + n + ')'; document.body.appendChild(p); const v = p.getBoundingClientRect().height; p.remove(); return v; };
@@ -79,14 +81,16 @@ const PLACE = `(() => {
   for (const k of document.querySelectorAll('.map-live .map-marker')) {
     const s = k.querySelector('span').getBoundingClientRect(), b = k.getBoundingClientRect();
     const r = { left: s.left, right: s.right, top: s.top, bottom: b.bottom }, name = k.textContent.trim();
+    if (r.right < m.left || r.left > m.right || r.bottom < m.top || r.top > m.bottom) continue;   // wholly off the map: another region, a pan away (a phone and a tablet frame one region, 2026-12-16)
     if (r.left < m.left - 0.5 || r.right > m.right + 0.5 || r.top < m.top - 0.5 || r.bottom > m.bottom + 0.5) { f.push(name + ' is cut by the map\\'s edge'); continue; }
     const hit = over.find(([e, o]) => r.left < o.right - 0.5 && r.right > o.left + 0.5 && r.top < o.bottom - 0.5 && r.bottom > o.top + 0.5);
     if (hit) { f.push(name + ' lies under ' + (hit[0].className || hit[0].tagName).toString().split(' ')[0]); continue; }
     const at = document.elementFromPoint((s.left + s.right) / 2, (s.top + s.bottom) / 2);
     if (!at || !k.contains(at)) f.push(name + ': a tap on its label lands on ' + (at ? at.tagName.toLowerCase() + '.' + String(at.className).split(' ')[0] : 'nothing'));
   }
-  for (const z of document.querySelectorAll('.map-live .map-zoom button')) {
-    const r = z.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+  for (const z of document.querySelectorAll('.map-live .map-zoom button, .map-live .map-info')) {
+    const r = z.getBoundingClientRect(); if (!r.width) continue;
+    const at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     if (!at || !z.contains(at)) f.push(z.getAttribute('aria-label') + ' doesn\\'t take a tap where it stands');
   }
   return { f, m: [m.left, m.top, m.right, m.bottom] };
@@ -135,11 +139,33 @@ async function run(w, h, q) {
     const inClusters = ms.filter(m => m.classList.contains('map-marker--cluster')).reduce((n, m) => n + parseInt(m.textContent, 10), 0);
     const zoom = [...document.querySelectorAll('.map-live .map-zoom button')].map(b => b.getAttribute('aria-label'));
     const credit = (document.querySelector('.map-live .map-credit') || {}).textContent || '';
-    return { races: races.length, markers: ms.length, named: named.length, singles, inClusters, zoom, credit };
+    // the races in view: the region with the most races on a phone and a tablet (interactive-map.js region(), 2026-12-16), every race on a desktop
+    const m = document.querySelector('.map-live').getBoundingClientRect();
+    const inside = k => { const r = k.getBoundingClientRect(); return r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom; };
+    const seen = ms.filter(inside).reduce((n, k) => n + (k.hasAttribute('data-race') ? 1 : parseInt(k.textContent, 10)), 0);
+    const ll = [...document.querySelectorAll('.map-pin')].filter(p => !p.hidden).map(p => { const v = p.getAttribute('data-lnglat').split(',').map(parseFloat); return { lng: v[0], lat: v[1] }; });
+    const km = (a, b) => { const r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lng - a.lng) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); };
+    const g = ll.map((_, i) => i), root = i => { while (g[i] !== i) i = g[i]; return i; };
+    ll.forEach((a, i) => ll.forEach((b, j) => { if (j > i && km(a, b) < 2000) g[root(j)] = root(i); }));
+    const size = {}; ll.forEach((_, i) => { size[root(i)] = (size[root(i)] || 0) + 1; });
+    const region = Math.max(0, ...Object.values(size));
+    const info = document.querySelector('.map-live .map-info');
+    return { races: races.length, markers: ms.length, named: named.length, singles, inClusters, zoom, credit, seen, region, info: info && [info.getAttribute('aria-label'), !!info.getClientRects().length] };
   })()`);
   if (s.markers === 0) f.push('no marker on the map');
   if (s.named !== s.markers) f.push(`${s.markers - s.named} of ${s.markers} markers aren't buttons named by their label`);
-  if (s.singles.length + s.inClusters !== s.races) f.push(`${s.races} races, but ${s.singles.length} markers and ${s.inClusters} in clusters`);
+  if (w >= 1148 && s.singles.length + s.inClusters !== s.races) f.push(`${s.races} races, but ${s.singles.length} markers and ${s.inClusters} in clusters`);
+  if (w >= 1148 && s.seen !== s.races) f.push(`${s.races} races, but ${s.seen} in view on load`);
+  if (w < 1148 && s.seen !== s.region) f.push(`the region with the most races holds ${s.region}, but ${s.seen} are in view on load`);
+  if (w < 1148) {   // the credit behind the "i": closed on load, a tap opens it in view, a second closes it
+    if (!s.info || s.info[0] !== 'Map data credits' || !s.info[1]) f.push('no "i" named Map data credits on the map');
+    else {
+      const c = await ev(`(() => { const i = document.querySelector('.map-live .map-info'), c = document.querySelector('.map-live .map-credit'), m = document.querySelector('.map-live').getBoundingClientRect(); const closed = !c.getClientRects().length; i.click(); const r = c.getBoundingClientRect(), open = !!c.getClientRects().length && r.left >= m.left && r.right <= m.right && r.top >= m.top && r.bottom <= m.bottom && i.getAttribute('aria-expanded') === 'true'; i.click(); return [closed, open, !c.getClientRects().length]; })()`);
+      if (!c[0]) f.push('the credit shows before the "i" is tapped');
+      if (!c[1]) f.push('a tap on the "i" doesn\'t open the credit in view');
+      if (!c[2]) f.push('a second tap on the "i" doesn\'t close the credit');
+    }
+  }
   if (s.zoom.join() !== 'Zoom in,Zoom out') f.push('the zoom buttons aren\'t named Zoom in and Zoom out: ' + s.zoom.join());
   if (!/OpenStreetMap/.test(s.credit)) f.push('no OpenStreetMap credit');
   // the scoped exception, at run time: MapLibre's classes and inline styles live inside the live map's container only
@@ -286,4 +312,4 @@ for (const viewer of [false, true]) {
 if (SHOTS) writeFileSync(join(SHOTS, 'shots.json'), JSON.stringify(shots, null, 1));
 if (out.length && !out.every(o => o.includes('static map stood in'))) { console.log('check_live_map: FAIL\n  ' + out.join('\n  ')); done(1); }
 else if (net) { console.log('check_live_map: the live map couldn\'t load (network): ' + out.join('; ')); done(3); }
-else { console.log('check_live_map: pass (390, 820 and 1440, and 1440 with a race chosen: the map loads, edge to edge below a desktop; every race a named button or in a cluster, each drawn whole, under nothing that floats over the map and tappable; the zoom tappable; the map takes the pointer and the wheel; Tab reaches the markers, a cluster parts into its races, the chosen race Selected; Log result inside the top bar)'); done(0); }
+else { console.log('check_live_map: pass (390, 820 and 1440, and 1440 with a race chosen: the map loads, edge to edge below a desktop; every race a named button or in a cluster, on a phone and a tablet the region with the most races in view and the credit behind the "i", each drawn whole, under nothing that floats over the map and tappable; the zoom tappable; the map takes the pointer and the wheel; Tab reaches the markers, a cluster parts into its races, the chosen race Selected; Log result inside the top bar)'); done(0); }

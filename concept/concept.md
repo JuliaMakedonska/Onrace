@@ -1825,3 +1825,17 @@ Proven by removing the rule: the leave runs fail.
 **What was wrong.** The no-shift fix of the final check kept a "Saving… / Saved" line inside each editable row (Name, Country, Language). Those rows grew to about 79px, while Email stayed at 52.
 
 **Changed.** Every grouped row stays at `--grouped-row-min` (52px). Profile has one note, `#account-status` (`.row-note`, `aria-live="polite"`), as a footnote under the Account group, on the footnotes' line. Its one line is kept from the first paint (`data-reserve`), so "Saving…" and "Saved" appear in place without a shift, and the live region still announces them. The three fields share it: a new save keeps it showing, and it leaves only when no field is saving. The specimen (`#status-line`) shows the group with its note. `check_motion_live` still measures a Profile save with no shift without input.
+
+### The Map view rework, phone and tablet (designer, 2026-12-16)
+
+**What was wrong.** The phone's and the tablet's Map view still had the List view's header on top of it, as one big glass card (the large title, the search, Filters, List/Map), with "7 races" as a glass label under it and the full credit as a line of text over the map. At a phone's width the map fitted every race in the world, so it showed two clusters ("4 races", "3 races") and not one race by name.
+
+**Changed** (as Apple Maps; `DESIGN.md` → Width → The Map view rework):
+- **The title collapses into the bar.** In the Map view the top bar starts in its collapsed state (glass, the small title), since nothing scrolls there. The h1 stays for assistive tech.
+- **Separate glass capsules, no card.** The search, Filters, List/Map, each chip and Clear all filters each float on their own glass, with the map between them. A drag in the gaps moves the map (`static-map.css`).
+- **No "7 races" label.** The count's live region stays, visually hidden, so a filter change is still announced. The overflow check now skips a box that a component's CSS hides this way, as it skips `.visually-hidden`.
+- **The "i".** The credit sits behind a 44pt glass "i" (`.map-info`, `--icon-info`, Solar's info-circle Linear, named "Map data credits"; `microcopy.md` row 609). The "i" opens it above itself; the "i" again, Escape or a tap on the map closes it. On a desktop the credit stays in the corner.
+- **Framing on the region with the most races.** Races chained within 2000 km [?] are one region. The live map fits the largest region on load and on a resize (`interactive-map.js` `region()`): 4 in North America against 3 in Europe, so the map opens on Dallas, Chicago and Killington with Boston. A desktop still fits every race.
+- **Named pins and count capsules.** A cluster is the number alone in a capsule, centred on its races ("2", named "2 races, zoom in"; row 607). It no longer looks like a pin with a leader and a dot.
+
+A desktop opened with `?view=map` changes nothing (`split-view.css` undoes the phone's rules). `check_live_map` now checks, at 390 and 820, that the largest region's races are all in view on load, and that the credit is closed on load, opens in view on a tap on the "i" and closes again. The specimen `#live-map` shows the "i" closed and open.

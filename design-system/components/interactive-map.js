@@ -6,15 +6,19 @@
    - The style is built here from the map roles in tokens.css (--map-water, --map-land, --map-lines, --text-secondary),
      read from the page, so it follows the theme; the tiles are OpenFreeMap's (OpenMapTiles schema, no API key). The
      glyphs for the few place labels are OpenFreeMap's Noto Sans: a map draws its labels on the GPU, so the page's own
-     fonts can't be used there.
+     fonts can't be used there. The credit OpenFreeMap asks for is behind an "i" button on a phone and a tablet (the way
+     MapLibre's compact attribution and Apple Maps keep the map clear; 2026-12-16), in the corner on a desktop.
    - The races are the static pins already on the page (their names, their filter, their link): each becomes a marker
      button with the same name; a tap on it is a tap on its pin, so a phone opens Race detail and a desktop chooses the
-     race in its pane (split-view.js), as before. Races too close to tell apart cluster into a bubble; a tap zooms in.
+     race in its pane (split-view.js), as before. Races too close to tell apart cluster into a count capsule (the number
+     only, centred on them; 2026-12-16); a tap zooms in.
    - The camera, MapLibre's one exception to the motion check (scripts/build_components.py): every move goes through
      camera() below, which reads the duration and the curve from the tokens (--dur-slow and --ease-standard for flyTo,
      --dur-base for a zoom step) and, under reduced motion, jumps instead. Nothing sets essential: true, so MapLibre's own
      reduced-motion rule holds too. The map fits the filtered races on load, with no animation; choosing a race flies
-     there; nothing moves the camera for show.
+     there; nothing moves the camera for show. On a phone and a tablet (2026-12-16) it fits the region with the most of
+     them, not all of them: the whole world at a phone's width is two clusters and no name, while one region shows its
+     races by name, and the rest are a pinch away (region() below). A desktop's open map fits them all.
    - Fallback: no WebGL, or the library, the style or the first tiles not in within TIMEOUT: the live map is removed and
      the static map with its pins stays, as it was. The build's checks run that way (they block the network); one check
      (scripts/check_live_map.mjs) loads the live map. */
@@ -23,6 +27,7 @@
   var TILES = 'https://tiles.openfreemap.org/planet';
   var GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
   var TIMEOUT = 12000;   // ms: the library, the style and the first tiles all drawn; past it, the static map stays
+  var REGION_KM = 2000;   // races closer than this, in a chain, are one region [?]: a continent's races, never an ocean apart
   var frame = document.querySelector('.map-placeholder.has-pins');
   if (!frame) return;
   var html = document.documentElement;
@@ -66,10 +71,10 @@
         return r.width && r.height && r.right > m.left + left + 1 && r.left < m.right && r.bottom > m.top && r.top < m.bottom;
       });
     }
-    // what floats in the map's top half covers it from the top, the rest from the bottom: the header's glass panel on a
-    // phone and a tablet (the map runs under it since 2026-12-15), the count, the Filters capsule and chips, the zoom,
-    // the credit, the tab bar
-    over('main > header:not(.top-bar), .results-row, .controls, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-credit, body > .bottom-nav').forEach(function (r) {
+    // what floats in the map's top half covers it from the top, the rest from the bottom: on a phone and a tablet the
+    // collapsed top bar, the search and the controls' capsules (the map runs under them since 2026-12-15); the Filters
+    // capsule and chips; the zoom, the "i" and the credit; the tab bar
+    over('.top-bar--large, main > header:not(.top-bar), .controls, .controls .filters-trigger, .controls .chips-bar:not([hidden]), .map-live .map-zoom, .map-live .map-info, .map-live .map-credit, body > .bottom-nav').forEach(function (r) {
       if (r.top + r.height / 2 - m.top < m.height / 2) c.top = Math.max(c.top, r.bottom - m.top); else c.bottom = Math.max(c.bottom, m.bottom - r.top);
     });
     return c;
@@ -88,14 +93,14 @@
   function measure(list) {   // half the widest marker the map may draw (its label, or a cluster's count), measured in the map's own type
     var probe = document.createElement('div'); probe.className = 'map-marker'; probe.style.position = 'absolute'; probe.style.visibility = 'hidden';
     live.appendChild(probe); var widest = 0;
-    list.map(function (r) { return r.label; }).concat([list.length + ' races']).forEach(function (t) {
+    list.map(function (r) { return r.label; }).concat([String(list.length)]).forEach(function (t) {
       probe.innerHTML = ''; var sp = document.createElement('span'); sp.textContent = t; probe.appendChild(sp);
       widest = Math.max(widest, probe.getBoundingClientRect().width);
     });
     probe.remove(); return widest / 2;
   }
   function fit() {   // the filtered races, framed in the open part of the map: on load (no animation) and on a resize until a person moves the map
-    var list = races(); if (!list.length) return;
+    var list = region(races()); if (!list.length) return;
     camera('fitBounds', { bounds: bounds(list), maxZoom: 6 }, null, true);
   }
 
@@ -105,6 +110,25 @@
       var ll = (p.getAttribute('data-lnglat') || '').split(',').map(parseFloat);
       return { slug: p.getAttribute('data-pin'), label: p.textContent.trim(), name: p.getAttribute('aria-label'), lng: ll[0], lat: ll[1], pin: p };
     }).filter(function (r) { return isFinite(r.lng) && isFinite(r.lat); });
+  }
+  /* The region with the most races (a phone and a tablet): races join a region when one of its races is within
+     REGION_KM, so a chain of nearby cities stays together and an ocean parts them. The largest region wins; on a tie, the
+     one with the soonest race (the pins are in date order, as the list). A desktop's map, beside the list card, fits
+     every race. */
+  function desktop() { return matchMedia('(min-width: ' + token('--bp-desktop') + ')').matches; }
+  function km(a, b) {
+    var r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));   // the Earth's diameter, in km
+  }
+  function region(list) {
+    if (list.length < 2 || desktop()) return list;
+    var group = list.map(function (_, i) { return i; });
+    function root(i) { while (group[i] !== i) i = group[i] = group[group[i]]; return i; }
+    list.forEach(function (a, i) { list.forEach(function (b, j) { if (j > i && km(a, b) < REGION_KM) group[root(j)] = root(i); }); });
+    var size = {}; list.forEach(function (_, i) { var g = root(i); size[g] = (size[g] || 0) + 1; });
+    var best = null; list.forEach(function (_, i) { var g = root(i); if (best === null || size[g] > size[best]) best = g; });
+    return list.filter(function (_, i) { return root(i) === best; });
   }
   function bounds(list) {
     var b = [[Infinity, Infinity], [-Infinity, -Infinity]];
@@ -147,7 +171,7 @@
       var el, at = f.geometry.coordinates;
       if (p.cluster) {
         var n = p.point_count;
-        el = button('map-marker map-marker--cluster', n + ' races', n + ' races, zoom in');
+        el = button('map-marker map-marker--cluster', String(n), n + ' races, zoom in');   // a count capsule: the number on the map, the whole name for assistive tech
         el.addEventListener('click', function () {   // fit the camera to the cluster's own races (MapLibre: Fit a map to a bounding box), so they always part
           src.getClusterLeaves(p.cluster_id, Infinity, 0).then(function (leaves) {
             camera('fitBounds', { bounds: bounds(leaves.map(function (l) { return { lng: l.geometry.coordinates[0], lat: l.geometry.coordinates[1] }; })), maxZoom: 9 });
@@ -160,7 +184,7 @@
         if (r.pin.getAttribute('aria-current') === 'page') el.setAttribute('aria-current', 'page');
         el.addEventListener('click', function () { el.focus({ preventScroll: true }); r.pin.click(); });   // the pin's own way: Race detail on a phone, the pane on a desktop; the marker takes the focus a clicked button takes (MapLibre stops the mousedown that would give it, so inside the viewer's frame the page never had the keyboard and Escape went to the viewer; 2026-12-14)
       }
-      shown[key] = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: offset() }).setLngLat(at).addTo(map);
+      shown[key] = new maplibregl.Marker(p.cluster ? { element: el, anchor: 'center' } : { element: el, anchor: 'bottom', offset: offset() }).setLngLat(at).addTo(map);   // a race's dot on its place; a cluster's capsule centred on its races
     });
     Object.keys(shown).forEach(function (k) { if (!seen[k]) { shown[k].remove(); delete shown[k]; } });
     // keyboard order follows the map's reading order, left to right
@@ -181,7 +205,7 @@
     if (r) camera('flyTo', { center: [r.lng, r.lat], zoom: Math.max(map.getZoom(), 5) });
   }
 
-  // ---------------------------------------------------------------- the zoom buttons and the credit
+  // ---------------------------------------------------------------- the zoom buttons, the "i" and the credit
   function controls() {
     var z = document.createElement('div'); z.className = 'map-zoom'; z.setAttribute('role', 'group'); z.setAttribute('aria-label', 'Zoom');
     [['Zoom in', 'zoomIn'], ['Zoom out', 'zoomOut']].forEach(function (b) {
@@ -190,7 +214,16 @@
     });
     var c = document.createElement('p'); c.className = 'map-credit';
     c.innerHTML = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-    live.appendChild(z); live.appendChild(c);
+    c.id = 'map-credit';
+    /* the "i" (a phone and a tablet; hidden on a desktop, where the credit shows in the corner): a disclosure button that
+       shows the credit above it and hides it again; Escape or a tap on the map hides it too */
+    var i = document.createElement('button'); i.type = 'button'; i.className = 'map-info';
+    i.setAttribute('aria-label', 'Map data credits'); i.setAttribute('aria-expanded', 'false'); i.setAttribute('aria-controls', 'map-credit');
+    function show(on) { i.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    i.addEventListener('click', function () { show(i.getAttribute('aria-expanded') !== 'true'); });
+    live.addEventListener('keydown', function (e) { if (e.key === 'Escape' && i.getAttribute('aria-expanded') === 'true') { e.stopPropagation(); show(false); i.focus(); } });
+    live.addEventListener('pointerdown', function (e) { if (!i.contains(e.target) && !c.contains(e.target)) show(false); });
+    live.appendChild(z); live.appendChild(i); live.appendChild(c);
   }
 
   // ---------------------------------------------------------------- start, and the fallback

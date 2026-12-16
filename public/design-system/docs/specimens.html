@@ -630,7 +630,7 @@
       <h3>Race browse · interactive map</h3>
       <!-- kit:meta (scripts/build_kit_showcase.py) --><div class="kd-meta"><p class="kd-line kd-comps">Interactive map</p><p class="kd-line"><code>.map-live</code></p><p class="kd-line"><span class="kd-k">Used on</span> the showcase only</p><p class="kd-line"><span class="kd-k">Native iOS</span> <a href="https://developer.apple.com/design/human-interface-guidelines/maps">Maps ↗</a></p><p class="kd-line"><span class="kd-k">In the docs</span> <a href="components/interactive-map.html">Interactive map</a></p><p class="kd-line"><span class="kd-k kd-live">Live</span> hover, Tab focus and press work on the specimens below</p></div><!-- /kit:meta -->
       <details class="kd-notes"><summary>Notes <span class="fold-sub">what it shows and why</span></summary>
-      <p><code>.map-live</code> in the static map's frame: MapLibre GL draws OpenFreeMap's vector tiles in the map roles, and places each <code>button.map-marker</code> on its race. Here the markers stand in a row, as no map places them; on the screen MapLibre does. Races too close to tell apart join a cluster, <code>.map-marker--cluster</code>; the zoom buttons, <code>.map-zoom</code>, and the credit, <code>.map-credit</code>, keep to the edges. Without WebGL or the tiles, the static map stays.</p></details><!-- /kd-notes -->
+      <p><code>.map-live</code> in the static map's frame: MapLibre GL draws OpenFreeMap's vector tiles in the map roles, and places each <code>button.map-marker</code> on its race. Here the markers stand in a row, as no map places them; on the screen MapLibre does. Races too close to tell apart join a cluster, <code>.map-marker--cluster</code>; the zoom buttons, <code>.map-zoom</code>, and the credit, <code>.map-credit</code>, keep to the edges. A cluster is a count capsule, the number alone. On a phone and a tablet the credit is behind the “i”, <code>.map-info</code>, which opens it above itself; on a desktop the “i” isn’t drawn and the credit stays in the corner. Without WebGL or the tiles, the static map stays.</p></details><!-- /kd-notes -->
       <div class="kit-states">
         <div class="kit-state"><p class="kit-label">Markers and a cluster</p>
           <div class="kit-frame kit-stage"><div class="view-panel map-area">
@@ -639,11 +639,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027"><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div>
@@ -656,17 +657,36 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027"><span>Dallas</span></button>
               <button type="button" class="map-marker" aria-current="page" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div>
           </div></div>
         </div>
-        <div class="kit-state"><p class="kit-label">Race browse, Phone, 390: the Map view, full bleed under the controls bar and behind the tab bar, the count a glass label</p><div class="kit-frame kit-frame--flush kit-frame--wide"><iframe class="kit-wide kit-wide--phone" src="../../wireframes/race-browse.html?view=map" title="Race browse, Map view, on a phone"></iframe></div></div>
+        <div class="kit-state"><p class="kit-label">Phone and tablet: the credit behind the “i”, open</p>
+          <div class="kit-frame kit-stage"><div class="view-panel map-area">
+            <div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
+              <div class="map-live">
+                <div class="kit-map-markers">
+              <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027"><span>Dallas</span></button>
+              <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
+              <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
+              <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
+                </div>
+                <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="true"></button>
+                <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
+              </div>
+            </div>
+          </div></div>
+        </div>
+        <div class="kit-state"><p class="kit-label">Race browse, Phone, 390: the Map view, full bleed under the bar, the controls and the tab bar</p><div class="kit-frame kit-frame--flush kit-frame--wide"><iframe class="kit-wide kit-wide--phone" src="../../wireframes/race-browse.html?view=map" title="Race browse, Map view, on a phone"></iframe></div></div>
         <div class="kit-state"><p class="kit-label">Race browse, Tablet, 820: the Map view, full bleed, the controls on the column</p><div class="kit-frame kit-frame--flush kit-frame--wide"><iframe class="kit-wide kit-wide--tablet" src="../../wireframes/race-browse.html?view=map" title="Race browse, Map view, on a tablet"></iframe></div></div>
       </div>
       <!-- kit:states (scripts/build_kit_showcase.py: ui/inventory.md → States map) --><div class="kd-states"><h4 class="kd-states-h">Interactive map · States</h4><div class="dc-states" data-w="l"><div class="dc-states-theme" data-st-theme="dark"><div class="dc-states-row"><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · At rest · Dark"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="dark"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -674,11 +694,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>At rest</figcaption></figure><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Hover · Dark"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="dark"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -686,11 +707,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker is-hover" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Hover</figcaption></figure><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Pressed · Dark"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="dark"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -698,11 +720,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker is-pressed" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Pressed</figcaption></figure><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Selected · Dark"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="dark"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -710,11 +733,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" aria-current="page" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Selected</figcaption></figure></div><p class="dc-states-k">Keyboard focus (iPad keyboard, Full Keyboard Access)</p><div class="dc-states-row"><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Focus · Dark"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="dark"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -722,11 +746,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker is-focus" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Focus</figcaption></figure></div></div><div class="dc-states-theme" data-st-theme="light"><div class="dc-states-row"><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · At rest · Light"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="light"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -734,11 +759,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>At rest</figcaption></figure><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Hover · Light"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="light"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -746,11 +772,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker is-hover" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Hover</figcaption></figure><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Pressed · Light"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="light"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -758,11 +785,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker is-pressed" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Pressed</figcaption></figure><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Selected · Light"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="light"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -770,11 +798,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" aria-current="page" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Selected</figcaption></figure></div><p class="dc-states-k">Keyboard focus (iPad keyboard, Full Keyboard Access)</p><div class="dc-states-row"><figure class="dc-state"><div class="kit-state" data-nogeo data-label="Interactive map · Focus · Light"><div class="an-window" data-crop="[&quot;[data-st-crop]&quot;]"><div class="an-pan"><div class="kit-frame kit-stage" data-theme-scope="light"><div class="view-panel map-area"><div class="map-placeholder has-pins" data-live role="group" aria-label="Map of the filtered races">
@@ -782,11 +811,12 @@
                 <div class="kit-map-markers">
               <button type="button" class="map-marker is-focus" data-race="hyrox-dallas" aria-label="Dallas, HYROX Dallas, 17 Jan 2027" data-st-crop><span>Dallas</span></button>
               <button type="button" class="map-marker" data-race="deka-strong-chicago" aria-label="Chicago, DEKA STRONG Chicago, 14 Mar 2027"><span>Chicago</span></button>
-              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2 races</span></button>
+              <button type="button" class="map-marker map-marker--cluster" aria-label="2 races, zoom in"><span>2</span></button>
               <button type="button" class="map-marker" data-race="hyrox-london" aria-label="London, HYROX London, 6 Dec 2026"><span>London</span></button>
               <button type="button" class="map-marker" data-race="berlin-marathon" aria-label="Berlin, Berlin Marathon, 27 Sep 2026"><span>Berlin</span></button>
                 </div>
                 <div class="map-zoom" role="group" aria-label="Zoom"><button type="button" aria-label="Zoom in"></button><button type="button" aria-label="Zoom out"></button></div>
+                <button type="button" class="map-info" aria-label="Map data credits" aria-expanded="false"></button>
                 <p class="map-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
               </div>
             </div></div></div></div></div></div><figcaption>Focus</figcaption></figure></div></div></div></div><!-- /kit:states -->
