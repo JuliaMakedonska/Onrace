@@ -27,7 +27,7 @@
   var TILES = 'https://tiles.openfreemap.org/planet';
   var GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
   var TIMEOUT = 12000;   // ms: the library, the style and the first tiles all drawn; past it, the static map stays
-  var REGION_KM = 2000;   // races closer than this, in a chain, are one region [?]: a continent's races, never an ocean apart
+  var REGION_KM = 2000;   // races closer than this, in a chain, are one region (designer confirmed, 2026-12-16): a continent's races, never an ocean apart
   var frame = document.querySelector('.map-placeholder.has-pins');
   if (!frame) return;
   var html = document.documentElement;
