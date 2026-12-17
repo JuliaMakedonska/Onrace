@@ -28,7 +28,7 @@ Four pages, each a state: `saved-races.html` (success), `-empty`, `-loading` (`?
 - **Width:** below `--bp-desktop` the phone's column, capped at `--container-max` and centred on a tablet; from it, the web app: the top bar, the list pane and the race beside it, `?race=` in the URL, the chosen card Selected.
 - **Motion:** what the components and `motion.js` already do. Loading → list is the page fade (#29); empty and error arrive instantly (#30, #31); the skeleton pulses (a status loop); a desktop pane's detail arrives (#7) and its card turns Selected instantly (#8); hover and pressed are instant (#27). Under `prefers-reduced-motion` the tokens take every move and duration to zero, the skeletons stay still and the page fade becomes a short dissolve. No page script animates.
 
-**Checked by hand**, because a subfolder is outside the build's checks (`handoff/onboarding-gaps.md` → Debt → Found by the fresh-eyes test):
+**Checked by hand** when it was built, because a subfolder was then outside the build's checks. Since the next commit the build reads subfolders (`design-system/CONTRIBUTING.md` → A new example):
 - `check_kit.py`, run with its examples glob widened in memory to include `one-shot/`, passes: every class defined, every word in `microcopy.md`, every photo's `sizes` its slot's.
 - `check_links.py` passes.
 - In Chrome, every state at 320 with 200% text, 390, 390 with 200% text, 820, 1440 and 1440 with 200% text: no sideways scroll, nothing past the screen edge. The four states were also looked at by eye at 390, 820 and 1440, the last with a race chosen.

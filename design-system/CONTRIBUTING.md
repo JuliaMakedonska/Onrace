@@ -56,10 +56,9 @@ A screen (`wireframes/*.html`) only assembles what the system already has. If a 
 
 An example is a screen or a feature the product doesn't have, built only from the system to test it. It's a demonstration, not the product: Saved races is the model. Written after the Lesson 12 step 7 fresh-eyes test (2026-12-17), from what a new developer had to guess.
 
-- [ ] **Files:** flat pages in `design-system/examples/`, `<name>.html` for the base state and `<name>-<state>.html` for each other state. Only flat pages are read by `check_kit.py` (a pattern's rules, every word in `microcopy.md`), by `scripts/screen_states.mjs` (the overflow and focus checks) and by `build_stand.py` (the `?v=` stamp on `../index.css`). A page in a subfolder is copied to `public/` but not checked and not stamped (`handoff/onboarding-gaps.md` → Debt → Found by the fresh-eyes test). If a task puts an example in a subfolder anyway:
+- [ ] **Files:** flat pages in `design-system/examples/`, `<name>.html` for the base state and `<name>-<state>.html` for each other state. An example with several pages may have a folder of its own (`design-system/examples/report-race/`, `design-system/examples/one-shot/`). Since 2026-12-17 the build reads subfolders as it reads flat pages: `check_kit.py` (a pattern's rules, every word in `microcopy.md`), `scripts/screen_states.mjs` (the overflow and focus checks), `build_stand.py` (the `?v=` stamp) and `check_links.py`. In a subfolder:
   - link `index.css` two folders up, not one;
-  - copy the `?v=` value from a flat example;
-  - say in its `examples/README.md` entry that the build doesn't check it.
+  - copy the `?v=` value from a flat example; the build restamps it.
 - [ ] **Each page:** link `../index.css` (with the build's `?v=`), `../tokens/theme.js` and `../tokens/motion.js`, as `saved-races.html` does. No style block, no inline style, no class the components don't define.
 - [ ] **Built on a product screen:** an example never edits `wireframes/`. Copy the screen's markup into the example's pages, with its microcopy keys unchanged. One sample is enough (one race, say). Copy a page script only where the example needs that behavior, and name in the README entry what you left out (the collapsing title, the race switch, Register's link check).
   - A detail page (`race-detail.html`, `result-detail.html`) loads `../design-system/tokens/desktop.js` and carries `data-desktop-home`. On a desktop, those send it to its home in Race browse or Results list, so leave both out of an example's copy.
@@ -82,7 +81,7 @@ An example is a screen or a feature the product doesn't have, built only from th
   - name both flows in the README entry, and say where the example departs from them.
 - [ ] **Linked from the docs' Overview:** add the example's pages to the Examples list in `scripts/build_kit_showcase.py` (search for `g-examples`); a path into a subfolder works (`report-race/report-race`). Running that script on its own rewrites every generated docs page, and `public/` is updated only by the full build, so let the build do it.
 - [ ] **What the example found missing:** what the system lacks (a component, a variant, a word in the Dictionary) goes to `backlog.md` → Examples, the system's own list. What the product doesn't define (data, sign-in, where something is sent) goes to `handoff/onboarding-gaps.md`.
-- [ ] **Checks:** run the fast ones while you work (root `README.md` → Run it and its checks). `check_links.py` reads subfolders; `check_kit.py` doesn't. The overflow and focus checks can't be pointed at one page; they run only in the full build. Until they can, check an example by hand at 390, at 320 with 200% text, and at 1440.
+- [ ] **Checks:** run the fast ones while you work (root `README.md` → Run it and its checks). Every check reads subfolders. The overflow and focus checks measure each page at rest; a state that needs a switch (a sheet open, a chosen race) is one line in `scripts/screen_states.mjs`, next to the examples'. They can't be pointed at one page and run only in the full build, so look at an example by hand at 390, at 320 with 200% text, and at 1440 while you work.
 - [ ] **The map:** `handoff/map.md` covers the 10 product screens, not examples. Still run the map's drift check after you add rows (the fast checks in the root `README.md`); it should pass unchanged.
 
 ## Shipping

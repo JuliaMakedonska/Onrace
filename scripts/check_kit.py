@@ -115,7 +115,7 @@ ENTRY, MAPDATA = os.path.join(ROOT, 'design-system/index.css'), os.path.join(ROO
 DOC_PAGES = sorted(glob.glob(os.path.join(ROOT, 'design-system/docs/*.html')) + glob.glob(os.path.join(ROOT, 'design-system/docs/components/*.html')))
 REDIRECTS = [p for p in DOC_PAGES if 'http-equiv="refresh"' in open(p).read()]   # the old per-component addresses: no stylesheet, by design
 PATTERN_FILES = sorted(glob.glob(os.path.join(ROOT, 'design-system/patterns/*.html')))
-EXAMPLE_FILES = sorted(glob.glob(os.path.join(ROOT, 'design-system/examples/*.html')))   # Lesson 9 step 6 (2026-11-10): screens built only from the system, held to a pattern's rules   # Lesson 9 step 4: compositions of existing components only
+EXAMPLE_FILES = sorted(glob.glob(os.path.join(ROOT, 'design-system/examples/**/*.html'), recursive=True))   # subfolders too since 2026-12-17 (one-shot/, report-race/)   # Lesson 9 step 6 (2026-11-10): screens built only from the system, held to a pattern's rules   # Lesson 9 step 4: compositions of existing components only
 # ui/shell.html redirects to the Tab screen pattern since 2026-11-06, so it isn't checked as a page of its own
 for sp in SCREENS + PATTERN_FILES + EXAMPLE_FILES + [p for p in DOC_PAGES if p not in REDIRECTS]:
     h, name = open(sp).read(), os.path.relpath(sp, ROOT)

@@ -312,7 +312,7 @@ What the checklist found only partly done, or never tried on a device. Listed, n
 ### Found by the fresh-eyes test (Lesson 12 step 7, 2026-12-17)
 
 A developer who saw only `README.md` and `handoff/` built "Report a problem with this race" as an example. The docs now cover what they had to guess (`design-system/CONTRIBUTING.md` → A new example). What follows needs product or tooling work, so it stays here.
-- **Examples in a subfolder are unchecked:** `check_kit.py`, `scripts/screen_states.mjs` and `build_stand.py`'s `?v=` stamp read only `design-system/examples/*.html`. `examples/report-race/` is neither checked nor restamped, and nothing warns about it.
+- **Closed 2026-12-17 (designer's request): examples in a subfolder were unchecked.** `check_kit.py`, `scripts/screen_states.mjs` and `build_stand.py`'s `?v=` stamp now read subfolders, as `check_links.py` already did; the overflow and focus checks also measure Report a problem's sheet open (with and without its field error) and the one-shot with a race chosen.
 - **No way to run the overflow or focus check on one page:** they run only over every state, in the full build.
 - **No canonical form rule:** when a field error clears, whether Send is disabled, focus on open and after an error, Escape, a tap on the dim, whether Cancel with something typed asks first (Log result does, the add-link sheet doesn't), and what Cancel and Escape do while sending (`spec/README.md` → Where the flows differ). A new form has to copy one flow, and the add-link sheet has no sending or failure state to copy.
 - **A field error's reserved line shows as a gap:** in a group with no hint, the line kept free for the error shows as an empty line under the field at rest.

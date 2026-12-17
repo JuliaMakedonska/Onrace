@@ -50,10 +50,13 @@ states.push({ name: 'log-result', q: 'race_name=Spartan%20Race%20Beast%20%E2%80%
 for (const f of readdirSync(join(ROOT, 'design-system/patterns')).filter(f => f.endsWith('.html')).sort())
   states.push({ name: '../design-system/patterns/' + f.replace('.html', ''), q: '', act: '', label: 'patterns/' + f.replace('.html', '') });
 // the examples (Lesson 9 step 6, 2026-11-10): screens built only from the system, measured like a screen
-for (const f of readdirSync(join(ROOT, 'design-system/examples')).filter(f => f.endsWith('.html')).sort())
+for (const f of readdirSync(join(ROOT, 'design-system/examples'), { recursive: true }).filter(f => f.endsWith('.html')).sort())   // subfolders too since 2026-12-17 (one-shot/, report-race/)
   states.push({ name: '../design-system/examples/' + f.replace('.html', ''), q: '', act: '', label: 'examples/' + f.replace('.html', '') });
 // Saved races as a split view (Lesson 10 step 6, 2026-11-18): a chosen race, and one whose detail failed
 for (const q of ['race=hyrox-london', 'race=utmb&fail=1'])
   states.push({ name: '../design-system/examples/saved-races', q, act: 'wait', label: 'examples/saved-races · split view ?' + q });
+// the one-shot's split view with a race chosen, and Report a problem's sheet open, then with its field error (2026-12-17)
+for (const [name, q] of [['one-shot/saved-races', 'race=hyrox-dallas'], ['report-race/report-race', 'report=1'], ['report-race/report-race', 'report=1&try=']])
+  states.push({ name: '../design-system/examples/' + name, q, act: 'wait', label: 'examples/' + name + ' ?' + q });
 return states;
 }

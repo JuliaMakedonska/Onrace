@@ -25,6 +25,9 @@ def rail_item(href, n, name):
     return f'<li class="r-lesson is-future" data-n="{n}"><span class="r-link" aria-disabled="true"><span class="r-n">{n}</span><span class="r-name">{name}</span><span class="r-soon">Not started</span></span></li>'
 
 RAIL = ''.join(rail_item(*l) for l in LESSONS)
+# the course done (Lesson 12, 2026-12-17): once every lesson has a page, the rail says so under the list
+DONE_ALL = all(l[0] for l in LESSONS)
+COURSE = f'<p class="r-done"><span class="r-done-pill">Course done</span> {len(LESSONS)} of {len(LESSONS)} lessons</p>' if DONE_ALL else ''
 
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
@@ -64,9 +67,11 @@ PAGE = f'''<!DOCTYPE html>
   .r-sec{{display:block; padding:5px 10px; color:var(--text-dim); text-decoration:none; font-size:13px; border-radius:0 6px 6px 0}}
   .r-sec:hover{{color:var(--text); background:var(--bg-elev-2)}}
   .r-sec[aria-current="location"]{{color:var(--text); box-shadow:inset 2px 0 0 var(--accent)}}
+  .r-done{{display:flex; align-items:center; gap:8px; margin:14px 10px 0; font-size:12px; color:var(--text-faint)}}
+  .r-done-pill{{font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:3px 9px}}
   .rail-foot{{padding:12px 20px; border-top:1px solid var(--border); font-size:12px; color:var(--text-faint)}}
   .rail-foot a{{color:var(--text-dim)}}
-  .is-collapsed .brand-long, .is-collapsed .r-name, .is-collapsed .r-soon, .is-collapsed .r-sections, .is-collapsed .r-group, .is-collapsed .rail-foot{{display:none !important}}
+  .is-collapsed .brand-long, .is-collapsed .r-name, .is-collapsed .r-soon, .is-collapsed .r-sections, .is-collapsed .r-group, .is-collapsed .r-done, .is-collapsed .rail-foot{{display:none !important}}
   .is-collapsed .rail-head{{padding:16px 0 14px; justify-content:center}}
   .is-collapsed .rail-head .brand{{display:none}}
   .is-collapsed .r-link{{justify-content:center; padding:8px 0}}
@@ -87,7 +92,7 @@ PAGE = f'''<!DOCTYPE html>
     .shell.menu-open .rail{{transform:none; visibility:visible; transition:transform .2s ease}}
     .shell.menu-open .backdrop{{display:block; position:fixed; inset:0; z-index:19; background:rgba(0,0,0,.55)}}
     .collapse-btn{{display:none}}
-    .is-collapsed .brand-long, .is-collapsed .r-name, .is-collapsed .r-soon, .is-collapsed .r-group, .is-collapsed .rail-foot{{display:revert !important}}
+    .is-collapsed .brand-long, .is-collapsed .r-name, .is-collapsed .r-soon, .is-collapsed .r-group, .is-collapsed .r-done, .is-collapsed .rail-foot{{display:revert !important}}
     .is-collapsed .rail-head .brand{{display:inline}}
     .is-collapsed .r-link{{justify-content:flex-start; padding:8px 10px}}
     .is-collapsed .r-sections{{display:block !important}}
@@ -115,6 +120,7 @@ PAGE = f'''<!DOCTYPE html>
       </ol>
       <p class="r-group">Lessons</p>
       <ol>{RAIL}</ol>
+      {COURSE}
     </nav>
     <p class="rail-foot">Each lesson is its own page: <a id="open-alone" href="start.html">open this one on its own</a>.</p>
   </aside>

@@ -368,7 +368,7 @@ STAMPED += [f'wireframes/{p}.html' for p in (   # step 5, Archive and Infrastruc
     'reset-password', 'reset-password-check-inbox', 'reset-password-error', 'reset-password-loading',
     'new-password', 'new-password-error', 'new-password-loading', 'profile', 'profile-error', 'profile-loading')]
 STAMPED += sorted('design-system/patterns/' + f for f in os.listdir(os.path.join(ROOT, 'design-system/patterns')) if f.endswith('.html'))   # Lesson 9 step 4: the patterns, mirrored with the screens
-STAMPED += sorted('design-system/examples/' + f for f in os.listdir(os.path.join(ROOT, 'design-system/examples')) if f.endswith('.html'))   # Lesson 9 step 6 (2026-11-10): the examples, screens built only from the system
+STAMPED += sorted(os.path.relpath(os.path.join(_d, f), ROOT) for _d, _, _fs in os.walk(os.path.join(ROOT, 'design-system/examples')) for f in _fs if f.endswith('.html'))   # subfolders too since 2026-12-17   # Lesson 9 step 6 (2026-11-10): the examples, screens built only from the system
 import subprocess
 # the showcase: arranged by role, each specimen's facts from ui/inventory.md → Showcase map (2026-10-26), before stamping
 # the photos' sizes from the tokens and their slots (Lesson 10 step 7, 2026-11-20), before the screens are stamped and checked
@@ -1225,7 +1225,7 @@ print('pairs', len(PAIRS), 'min text ratio', min(cr(tok(f), tok(b)) for _, f, b,
 import subprocess
 subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/build_ui_overview.py')], check=True)
 # the Lesson 08 overview (scripts/build_tokens_overview.py), the workspace rail and every lesson bar: rebuilt with the kit
-for _s in ('scripts/build_tokens_overview.py', 'scripts/build_system_overview.py', 'scripts/build_responsive_overview.py', 'scripts/build_motion_overview.py', 'scripts/lessons_nav.py', 'scripts/build_voice_html.py', 'scripts/build_workspace.py'):
+for _s in ('scripts/build_tokens_overview.py', 'scripts/build_system_overview.py', 'scripts/build_responsive_overview.py', 'scripts/build_motion_overview.py', 'scripts/build_handoff_overview.py', 'scripts/lessons_nav.py', 'scripts/build_voice_html.py', 'scripts/build_workspace.py'):
     subprocess.run([sys.executable, os.path.join(ROOT, _s)], check=True)
 # mirror to public/ (GitHub Pages serves public/). Before the overflow and link checks (Lesson 9 step 1 follow-up,
 # 2026-11-04): both read public/, so a path change must never leave them reading stale pages
