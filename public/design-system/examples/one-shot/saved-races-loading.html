@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved races (Loading) · one-shot · Onrace example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../index.css?v=baa631ab">
+<script src="../../tokens/theme.js"></script>
+<script src="../../tokens/motion.js"></script>
+</head>
+<!-- EXAMPLE: Saved races, the Lesson 12 graduation one-shot (2026-12-17), for research/jtbd.md → Related job 2: "When I'm
+     choosing between races in different places, I want to weigh them by where they are". A demonstration, not the
+     product: not in the tab bar, the viewer, sitemap.md or flows.md. Built in one pass from the system only: the Pushed
+     screen pattern (top bar, back to Discover), the Results row with its Order label, the List intro as each region's
+     line, Race cards copied from Race browse (their keys unchanged), the Empty or error state pattern, the Skeleton, and
+     on a desktop the Split view pattern (the chosen race's detail from wireframes/race-detail.html) under the pushed
+     top bar. In a subfolder, so the build doesn't check it (design-system/CONTRIBUTING.md → A new example). -->
+<body class="onrace" data-state="loading">
+  <div class="phone-screen split-view">
+    <header class="top-bar">
+      <a class="back" href="../../../wireframes/race-browse.html"><span>Discover</span></a>
+      <h1 class="bar-title">Saved races</h1>
+    </header>
+    <main>
+      <div class="results-row">
+        <p class="results-count" aria-live="polite"><span class="bar count" aria-hidden="true"></span><span class="visually-hidden">Loading saved races…</span></p>
+      </div>
+      <section id="list-view" class="list-area" aria-label="Saved races" aria-busy="true">
+        <ul class="race-list" aria-hidden="true">
+          <li>
+            <div class="skeleton-card">
+              <div class="bar photo"></div>
+              <div class="bar title"></div>
+              <div class="skel-meta"><div class="bar tag"></div><div class="bar date"></div></div>
+              <div class="bar location"></div>
+            </div>
+          </li>
+          <li>
+            <div class="skeleton-card">
+              <div class="bar photo"></div>
+              <div class="bar title"></div>
+              <div class="skel-meta"><div class="bar tag"></div><div class="bar date"></div></div>
+              <div class="bar location"></div>
+            </div>
+          </li>
+          <li>
+            <div class="skeleton-card">
+              <div class="bar photo"></div>
+              <div class="bar title"></div>
+              <div class="skel-meta"><div class="bar tag"></div><div class="bar date"></div></div>
+              <div class="bar location"></div>
+            </div>
+          </li>
+        </ul>
+      </section>
+      <section class="split-detail" aria-label="Race detail" data-split-param="race" data-split-source="../../../wireframes/race-detail.html" data-split-loading="../../../wireframes/race-detail-loading.html" data-split-error="../../../wireframes/race-detail-error.html">
+        <div class="split-empty"><div class="state-message"><h2>No race selected</h2></div></div>
+        <div class="split-content" hidden></div>
+      </section>
+    </main>
+  </div>
+  <nav class="bottom-nav bottom-nav--pushed" aria-label="Global navigation">   <!-- the desktop's top bar on a pushed screen; not drawn below --bp-desktop -->
+    <a class="nav-brand" href="../../../wireframes/race-browse.html">Onrace</a>
+    <ul>
+      <li><a href="../../../wireframes/race-browse.html" aria-current="true" data-tab="discover"><span>Discover</span></a></li>
+      <li><a href="../../../wireframes/results-list-loading.html?run=1" data-tab="results"><span>Results</span></a></li>
+      <li><a href="../../../wireframes/profile-loading.html?run=1" data-tab="profile"><span>Profile</span></a></li>
+    </ul>
+    <a class="nav-action" href="../../../wireframes/log-result.html">Log result</a>
+  </nav>
+<script>
+/* The loading page moves on only when reached through the flow (?run=1), as every loading page in wireframes/: after
+   a short wait, the error page when the browser is offline or with &fail=1 (the reviewer switch), the empty page with
+   &empty=1, otherwise the list. location.replace keeps the loading page out of history; the list arrives by the page
+   transition's fade (motion.js: a loading page → its content, same folder). */
+(function () {
+  var p = new URLSearchParams(location.search);
+  if (p.get('run') !== '1') return;
+  setTimeout(function () {
+    location.replace(!navigator.onLine || p.get('fail') === '1' ? 'saved-races-error.html'
+      : p.get('empty') === '1' ? 'saved-races-empty.html' : 'saved-races.html');
+  }, 1200);
+})();
+</script>
+</body>
+</html>

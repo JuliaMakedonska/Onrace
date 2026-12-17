@@ -79,6 +79,13 @@ What the system lacked when Saved races (`design-system/examples/`) was built on
 - **Data (not the system's, recorded so it isn't lost).** No `saved_races` table in the data model (`CLAUDE.md` → Data model); the three races are Race browse's sample data. Distance or travel from the athlete's home (the job's "worth traveling for") has no data and no component.
 - **The results row in a pushed screen's loading state.** Used as Race browse's: a skeleton bar for the count, the Sort button left out (the example's order is an order label, as Results list's, which has no loading form of its own). Works; noted because the order label has no loading variant.
 
+## Examples: Saved races, the one-shot (found 2026-12-17)
+
+What the system lacked when Saved races was rebuilt in one pass (`design-system/examples/one-shot/`; the full list, the comparison and the retrospective in its `README.md`). The Lesson 9 section above still holds: the save control, removing a saved race, the empty-state icon and the word "Saved" were met again and left out again. What this pass did differently or found new:
+- **A heading over a group of cards** (component; above, met again): the one-shot groups by region anyway, with a List intro line (`.list-intro`) over each region's `ul.race-list` and the region in the list's `aria-label`. A quiet line, not a heading: no heading navigation for a screen reader. Replace it with the component when there is one.
+- **The phone push from any list to Race detail** (motion): `motion.js` keys the push to three page pairs in one folder, so a list that isn't Race browse opens Race detail with no transition.
+- **A count per group** (words): "5 saved races" counts the whole list; a region's own count has no line or rule.
+
 ## Examples: Report a problem (found 2026-12-17)
 
 What the system lacked when Report a problem (`design-system/examples/report-race/`) was built only from it. Each was worked around, not drawn.

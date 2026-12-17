@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved races (Empty) · one-shot · Onrace example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../index.css?v=baa631ab">
+<script src="../../tokens/theme.js"></script>
+<script src="../../tokens/motion.js"></script>
+</head>
+<!-- EXAMPLE: Saved races, the Lesson 12 graduation one-shot (2026-12-17), for research/jtbd.md → Related job 2: "When I'm
+     choosing between races in different places, I want to weigh them by where they are". A demonstration, not the
+     product: not in the tab bar, the viewer, sitemap.md or flows.md. Built in one pass from the system only: the Pushed
+     screen pattern (top bar, back to Discover), the Results row with its Order label, the List intro as each region's
+     line, Race cards copied from Race browse (their keys unchanged), the Empty or error state pattern, the Skeleton, and
+     on a desktop the Split view pattern (the chosen race's detail from wireframes/race-detail.html) under the pushed
+     top bar. In a subfolder, so the build doesn't check it (design-system/CONTRIBUTING.md → A new example). -->
+<body class="onrace" data-state="empty">
+  <div class="phone-screen split-view">
+    <header class="top-bar">
+      <a class="back" href="../../../wireframes/race-browse.html"><span>Discover</span></a>
+      <h1 class="bar-title">Saved races</h1>
+    </header>
+    <main>
+      <section id="list-view" class="list-area" aria-label="Saved races">
+        <div class="state-message" role="status">
+          <h2>No saved races yet</h2>
+          <p>Races you save show up here, by region.</p>
+          <div class="state-actions">
+            <a class="state-action" href="../../../wireframes/race-browse.html">Find races</a>
+          </div>
+        </div>
+      </section>
+      <section class="split-detail" aria-label="Race detail" data-split-param="race" data-split-source="../../../wireframes/race-detail.html" data-split-loading="../../../wireframes/race-detail-loading.html" data-split-error="../../../wireframes/race-detail-error.html">
+        <div class="split-empty"><div class="state-message"><h2>No race selected</h2></div></div>
+        <div class="split-content" hidden></div>
+      </section>
+    </main>
+  </div>
+  <nav class="bottom-nav bottom-nav--pushed" aria-label="Global navigation">   <!-- the desktop's top bar on a pushed screen; not drawn below --bp-desktop -->
+    <a class="nav-brand" href="../../../wireframes/race-browse.html">Onrace</a>
+    <ul>
+      <li><a href="../../../wireframes/race-browse.html" aria-current="true" data-tab="discover"><span>Discover</span></a></li>
+      <li><a href="../../../wireframes/results-list-loading.html?run=1" data-tab="results"><span>Results</span></a></li>
+      <li><a href="../../../wireframes/profile-loading.html?run=1" data-tab="profile"><span>Profile</span></a></li>
+    </ul>
+    <a class="nav-action" href="../../../wireframes/log-result.html">Log result</a>
+  </nav>
+</body>
+</html>

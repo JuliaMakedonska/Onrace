@@ -322,3 +322,11 @@ A developer who saw only `README.md` and `handoff/` built "Report a problem with
 - **The Dictionary has no word for reporting a catalog error** ("report", "problem") or for its sending.
 - **Reporting a race isn't in the data model or the flows:** whether it needs sign-in, where a report goes, and what happens to it.
 - **The examples' Overview list is hard-coded** in `scripts/build_kit_showcase.py`.
+
+### Found by the graduation one-shot (Lesson 12, 2026-12-17)
+
+Saved races rebuilt in one pass in `design-system/examples/one-shot/` and compared with the Lesson 9 version (`design-system/examples/one-shot/README.md`).
+- **Lesson 9's Saved races Try again stops on the skeletons:** `saved-races-error.html` links `saved-races-loading.html` without `?run=1`, so the loading page never moves on. The one-shot's links it with `?run=1`.
+- **The phone push is keyed to named screens:** `motion.js` pushes only Race browse → Race detail, Results list → Result detail and Sign in → Reset password, in one folder; a card on any other list (both Saved races) opens Race detail with no transition.
+- **A grouped list's count and its group labels:** whether each group carries its own count, and whether the catalog's regions are the right grain for "where they are" (`research/jtbd.md` → Related job 2), aren't decided.
+
