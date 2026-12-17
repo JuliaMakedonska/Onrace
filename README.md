@@ -20,7 +20,14 @@ The product is still a prototype: 10 screens and 35 states as static pages in [`
    - The checks need no `npm install`. `npm ci` is only for the Vite build the deploy runs.
 2. **Clone, then set the hooks once:** `git clone https://github.com/JuliaMakedonska/Onrace.git && cd Onrace && git config core.hooksPath scripts/hooks`.
 3. **View the product:** `python3 -m http.server 8000` in the repo root, then open http://localhost:8000/wireframes/. Any static server at the root works; `npm run dev` serves the scaffold, not the product.
-4. **Run the build and every check without shipping:** `python3 scripts/concept/build_stand.py`. It needs network access (Google Fonts, the map's library and tiles) and takes about 25 minutes. It ends with `build: every check passed`, and on a clean clone it changes one file: `.impeccable/design.json`, whose `generatedAt` time it rewrites on every run. That's expected; `ship.sh` commits it with your change. A check that can't find Chrome is reported "SKIPPED", and then nothing can be committed.
+4. **The fast checks, each on its own, while you work** (seconds each):
+   - `python3 scripts/check_kit.py`: screens, docs and examples on the components, every word in `microcopy.md`.
+   - `python3 scripts/check_names.py`: names that exist.
+   - `python3 scripts/check_links.py`: no missing file.
+   - `python3 scripts/build_voice_html.py`: after a `microcopy.md` change.
+   - `python3 scripts/build_handoff_map.py --check`: the map matches the code.
+   The browser checks (overflow, focus, the docs' stages, the live map, motion) run only in the full build.
+5. **Run the build and every check without shipping:** `python3 scripts/concept/build_stand.py`. It needs network access (Google Fonts, the map's library and tiles) and takes about 25 minutes. It ends with `build: every check passed`, and on a clean clone it changes one file: `.impeccable/design.json`, whose `generatedAt` time it rewrites on every run. That's expected; `ship.sh` commits it with your change. A check that can't find Chrome is reported "SKIPPED", and then nothing can be committed.
 
 Changes leave the machine only through `scripts/ship.sh "message"`: it builds, commits, pushes and waits for the deploy. A commit is refused when its tree isn't the one the last passing build stamped in `.build-ok`. So a failed build, a skipped check or an edit made after the build means no commit; the hooks enforce this, with no `--no-verify`. Setup details and exit codes: [`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md) → 3 and 11, and [`CLAUDE.md`](./CLAUDE.md) → Shipping.
 
@@ -32,7 +39,7 @@ Everything a screen shows comes from [`design-system/`](./design-system/README.m
 - [`patterns/`](./design-system/patterns/README.md): compositions that stand on three or more screens.
 - [`examples/`](./design-system/examples/README.md): screens the product doesn't have, built to test the system.
 
-Anything new goes into the system first, then onto a screen: [`CONTRIBUTING.md`](./design-system/CONTRIBUTING.md). What the system is, documented from the code: [`DESIGN.md`](./DESIGN.md). The decisions behind it, dated: [`concept/concept.md`](./concept/concept.md).
+Anything new goes into the system first, then onto a screen: [`CONTRIBUTING.md`](./design-system/CONTRIBUTING.md). It also covers building a new example: files, words and keys, widths, and which flow to follow. What the system is, documented from the code: [`DESIGN.md`](./DESIGN.md). The decisions behind it, dated: [`concept/concept.md`](./concept/concept.md).
 
 ## Building it: the handoff
 
@@ -70,4 +77,4 @@ When one of these disagrees with the files above, the files win.
 
 ## Open debt
 
-What isn't clear yet, the behavior the prototype doesn't define, and the known debt (flaky checks, accessibility never tried on a device, the backlog): [`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md). The design system's own open items: [`design-system/backlog.md`](./design-system/backlog.md).
+What isn't clear yet, the behavior the prototype doesn't define, and the known debt (flaky checks, accessibility never tried on a device, the backlog): [`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md). The design system's own open items: [`design-system/backlog.md`](./design-system/backlog.md). Where a new gap goes: what the system lacks goes to the backlog; what the product doesn't define goes to `onboarding-gaps.md`.

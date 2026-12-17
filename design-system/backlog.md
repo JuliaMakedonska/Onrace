@@ -78,3 +78,13 @@ What the system lacked when Saved races (`design-system/examples/`) was built on
 - **Where the screen lives (structure).** For: getting there. It isn't a tab and isn't in `sitemap.md` or `flows.md`; the example's back link goes to Discover only because the pushed screen pattern needs a parent. Placing it (a Profile row, a Discover entry, a fourth tab) is an IA decision.
 - **Data (not the system's, recorded so it isn't lost).** No `saved_races` table in the data model (`CLAUDE.md` → Data model); the three races are Race browse's sample data. Distance or travel from the athlete's home (the job's "worth traveling for") has no data and no component.
 - **The results row in a pushed screen's loading state.** Used as Race browse's: a skeleton bar for the count, the Sort button left out (the example's order is an order label, as Results list's, which has no loading form of its own). Works; noted because the order label has no loading variant.
+
+## Examples: Report a problem (found 2026-12-17)
+
+What the system lacked when Report a problem (`design-system/examples/report-race/`) was built only from it. Each was worked around, not drawn.
+- **A single choice among a few options in a form:** the checkmark row (`.row--check`) takes only checkboxes, so one-of-three became a pop-up select.
+- **A multi-line text field:** the note is a one-line text field in a stacked row.
+- **A status line for something sent, not saved:** `.saved-status` carries the save glyph; `.reset-done` has no glyph but no side margins outside the sign-in form.
+- **An entry point for a secondary action on a detail screen:** the report link borrows the Official race website section's link style (`.official a`), at the end of that section.
+- **A sheet over a screen that is a card on a desktop:** Race detail has no page of its own on a desktop, so a sheet from it can only stand over the example's own page.
+

@@ -361,6 +361,8 @@ Lesson 12 (2026-12-16 to 2026-12-17). **`v1.0` is the handed-off state:** the an
 
 **What's generated:** `map.md`, by `python3 scripts/build_handoff_map.py`, from `wireframes/`, `ui/inventory.md` → Showcase map, `design-system/components/`, `tokens.css` and `microcopy.md`. The build runs it with `--check` and stops on drift. After changing a screen, a component, a token or a line, run it and ship the new map with the change. Everything else in `handoff/` is written by hand.
 
+**The fresh-eyes test (step 7, 2026-12-17):** a subagent that saw only `README.md` and `handoff/` built an example, Report a problem with this race (`design-system/examples/report-race/`, 4 pages), and logged every stumble. Two runs of 25 entries each: the first mostly missing docs, the second mostly product questions. Each was closed in the docs (`design-system/CONTRIBUTING.md` → A new example, the fast checks in `README.md`) or became a line in `onboarding-gaps.md` → Debt → Found by the fresh-eyes test. The kept example is the second run's. Its subfolder isn't checked by the build: that's a known gap.
+
 **The rule:** a gap found from now on becomes a line in `handoff/onboarding-gaps.md` (a question in its section, or an item under Debt), not new work. Fix it only when the designer asks.
 
 The Chrome guard (`8c1ff88`, 2026-12-16) is a tooling commit, not a lesson step, though its commit message calls it step 3.

@@ -15,4 +15,6 @@ What a developer needs to build Onrace from this repo. The handed-off state is t
 - [`../voice.md`](../voice.md): how Onrace speaks: what's forbidden, the Dictionary, the rules per element type, the principles.
 - [`../microcopy.md`](../microcopy.md): every product line with its stable key, which specs and code cite instead of the words. Rendered in [`voice.html`](https://juliamakedonska.github.io/Onrace/voice.html).
 
+**A new feature or example:** start at `design-system/CONTRIBUTING.md` → A new example.
+
 **A new line for a screen not yet in the map:** write it in `microcopy.md` first, as a new row with its screen, zone, type and source and a new key (`<screen>.<zone>.<type>.<words>`), following `voice.md`. Then put it on the screen, run `python3 scripts/build_voice_html.py` and `python3 scripts/build_handoff_map.py`, and ship.

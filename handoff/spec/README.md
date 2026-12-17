@@ -28,7 +28,7 @@ Every file has the same sections, in this order: Steps, States, Edge cases, Vali
 
 ## Where the flows differ
 
-These are the places where one rule a developer might expect to be shared behaves differently from flow to flow. Each is a fact from the specs, not a proposal. Which one is intended is an open question (`../onboarding-gaps.md` → 14).
+These are the places where one rule a developer might expect to be shared behaves differently from flow to flow. Each is a fact from the specs, not a proposal. Which one is intended is an open question (`../onboarding-gaps.md` → 14). Until the designer decides, new work (an example, a new form) follows the flow nearest to it and says which one (`design-system/CONTRIBUTING.md` → A new example).
 
 - **Validity of the official result link is the same in both flows that take one.** Trimmed, the link must parse as a URL whose protocol is `http:` or `https:`. Nothing else is checked: not the domain, not whether it opens, not whether it duplicates another result's link. In both flows the error's words ask for `https://` while `http:` passes. The error keys differ by screen: `log.proof.message.that-isn-t-link` on Log result, `results.add-link.message.that-isn-t-link` on the add-link sheet.
 - **An empty link is never an error in either flow, but it is presented differently.** On Log result an empty link saves the result as self-reported, with no evidence. On the add-link sheet, Save is disabled while the field is empty, and an empty submit does nothing.

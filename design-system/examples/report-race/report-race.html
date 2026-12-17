@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a problem · Onrace example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@800&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../index.css?v=baa631ab">
+<script src="../../tokens/theme.js"></script>
+<script src="../../tokens/motion.js"></script>
+</head>
+<!-- EXAMPLE: Report a problem with this race, base (?report=1 opens the empty sheet) (design-system/examples/README.md). A demonstration, not the
+     product: Race detail (copied from wireframes/race-detail.html, HYROX London only) with a sheet to report that the
+     race's date, location or official website is wrong. Built only from design-system/, every word in microcopy.md
+     (rows 610–627, keys example-report-race.*). In a subfolder, so the build neither checks nor restamps it. -->
+<body class="onrace">
+  <div class="phone-screen">
+      <!-- ZONE: top bar — copied from wireframes/race-detail.html: back to Race browse. -->
+      <header class="top-bar" aria-label="Back">
+        <a class="back" href="../../../wireframes/race-browse.html"><span>Discover</span></a>
+        <span class="bar-title" aria-hidden="true"></span>
+      </header>
+    <main>
+      <!-- ZONE: race — copied from wireframes/race-detail.html (HYROX London only), keys unchanged. -->
+      <article class="race" data-race="hyrox-london" aria-labelledby="race-hyrox-london">
+        <picture data-slot="race-photo"><source type="image/avif" srcset="../../../visuals/hyrox-sled-hall-1-684.avif 684w, ../../../visuals/hyrox-sled-hall-1-1026.avif 1026w" sizes="(min-width: 71.75rem) calc(min(100vw, 42rem) - 32px), calc(min(100vw, 42rem) - 32px)"><source type="image/webp" srcset="../../../visuals/hyrox-sled-hall-1-684.webp 684w, ../../../visuals/hyrox-sled-hall-1-1026.webp 1026w" sizes="(min-width: 71.75rem) calc(min(100vw, 42rem) - 32px), calc(min(100vw, 42rem) - 32px)"><img class="photo" src="../../../visuals/hyrox-sled-hall-1-1026.jpg" srcset="../../../visuals/hyrox-sled-hall-1-684.jpg 684w, ../../../visuals/hyrox-sled-hall-1-1026.jpg 1026w" sizes="(min-width: 71.75rem) calc(min(100vw, 42rem) - 32px), calc(min(100vw, 42rem) - 32px)" alt="" width="1026" height="342" fetchpriority="high"></picture>
+        <h1 id="race-hyrox-london">HYROX London</h1>
+        <span class="sport-tag">HYROX</span>
+        <dl class="facts">
+          <dt>Sport type</dt><dd>HYROX</dd>
+          <dt>Race date</dt><dd><time datetime="2026-12-06">6 December 2026</time></dd>
+          <dt>Location</dt><dd>London, England, United Kingdom</dd>
+        </dl>
+        <section class="about" aria-labelledby="about-hyrox-london">
+          <h2 id="about-hyrox-london">About this race</h2>
+          <p>Indoor HYROX event combining 8 × 1&nbsp;km runs with functional stations, held at ExCeL London.</p>
+        </section>
+        <section class="official" aria-labelledby="official-hyrox-london">
+          <h2 id="official-hyrox-london">Official race website</h2>
+          <p><a href="https://hyrox.com/" target="_blank" rel="noopener">hyrox.com</a></p>
+          <!-- ZONE: report entry (the example's one addition to Race detail): a text link, the Official race website
+               section's own link style, at the end of the race. ?report=1 opens the sheet over this page. -->
+          <p><a href="report-race.html?report=1">Report a problem with this race</a></p>
+        </section>
+      </article>
+    </main>
+    <!-- ZONE: sticky action bar — copied from wireframes/race-detail.html. Register is a plain new-tab link here: the
+         screen's link check and its alert (race-detail-error.html?cause=registration) are left out. -->
+    <div class="action-bar" data-race="hyrox-london">
+      <a class="register-btn" href="https://hyrox.com/" target="_blank" rel="noopener">Register on hyrox.com</a>
+      <p class="action-caption">Opens the race website: registration and payment happen there.</p>
+    </div>
+  </div><!-- /.phone-screen -->
+
+  <nav class="bottom-nav bottom-nav--pushed" aria-label="Global navigation">   <!-- copied from wireframes/race-detail.html: a pushed screen's top bar, drawn on a desktop only -->
+    <a class="nav-brand" href="../../../wireframes/race-browse.html">Onrace</a>
+    <ul>
+      <li><a href="../../../wireframes/race-browse.html" aria-current="true" data-tab="discover"><span>Discover</span></a></li>
+      <li><a href="../../../wireframes/results-list-loading.html?run=1" data-tab="results"><span>Results</span></a></li>
+      <li><a href="../../../wireframes/profile-loading.html?run=1" data-tab="profile"><span>Profile</span></a></li>
+    </ul>
+    <a class="nav-action" href="../../../wireframes/log-result.html">Log result</a>
+  </nav>
+
+  <!-- ZONE: report sheet — a fit sheet (.sheet--fit) over the dimmed screen, laid out as the Grouped form pattern, as the
+       add-link sheet on Results list (handoff/spec/add-official-link.md, the flow it follows). A form sheet from
+       --bp-desktop (modal-sheet.css: body > .sheet). -->
+  <div class="sheet-backdrop" id="report-backdrop" hidden></div>
+  <div class="sheet sheet--fit" id="report-sheet" role="dialog" aria-modal="true" aria-labelledby="report-title" data-back="report-race.html" hidden>
+    <header class="top-bar">
+      <a class="close" href="report-race.html" data-report-cancel>Cancel</a>
+      <h2 class="bar-title" id="report-title">Report a problem</h2>
+      <button type="submit" form="report-form" class="bar-action" aria-disabled="true">Send<span class="visually-hidden"> report</span></button>
+    </header>
+    <form id="report-form" class="form-rows" action="report-race-sending.html" method="get" novalidate aria-labelledby="report-title">
+        <div class="group">
+          <ul class="rows">
+            <li><div class="row"><label for="report_what">What’s wrong</label><select id="report_what" name="what" required>
+            <option value="" selected>Choose what’s wrong</option>
+            <option value="date">Race date</option>
+            <option value="location">Location</option>
+            <option value="website">Official race website</option>
+          </select></div></li>
+          </ul>
+          <p class="field-error" id="report_what-error" data-reserve hidden>Choose what’s wrong on this page.</p>
+        </div>
+        <div class="group">
+          <ul class="rows">
+            <li><div class="row row--stacked"><label for="report_note">Note</label><input type="text" id="report_note" name="note" placeholder="e.g. The race is on 13 December" autocomplete="off" aria-describedby="report_note-hint"></div></li>
+          </ul>
+          <p class="group-footer" id="report_note-hint">Optional: what’s right, and where you saw it.</p>
+        </div>
+    </form>
+  </div>
+
+<script>
+/* The report sheet (follows the add-link sheet's script on wireframes/results-list.html; handoff/spec/add-official-link.md).
+   - ?report=1 opens it over the race (base page); the error page shows it open.
+   - Send is dimmed (aria-disabled) until What's wrong has a value, as the add-link sheet's Save.
+   - A submit with nothing chosen (Enter in the note, or a tap on the dimmed Send) shows the field error in its reserved
+     line (aria-invalid, aria-describedby) and puts focus back on the menu; a change of the menu clears it.
+   - A valid submit goes to report-race-sending.html with what= and note= (the form's GET), which locks the form.
+   - Cancel, or Escape while focus is in the sheet, goes back to report-race.html: nothing is kept.
+   - &try=<value>: the reviewer's switch (wireframes/_conventions.md § 2): picks the value (empty for none) and taps Send.
+   - On the error page, what= and note= come back into the fields. */
+(function () {
+  var params = new URLSearchParams(location.search);
+  var sheet = document.getElementById('report-sheet'), backdrop = document.getElementById('report-backdrop');
+  if (!sheet) return;
+  var isBase = sheet.hidden;
+  if (isBase && params.get('report') === null) return;
+  var form = document.getElementById('report-form'), what = document.getElementById('report_what'), note = document.getElementById('report_note');
+  var err = document.getElementById('report_what-error'), send = sheet.querySelector('.bar-action'), back = sheet.getAttribute('data-back');
+  if (params.get('what')) what.value = params.get('what');
+  if (params.get('note')) note.value = params.get('note');
+  function dim() { send.setAttribute('aria-disabled', what.value ? 'false' : 'true'); }
+  function clear() { err.hidden = true; what.removeAttribute('aria-invalid'); what.removeAttribute('aria-describedby'); }
+  if (isBase) {
+    backdrop.hidden = false; sheet.hidden = false;
+    requestAnimationFrame(function () { backdrop.classList.add('open'); sheet.classList.add('open'); what.focus({ preventScroll: true }); });
+  }
+  dim();
+  what.addEventListener('change', function () { dim(); if (!err.hidden) clear(); });
+  form.addEventListener('submit', function (e) {
+    if (what.value) return;   // the form's own GET carries what= and note= to the sending page
+    e.preventDefault();
+    what.setAttribute('aria-invalid', 'true'); what.setAttribute('aria-describedby', 'report_what-error');
+    err.hidden = false; what.focus({ preventScroll: true });
+  });
+  sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') location.href = back; });
+  if (params.get('try') !== null) { what.value = params.get('try'); dim(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }
+})();
+</script>
+</body>
+</html>

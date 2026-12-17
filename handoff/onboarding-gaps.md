@@ -308,3 +308,17 @@ What the checklist found only partly done, or never tried on a device. Listed, n
 ### Found by the clean-clone test (Lesson 12 step 6, 2026-12-17)
 
 - **Every build dirties the tree:** `scripts/build_design_sidecar.py` writes a `generatedAt` time into `.impeccable/design.json`, so a clean clone shows one modified file after `build_stand.py`, and every ship commits a new timestamp. The README says it's expected. Not fixed.
+
+### Found by the fresh-eyes test (Lesson 12 step 7, 2026-12-17)
+
+A developer who saw only `README.md` and `handoff/` built "Report a problem with this race" as an example. The docs now cover what they had to guess (`design-system/CONTRIBUTING.md` → A new example). What follows needs product or tooling work, so it stays here.
+- **Examples in a subfolder are unchecked:** `check_kit.py`, `scripts/screen_states.mjs` and `build_stand.py`'s `?v=` stamp read only `design-system/examples/*.html`. `examples/report-race/` is neither checked nor restamped, and nothing warns about it.
+- **No way to run the overflow or focus check on one page:** they run only over every state, in the full build.
+- **No canonical form rule:** when a field error clears, whether Send is disabled, focus on open and after an error, Escape, a tap on the dim, whether Cancel with something typed asks first (Log result does, the add-link sheet doesn't), and what Cancel and Escape do while sending (`spec/README.md` → Where the flows differ). A new form has to copy one flow, and the add-link sheet has no sending or failure state to copy.
+- **A field error's reserved line shows as a gap:** in a group with no hint, the line kept free for the error shows as an empty line under the field at rest.
+- **No place for a secondary action on a detail screen,** such as "Report a problem with this race": the example puts a text link in the Official race website section.
+- **Words that say "tap" on a pointer device:** Log result's error body says "tap Save", and a form that copies it inherits it (as the registration alert's "Tap", section 14).
+- **The system lacks:** a multi-line text field (a note), a single-choice row (pick one of several: the checkmark rows are checkboxes, so the second run used a pop-up select), and a status line for something sent, not saved. `.saved-status` carries the save glyph; `.reset-done` has no glyph, but no side margins on a detail screen either.
+- **The Dictionary has no word for reporting a catalog error** ("report", "problem") or for its sending.
+- **Reporting a race isn't in the data model or the flows:** whether it needs sign-in, where a report goes, and what happens to it.
+- **The examples' Overview list is hard-coded** in `scripts/build_kit_showcase.py`.

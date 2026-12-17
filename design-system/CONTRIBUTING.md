@@ -52,6 +52,39 @@ A screen (`wireframes/*.html`) only assembles what the system already has. If a 
 - [ ] Flows in `flows.md`, entities and states in `sitemap.md`.
 - Checked by: 6–9 (overflow, one line, fonts, scripts and styles), 12, 13 (links), 22 (every focus halo whole and every sheet bar apart, at 320 and at 390 with 200% text).
 
+### A new example: `examples/`
+
+An example is a screen or a feature the product doesn't have, built only from the system to test it. It's a demonstration, not the product: Saved races is the model. Written after the Lesson 12 step 7 fresh-eyes test (2026-12-17), from what a new developer had to guess.
+
+- [ ] **Files:** flat pages in `design-system/examples/`, `<name>.html` for the base state and `<name>-<state>.html` for each other state. Only flat pages are read by `check_kit.py` (a pattern's rules, every word in `microcopy.md`), by `scripts/screen_states.mjs` (the overflow and focus checks) and by `build_stand.py` (the `?v=` stamp on `../index.css`). A page in a subfolder is copied to `public/` but not checked and not stamped (`handoff/onboarding-gaps.md` → Debt → Found by the fresh-eyes test). If a task puts an example in a subfolder anyway:
+  - link `index.css` two folders up, not one;
+  - copy the `?v=` value from a flat example;
+  - say in its `examples/README.md` entry that the build doesn't check it.
+- [ ] **Each page:** link `../index.css` (with the build's `?v=`), `../tokens/theme.js` and `../tokens/motion.js`, as `saved-races.html` does. No style block, no inline style, no class the components don't define.
+- [ ] **Built on a product screen:** an example never edits `wireframes/`. Copy the screen's markup into the example's pages, with its microcopy keys unchanged. One sample is enough (one race, say). Copy a page script only where the example needs that behavior, and name in the README entry what you left out (the collapsing title, the race switch, Register's link check).
+  - A detail page (`race-detail.html`, `result-detail.html`) loads `../design-system/tokens/desktop.js` and carries `data-desktop-home`. On a desktop, those send it to its home in Race browse or Results list, so leave both out of an example's copy.
+  - A copied photo keeps the screen's `sizes`, which `scripts/build_sizes.py` writes for the screen's own slot. An example page's `sizes` aren't checked.
+- [ ] **Finding the class for a job:** the docs' Components index (`docs/components.html`) and `ui/inventory.md` → Showcase map name every component with its classes and the screens that use it. Search those before the CSS.
+- [ ] **Widths:** an example follows `DESIGN.md` → Width like a screen. Where the product shows the screen inside another one on a desktop (Race detail is the race card over Race browse's map), the example can't reach that place. It shows the screen as its own page under the desktop top bar, and its README entry says so.
+- [ ] **States and switches:** one page per state. Reviewer switches (`&fail=1`, `?run=1`, …) work as `wireframes/_conventions.md` describes for the screens.
+- [ ] **Words:** every new line is a new row after the last row of `microcopy.md` (above the closing count line). Its Screen column reads `<Example name> (example)`, and its Why starts with the date and the example, as Saved races' rows do. Its Type column uses the table's own words (`button`, `heading`, `state message`…). Keys start with `example-` and the example's name in a word or two, such as `example-saved.bar.heading.saved-races`, then follow `microcopy.md` → Keys:
+  - **zone:** where the line stands, in a word or two (`bar`, `sheet`, `form`, `error-state`).
+  - **type:** one of `heading`, `button`, `link`, `nav`, `tab`, `text`, `row`, `label`, `option`, `value`, `helper`, `message`, `status`, `placeholder` or `a11y`.
+  - **words:** the line's first three or four words, lower case and hyphenated, with articles, prepositions and punctuation dropped, a slot written `x` and a repeat ending `-2`. A row that holds a visible label and its accessible name takes the words of both, as `results.add-link.button.save-visible-save-official` does.
+  - Lines copied from a screen keep that screen's keys; a line the example adds gets its own row, even when the same words exist elsewhere (Saved races' "Discover").
+  - A slot is written `\<race name\>`, as in the existing rows.
+  - Placeholders follow `voice.md` → Microcopy → Field: "e.g. …", with "https://…" as the one exception.
+  - The table's closing count line is from 2026-09-30 and isn't kept up to date; leave it.
+  - Then run `python3 scripts/build_voice_html.py`.
+- [ ] **Behavior the flows don't agree on** (when an error clears, whether Send is disabled, focus on open and after an error, Escape, a tap on the dim): no rule is canonical yet (`handoff/spec/README.md` → Where the flows differ; `handoff/onboarding-gaps.md` → 14). Follow the flow nearest to the example and name it in the example's README entry. For a short form in a sheet:
+  - the add-link sheet (`handoff/spec/add-official-link.md`) is the model for the sheet: a fit sheet (`.sheet--fit`), sized to its content;
+  - it has no sending or failure state, so a form that sends takes them from Log result: `log-result-loading.html` (the locked form, the spinner, its timing and how it moves on) and `log-result-error.html` (a Form alert, everything entered kept);
+  - name both flows in the README entry, and say where the example departs from them.
+- [ ] **Linked from the docs' Overview:** add the example's pages to the Examples list in `scripts/build_kit_showcase.py` (search for `g-examples`); a path into a subfolder works (`report-race/report-race`). Running that script on its own rewrites every generated docs page, and `public/` is updated only by the full build, so let the build do it.
+- [ ] **What the example found missing:** what the system lacks (a component, a variant, a word in the Dictionary) goes to `backlog.md` → Examples, the system's own list. What the product doesn't define (data, sign-in, where something is sent) goes to `handoff/onboarding-gaps.md`.
+- [ ] **Checks:** run the fast ones while you work (root `README.md` → Run it and its checks). `check_links.py` reads subfolders; `check_kit.py` doesn't. The overflow and focus checks can't be pointed at one page; they run only in the full build. Until they can, check an example by hand at 390, at 320 with 200% text, and at 1440.
+- [ ] **The map:** `handoff/map.md` covers the 10 product screens, not examples. Still run the map's drift check after you add rows (the fast checks in the root `README.md`); it should pass unchanged.
+
 ## Shipping
 
 - [ ] **Everything ships through `scripts/ship.sh "message"`:** the build (`python3 scripts/concept/build_stand.py`, every check), then commit, push to `main`, and wait for the Pages deploy. Each step runs only if the one before it passed.
