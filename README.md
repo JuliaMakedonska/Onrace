@@ -12,7 +12,15 @@ The product is still a prototype: 10 screens and 35 states as static pages in [`
 
 ## Run it and its checks
 
-You need Python 3 (standard library only), Node 18+, Google Chrome (the checks drive it headless; there's no Playwright), network access for the fonts and the map's tiles, and `gh` signed in. Run `git config core.hooksPath scripts/hooks` once. To view the pages, serve the repo root with any static server and open `wireframes/index.html`. `python3 scripts/concept/build_stand.py` runs the whole build and every check without shipping.
+1. **Install:**
+   - Python 3.9 or later, standard library only.
+   - Node 18 or later.
+   - Google Chrome, at `/Applications/Google Chrome.app` on a Mac or `/usr/bin/google-chrome` or `chromium` on Linux. The checks drive it headless; there's no Playwright.
+   - `gh`, signed in (`gh auth login`); only `ship.sh` needs it.
+   - The checks need no `npm install`. `npm ci` is only for the Vite build the deploy runs.
+2. **Clone, then set the hooks once:** `git clone https://github.com/JuliaMakedonska/Onrace.git && cd Onrace && git config core.hooksPath scripts/hooks`.
+3. **View the product:** `python3 -m http.server 8000` in the repo root, then open http://localhost:8000/wireframes/. Any static server at the root works; `npm run dev` serves the scaffold, not the product.
+4. **Run the build and every check without shipping:** `python3 scripts/concept/build_stand.py`. It needs network access (Google Fonts, the map's library and tiles) and takes about 25 minutes. It ends with `build: every check passed`, and on a clean clone it changes one file: `.impeccable/design.json`, whose `generatedAt` time it rewrites on every run. That's expected; `ship.sh` commits it with your change. A check that can't find Chrome is reported "SKIPPED", and then nothing can be committed.
 
 Changes leave the machine only through `scripts/ship.sh "message"`: it builds, commits, pushes and waits for the deploy. A commit is refused when its tree isn't the one the last passing build stamped in `.build-ok`. So a failed build, a skipped check or an edit made after the build means no commit; the hooks enforce this, with no `--no-verify`. Setup details and exit codes: [`handoff/onboarding-gaps.md`](./handoff/onboarding-gaps.md) → 3 and 11, and [`CLAUDE.md`](./CLAUDE.md) → Shipping.
 

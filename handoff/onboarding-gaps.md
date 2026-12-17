@@ -304,3 +304,7 @@ What the checklist found only partly done, or never tried on a device. Listed, n
 - **The map under reduced motion:** no check runs the live map with the preference on, so the camera's jump is checked only by reading `camera()`.
 - **1148:** the breakpoint's own width has no focus pass and no 200% text pass.
 - **Contrast pairs are listed by hand,** so a new ground is unchecked until its pair is added. Two old pairs named "Focus ring against the page" and "against a card" still measure `--text-primary`, from before the ring became amber (C4).
+
+### Found by the clean-clone test (Lesson 12 step 6, 2026-12-17)
+
+- **Every build dirties the tree:** `scripts/build_design_sidecar.py` writes a `generatedAt` time into `.impeccable/design.json`, so a clean clone shows one modified file after `build_stand.py`, and every ship commits a new timestamp. The README says it's expected. Not fixed.
